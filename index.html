@@ -118,11 +118,11 @@
         .pub-group { margin-bottom: 35px; }
         .pub-group:last-child { margin-bottom: 0; }
         
-        /* Label Kategori (Pill) */
+        /* Label Kategori (Pill) di Atas Setiap Artikel */
         .pub-category { 
             font-size: 11px; font-weight: 700; color: #4A5D43; 
             text-transform: uppercase; letter-spacing: 1px; 
-            margin-bottom: 20px; background-color: #F3F1EB; 
+            margin-bottom: 10px; background-color: #F3F1EB; 
             display: inline-block; padding: 6px 14px; border-radius: 20px;
         }
 
@@ -134,7 +134,6 @@
             border-bottom: 1.5px dashed #D1D8CC; 
             line-height: 1.5; 
         }
-        /* Item terakhir tetap memiliki garis bawah, hanya margin-bottom dinolkan agar jarak ke kategori berikutnya rapi */
         .pub-list li:last-child { 
             margin-bottom: 0; 
         }
@@ -188,7 +187,7 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 15mm; /* Ini yang akan membuat margin 1.5cm di SETIAP halaman (atas, bawah, kiri, kanan) */
+                margin: 15mm;
             }
             
             html, body {
@@ -201,7 +200,6 @@
                 height: auto !important; 
             }
             
-            /* Sembunyikan elemen UI secara permanen */
             .navbar, .bottom-nav, .pub-link, .loader, .loading-text {
                 display: none !important;
                 height: 0 !important;
@@ -209,16 +207,14 @@
                 padding: 0 !important;
             }
             
-            /* HAPUS padding buatan agar mengandalkan margin dari @page */
             .container {
                 width: 100% !important;
                 max-width: 100% !important;
-                padding: 0 !important; /* Diubah menjadi 0 */
+                padding: 0 !important;
                 box-sizing: border-box !important;
                 margin: 0 !important;
             }
             
-            /* Tata letak grid */
             .main-layout {
                 display: grid !important;
                 grid-template-columns: 240px 1fr !important;
@@ -236,7 +232,6 @@
                 page-break-inside: auto !important; 
             }
 
-            /* Desain Kartu Cetak */
             .sidebar {
                 padding: 15px !important;
                 border: 1px solid #E5E5E5 !important;
@@ -257,7 +252,6 @@
                 margin-top: 5px !important;
             }
 
-            /* Penyesuaian ukuran font agar lebih elegan dan hemat kertas */
             .hero-title { font-size: 24px !important; margin-bottom: 5px !important;}
             .hero-subtitle { font-size: 15px !important; margin-bottom: 15px !important;}
             .hero-desc { font-size: 13px !important; line-height: 1.5 !important;}
@@ -266,7 +260,6 @@
             .timeline-info h5 { font-size: 14px !important;}
             .timeline-info p { font-size: 12px !important;}
 
-            /* Mencegah elemen KECIL terpotong jadi dua bagian di tengah teks */
             .timeline-row, .pub-list li, .pub-group, .skill-item {
                 page-break-inside: avoid !important;
             }
@@ -293,7 +286,6 @@
                 <a href="pengumuman.html">Pengumuman</a>
                 <a href="spmb.html">INFO SPMB</a>
             </div>
-            <!-- Tombol diganti menjadi CETAK PDF dan memanggil fungsi cetak -->
             <button class="nav-search-btn" onclick="window.print()"><i class="fas fa-file-pdf"></i> CETAK PDF</button>
         </div>
 
@@ -458,19 +450,22 @@
                         </div>
                     </div>
                 </div>
-        </div>
-        <!-- Publikasi Card (DINAMIS DARI GOOGLE SHEETS) -->
+            </div>
+
+            <!-- Publikasi Card (DINAMIS DARI GOOGLE SHEETS) -->
             <div class="content-card publikasi-full">
-            <h3 class="section-header"><i class="fas fa-book-open"></i> Publikasi Karya Ilmiah</h3>
-            
-            <!-- Container JSON JS -->
-            <div id="publikasi-container">
-                <div style="padding: 20px 0;">
-                    <span class="loader"></span>
-                    <span class="loading-text">Menyinkronkan data publikasi dengan database Sijillāt...</span>
+                <h3 class="section-header"><i class="fas fa-book-open"></i> Publikasi Karya Ilmiah</h3>
+                
+                <!-- Container JSON JS -->
+                <div id="publikasi-container">
+                    <div style="padding: 20px 0;">
+                        <span class="loader"></span>
+                        <span class="loading-text">Menyinkronkan data publikasi dengan database Sijillāt...</span>
+                    </div>
                 </div>
             </div>
         </div>
+    </div>
    
     <!-- MENU BAWAH KHUSUS HP -->
     <div class="bottom-nav">
@@ -504,13 +499,13 @@
                     const json = JSON.parse(jsonString);
                     const rows = json.table.rows;
                     
-                    // Kategori dipisah, 'Scopus No-Q' diubah menjadi 'Scopus'
+                    // Urutan prioritas kategori publikasi
                     const groups = {
                         'Scopus Q1': [],
                         'Scopus Q2': [],
                         'Scopus Q3': [],
                         'Scopus Q4': [],
-                        'Scopus': [], // Diubah dari Scopus No-Q
+                        'Scopus': [],
                         'SINTA 1': [],
                         'SINTA 2': [],
                         'SINTA 3': [],
@@ -550,15 +545,6 @@
                         if(no) detailText += `, No. ${no}`;
                         if(year) detailText += `, ${year}`;
 
-                        // Buat HTML List dengan Bingkai Dashed (Clean Look)
-                        const listItemHTML = `
-                            <li>
-                                <span class="pub-title">${title}</span>
-                                <span class="pub-detail">${detailText}.</span>
-                                <a href="${link}" target="_blank" class="pub-link">Lihat Jurnal <i class="fas fa-arrow-right"></i></a>
-                            </li>
-                        `;
-
                         // Filter Kategorisasi Presisi
                         const indexLower = index.toLowerCase().trim();
                         let assignedKey = '';
@@ -568,7 +554,7 @@
                             else if (indexLower.includes('q2')) assignedKey = 'Scopus Q2';
                             else if (indexLower.includes('q3')) assignedKey = 'Scopus Q3';
                             else if (indexLower.includes('q4')) assignedKey = 'Scopus Q4';
-                            else assignedKey = 'Scopus'; // Jika Scopus biasa (termasuk No-Q), dimasukkan ke kategori Scopus
+                            else assignedKey = 'Scopus';
                         } else if (indexLower.includes('sinta')) {
                             if (indexLower.includes('1')) assignedKey = 'SINTA 1';
                             else if (indexLower.includes('2')) assignedKey = 'SINTA 2';
@@ -578,40 +564,38 @@
                             else if (indexLower.includes('6')) assignedKey = 'SINTA 6';
                             else assignedKey = 'SINTA 1';
                         } else if (indexLower.includes('nasional') || indexLower.includes('belum terakreditasi')) {
-                            // Semua yang mengandung kata "nasional" atau "belum terakreditasi" masuk ke Jurnal Nasional
                             assignedKey = 'Jurnal Nasional';
                         } else {
                             assignedKey = index ? index : 'Lainnya';
                             if (!groups[assignedKey]) groups[assignedKey] = [];
                         }
 
+                        // Buat HTML List dengan label indeks di atas SETIAP judul artikel
+                        const listItemHTML = `
+                            <li>
+                                <span class="pub-category">${assignedKey}</span>
+                                <span class="pub-title">${title}</span>
+                                <span class="pub-detail">${detailText}.</span>
+                                <a href="${link}" target="_blank" class="pub-link">Lihat Jurnal <i class="fas fa-arrow-right"></i></a>
+                            </li>
+                        `;
+
                         // Simpan objek berisi tahun dan HTML ke dalam array kategori
                         groups[assignedKey].push({ year: yearNumber, html: listItemHTML });
                     });
 
-                    // Render Hasilnya ke Layar (Menjaga Urutan Objek)
-                    let finalHTML = '';
+                    // Render semua artikel dalam satu daftar berurutan sesuai prioritas indeks & tahun terbaru
+                    let allItemsHTML = '';
                     for (const [category, items] of Object.entries(groups)) {
                         if (items.length > 0) {
-                            
                             // URUTKAN BERDASARKAN TAHUN (Descending / Paling Baru di Atas)
                             items.sort((a, b) => b.year - a.year);
                             
-                            // Ekstrak HTML-nya saja setelah diurutkan
-                            const htmlItems = items.map(item => item.html);
-
-                            finalHTML += `
-                                <div class="pub-group">
-                                    <div class="pub-category">${category}</div>
-                                    <ul class="pub-list">
-                                        ${htmlItems.join('')}
-                                    </ul>
-                                </div>
-                            `;
+                            allItemsHTML += items.map(item => item.html).join('');
                         }
                     }
                     
-                    pubContainer.innerHTML = finalHTML;
+                    pubContainer.innerHTML = `<ul class="pub-list">${allItemsHTML}</ul>`;
                 })
                 .catch(err => {
                     console.error('Error:', err);

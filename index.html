@@ -231,9 +231,7 @@
             margin-top: 4px;
         }
         .acad-pill-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+            display: inline-block;
             background-color: #FAFAF7;
             color: #3E4F38;
             font-size: 12px;
@@ -445,6 +443,11 @@
             margin-bottom: 8px; 
             line-height: 1.48; 
             word-wrap: break-word;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        a.pub-title:hover {
+            color: #4A5D43;
         }
 
         /* Dukungan Judul Bahasa Arab (RTL) */
@@ -503,8 +506,7 @@
             font-weight: 600; 
             font-size: 13px; 
             text-decoration: none; 
-            display: inline-flex; 
-            align-items: center; 
+            display: inline-block;
             margin-left: 2px;
             white-space: nowrap;
             transition: color 0.3s; 
@@ -637,7 +639,7 @@
             .pub-toolbar { flex-direction: column; align-items: flex-start; }
         }
 
-        /* --- PENGATURAN CETAK PDF (PERSIS TAMPILAN WEB DESKTOP & TANPA KOTAK KOSONG) --- */
+        /* --- PENGATURAN CETAK PDF (TAUTAN AKTIF & PERSIS TAMPILAN WEB) --- */
         @media print {
             @page {
                 size: A4 portrait;
@@ -654,7 +656,7 @@
                 height: auto !important;
             }
             
-            .navbar, .bottom-nav, .pub-link, .pub-filters, .loader, .loading-text {
+            .navbar, .bottom-nav, .pub-filters, .loader, .loading-text {
                 display: none !important;
                 height: 0 !important;
                 margin: 0 !important;
@@ -673,7 +675,7 @@
                 display: block !important;
             }
 
-            /* Hero Section Persis Web (Nama & Subjudul 1 Baris, Deskripsi Rata Kiri, Tombol Kanan Sejajar) */
+            /* Hero Section Persis Web */
             .hero-section {
                 background: linear-gradient(135deg, #556B4E 0%, #44573E 100%) !important;
                 grid-template-columns: 1fr 236px !important;
@@ -738,12 +740,14 @@
                 margin-top: 3px !important;
             }
             .acad-pill-link {
+                display: inline-block !important;
                 font-size: 8.5px !important;
                 padding: 4px 7px !important;
                 white-space: nowrap !important;
+                text-decoration: none !important;
             }
 
-            /* Semua Kartu (Termasuk Publikasi Ilmiah) Mempertahankan Garis Pembatas Kartu */
+            /* Semua Kartu Mempertahankan Garis Pembatas Kartu */
             .content-card {
                 display: block !important;
                 background-color: #ffffff !important;
@@ -756,13 +760,11 @@
                 -webkit-box-decoration-break: clone !important;
             }
 
-            /* Kartu pendek tetap utuh dalam 1 halaman */
             .content-card:not(.pub-card) {
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
 
-            /* Kartu publikasi dimulai utuh dari atas halaman baru agar tidak menyisakan kotak kosong */
             .content-card.pub-card {
                 border: 1px solid #DCDAD3 !important;
                 border-radius: 14px !important;
@@ -822,10 +824,23 @@
                 page-break-inside: avoid !important;
             }
             .pub-num { font-size: 11.5px !important; min-width: 22px !important; }
-            .pub-title { font-size: 12.5px !important; width: 100% !important; margin-bottom: 4px !important; }
+            .pub-title {
+                font-size: 12.5px !important;
+                width: 100% !important;
+                margin-bottom: 4px !important;
+                color: #222 !important;
+                text-decoration: none !important;
+            }
             .pub-title.rtl-title { font-size: 16px !important; width: 100% !important; }
             .pub-badge { font-size: 9px !important; padding: 2px 7px !important; }
             .pub-detail { font-size: 11px !important; }
+            .pub-link {
+                display: inline-block !important;
+                font-size: 10.5px !important;
+                color: #4A5D43 !important;
+                text-decoration: underline !important;
+                margin-left: 4px !important;
+            }
 
             .footer {
                 margin-top: 14px !important;
@@ -888,7 +903,7 @@
                         <span class="acad-value">Kemenag RI (2023)<br><small style="font-weight:400; opacity:0.85;">No: 232129420082</small></span>
                     </div>
                     <div class="acad-links">
-                        <a href="http://www.scopus.com/authid/detail.uri?authorId=58409617400" target="_blank" class="acad-pill-link">
+                        <a href="https://www.scopus.com/authid/detail.uri?authorId=58409617400" target="_blank" class="acad-pill-link">
                             Scopus: 58409617400 ↗
                         </a>
                         <a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank" class="acad-pill-link">
@@ -1081,19 +1096,30 @@
                     return;
                 }
 
-                const listHTML = filtered.map((item, idx) => `
-                    <li class="pub-item">
-                        <div class="pub-num">${idx + 1}.</div>
-                        <div class="pub-body">
-                            <span class="pub-title ${item.isArabic ? 'rtl-title' : ''}">${item.title}</span>
-                            <div class="pub-meta">
-                                <span class="pub-badge ${item.badgeClass}">${item.assignedKey}</span>
-                                <span class="pub-detail">${item.detailText}.</span>
-                                <a href="${item.link}" target="_blank" class="pub-link">Lihat Jurnal <i class="fas fa-arrow-right"></i></a>
+                const listHTML = filtered.map((item, idx) => {
+                    const hasValidLink = item.link && item.link !== '#' && /^https?:\/\//i.test(item.link.trim());
+                    const cleanUrl = hasValidLink ? item.link.trim() : '';
+                    const titleHTML = hasValidLink
+                        ? `<a href="${cleanUrl}" target="_blank" class="pub-title ${item.isArabic ? 'rtl-title' : ''}">${item.title}</a>`
+                        : `<span class="pub-title ${item.isArabic ? 'rtl-title' : ''}">${item.title}</span>`;
+                    const linkHTML = hasValidLink
+                        ? `<a href="${cleanUrl}" target="_blank" class="pub-link">Lihat Jurnal <i class="fas fa-arrow-right"></i></a>`
+                        : '';
+
+                    return `
+                        <li class="pub-item">
+                            <div class="pub-num">${idx + 1}.</div>
+                            <div class="pub-body">
+                                ${titleHTML}
+                                <div class="pub-meta">
+                                    <span class="pub-badge ${item.badgeClass}">${item.assignedKey}</span>
+                                    <span class="pub-detail">${item.detailText}.</span>
+                                    ${linkHTML}
+                                </div>
                             </div>
-                        </div>
-                    </li>
-                `).join('');
+                        </li>
+                    `;
+                }).join('');
 
                 pubContainer.innerHTML = `<ul class="pub-list">${listHTML}</ul>`;
             }

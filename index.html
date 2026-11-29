@@ -637,7 +637,7 @@
             .pub-toolbar { flex-direction: column; align-items: flex-start; }
         }
 
-        /* --- PENGATURAN CETAK PDF (PERSIS TAMPILAN WEB DESKTOP) --- */
+        /* --- PENGATURAN CETAK PDF (PERSIS TAMPILAN WEB DESKTOP & TANPA KOTAK KOSONG) --- */
         @media print {
             @page {
                 size: A4 portrait;
@@ -666,9 +666,12 @@
                 max-width: 100% !important;
                 padding: 0 !important;
                 margin: 0 !important;
+                display: block !important;
             }
 
-            .main-stack { gap: 14px !important; }
+            .main-stack {
+                display: block !important;
+            }
 
             /* Hero Section Persis Web (Foto Kiri, Deskripsi Rata Kiri, Panel Akademik Kanan) */
             .hero-section {
@@ -678,6 +681,7 @@
                 padding: 22px 24px !important;
                 border-radius: 16px !important;
                 box-shadow: none !important;
+                margin-bottom: 14px !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
@@ -719,8 +723,10 @@
 
             /* Semua Kartu (Termasuk Publikasi Ilmiah) Mempertahankan Garis Pembatas Kartu */
             .content-card {
+                display: block !important;
                 background-color: #ffffff !important;
                 padding: 16px 24px !important;
+                margin-bottom: 14px !important;
                 box-shadow: none !important;
                 border: 1px solid #DCDAD3 !important;
                 border-radius: 14px !important;
@@ -734,11 +740,14 @@
                 page-break-inside: avoid !important;
             }
 
-            /* Kartu publikasi panjang tetap memiliki bingkai penuh di setiap halaman */
+            /* Kartu publikasi dimulai utuh dari atas halaman baru agar tidak menyisakan kotak kosong */
             .content-card.pub-card {
                 border: 1px solid #DCDAD3 !important;
                 border-radius: 14px !important;
                 padding: 18px 24px !important;
+                margin-bottom: 0 !important;
+                break-before: page !important;
+                page-break-before: always !important;
                 break-inside: auto !important;
                 page-break-inside: auto !important;
             }

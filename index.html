@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sijillāt | Profil Abdul Hakim</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         html { scroll-behavior: smooth; }
@@ -21,7 +21,7 @@
         .nav-links a { text-decoration: none; color: #888; transition: color 0.3s; }
         .nav-links a:hover, .nav-links a.active { color: #556B4E; }
         
-        /* --- PERBAIKAN TOMBOL CETAK PDF --- */
+        /* TOMBOL CETAK PDF */
         .nav-search-btn { 
             background-color: #556B4E; 
             color: #ffffff;
@@ -36,17 +36,10 @@
             gap: 8px;
             transition: all 0.2s ease; 
         }
-        
-        .nav-search-btn:hover { 
-            background-color: #4A5D43; 
-        }
+        .nav-search-btn:hover { background-color: #4A5D43; }
+        .nav-search-btn:active { background-color: #3A4A35; transform: scale(0.95); }
 
-        .nav-search-btn:active {
-            background-color: #3A4A35; 
-            transform: scale(0.95); 
-        }
-
-        /* TATA LETAK UTAMA WEB ELEGAN (KIRI KECIL, KANAN BESAR) */
+        /* TATA LETAK UTAMA (KIRI SIDEBAR, KANAN KONTEN) */
         .main-layout { 
             display: grid; 
             grid-template-columns: 320px 1fr; 
@@ -54,7 +47,7 @@
             align-items: start;
         }
 
-        /* --- KOTAK KIRI (SIDEBAR KECIL) --- */
+        /* --- SIDEBAR KIRI --- */
         .sidebar { background-color: #F3F1EB; border-radius: 16px; padding: 35px 30px; height: fit-content; }
         
         .profile-center { text-align: center; margin-bottom: 25px; }
@@ -70,99 +63,216 @@
             transform: scale(1.25) translate(-1%, 1%); 
         }
 
-        .sidebar-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #666; margin-bottom: 20px; border-bottom: 1px solid #E0DED7; padding-bottom: 10px;}
-        .sidebar-item { margin-bottom: 20px; }
+        .sidebar-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #666; margin-bottom: 18px; border-bottom: 1px solid #E0DED7; padding-bottom: 8px; }
+        .sidebar-item { margin-bottom: 18px; }
+        .sidebar-item:last-child { margin-bottom: 0; }
         .sidebar-item span { font-size: 11px; font-weight: 600; color: #556B4E; display: block; margin-bottom: 4px; text-transform: uppercase; }
-        .sidebar-item h4 { font-family: 'Inter', sans-serif; font-size: 12.5px; color: #666; margin: 0 0 4px 0; line-height: 1.5; font-weight: 400; }
-        .sidebar-item p { margin: 0; font-size: 12.5px; color: #666; line-height: 1.5; }
+        .sidebar-item h4 { font-family: 'Inter', sans-serif; font-size: 12.5px; color: #555; margin: 0 0 4px 0; line-height: 1.5; font-weight: 500; }
+        .sidebar-item p { margin: 0; font-size: 12.5px; color: #555; line-height: 1.5; }
         
-        .id-link { color: #666; font-family: 'Inter', sans-serif; font-weight: 400; text-decoration: none; transition: color 0.3s; }
+        .id-link { color: #555; font-family: 'Inter', sans-serif; font-weight: 500; text-decoration: none; transition: color 0.3s; }
         .id-link:hover { color: #556B4E; text-decoration: underline; }
-        .sidebar-item a:not(.id-link) { color: #556B4E; text-decoration: none; font-weight: 500; font-size: 12.5px;}
+        .sidebar-item a:not(.id-link) { color: #556B4E; text-decoration: none; font-weight: 600; font-size: 12.5px; }
         .sidebar-item a:not(.id-link):hover { text-decoration: underline; }
 
-        .newsletter-box { background-color: #556B4E; border-radius: 12px; padding: 25px; color: white; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .newsletter-box div span { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+        .newsletter-box { background-color: #556B4E; border-radius: 12px; padding: 22px 25px; color: white; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .newsletter-box div span { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; }
         .newsletter-box div h4 { margin: 5px 0 0 0; font-family: 'Inter', sans-serif; font-size: 14px; }
-        .arrow-btn { width: 30px; height: 30px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; justify-content: center; align-items: center; flex-shrink: 0;}
+        .arrow-btn { width: 30px; height: 30px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
 
-        /* --- KOTAK KANAN (KONTEN UTAMA BESAR) --- */
+        /* --- KONTEN KANAN --- */
         .web-content { display: flex; flex-direction: column; gap: 30px; }
 
-        .hero-section { background-color: #556B4E; border-radius: 16px; padding: 45px 40px; color: #FAFAF7; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; box-shadow: 0 10px 30px rgba(85, 107, 78, 0.15); }
+        .hero-section { background-color: #556B4E; border-radius: 16px; padding: 45px 40px; color: #FAFAF7; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; box-shadow: 0 10px 30px rgba(85, 107, 78, 0.15); }
         .hero-tag { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #D1D8CC; margin-bottom: 15px; display: block; }
-        .hero-title { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.2; margin: 0 0 10px 0; color: #ffffff;}
+        .hero-title { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.2; margin: 0 0 10px 0; color: #ffffff; }
         .hero-subtitle { font-size: 18px; font-weight: 500; color: #D1D8CC; margin: 0 0 25px 0; font-style: italic; }
-        .hero-desc { font-size: 15px; color: #E0E5DC; line-height: 1.6; max-width: 95%; margin: 0;}
+        .hero-desc { font-size: 15px; color: #E0E5DC; line-height: 1.6; max-width: 95%; margin: 0; }
         
         .content-card { background-color: #ffffff; border-radius: 16px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border: 1px solid #E5E5E5; }
         
-        /* CLASS BARU UNTUK KARTU FULL-WIDTH */
         .publikasi-full {
-            grid-column: 1 / -1; /* Membuat elemen membentang dari ujung kiri ke ujung kanan grid */
+            grid-column: 1 / -1;
             box-sizing: border-box;
         }
 
-        .section-header { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #4A5D43; margin-top: 0; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #E5E5E5; padding-bottom: 15px; }
-        
-        .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .skill-item { background-color: #FAFAF7; padding: 15px 20px; border-radius: 10px; border-left: 3px solid #556B4E; font-size: 14px; color: #444; line-height: 1.5;}
+        .section-header { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #4A5D43; margin-top: 0; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #E5E5E5; padding-bottom: 15px; }
         
         .timeline { display: flex; flex-direction: column; gap: 20px; }
         .timeline-row { display: flex; gap: 25px; }
-        .timeline-year { width: 140px; flex-shrink: 0; font-weight: 700; font-size: 13px; color: #556B4E; text-transform: uppercase; padding-top: 2px;}
+        .timeline-year { width: 140px; flex-shrink: 0; font-weight: 700; font-size: 13px; color: #556B4E; text-transform: uppercase; padding-top: 2px; }
         .timeline-info h5 { margin: 0 0 5px 0; font-size: 16px; color: #333; font-weight: 600; }
         .timeline-info p { margin: 0; font-size: 14px; color: #666; line-height: 1.5; }
 
-        /* --- DESAIN PUBLIKASI DAFTAR SEDERHANA & ELEGAN --- */
-        .pub-group { margin-bottom: 35px; }
-        .pub-group:last-child { margin-bottom: 0; }
-        
-        /* Label Kategori (Pill) di Atas Setiap Artikel */
-        .pub-category { 
-            font-size: 11px; font-weight: 700; color: #4A5D43; 
-            text-transform: uppercase; letter-spacing: 1px; 
-            margin-bottom: 10px; background-color: #F3F1EB; 
-            display: inline-block; padding: 6px 14px; border-radius: 20px;
+        /* --- RINGKASAN STATISTIK & FILTER PUBLIKASI --- */
+        .pub-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #EFECE6;
         }
 
-        /* List Item dengan Garis Bawah Putus-Putus yang Konsisten di SEMUA artikel */
+        .pub-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .stat-pill {
+            font-size: 12px;
+            font-weight: 600;
+            color: #4A5D43;
+            background-color: #F3F1EB;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .stat-pill strong {
+            font-weight: 800;
+            color: #2E3B29;
+        }
+
+        .pub-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            background-color: #FAFAF7;
+            color: #666;
+            border: 1px solid #DCDAD3;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover {
+            border-color: #556B4E;
+            color: #556B4E;
+        }
+        .filter-btn.active {
+            background-color: #556B4E;
+            color: #ffffff;
+            border-color: #556B4E;
+        }
+
+        /* --- DAFTAR PUBLIKASI BERNOMOR & BADGE INLINE --- */
         .pub-list { list-style: none; padding: 0; margin: 0; }
-        .pub-list li { 
-            margin-bottom: 20px; 
-            padding-bottom: 20px; 
-            border-bottom: 1.5px dashed #D1D8CC; 
+        .pub-item { 
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 0;
+            border-bottom: 1px dashed #D8DED4; 
             line-height: 1.5; 
         }
-        .pub-list li:last-child { 
-            margin-bottom: 0; 
+        .pub-item:first-child { padding-top: 4px; }
+        .pub-item:last-child { border-bottom: none; padding-bottom: 4px; }
+
+        .pub-num {
+            min-width: 26px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #556B4E;
+            padding-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .pub-body {
+            flex: 1;
+            min-width: 0;
         }
         
         .pub-title { 
-            font-size: 16px; font-weight: 700; color: #222; 
-            display: block; margin-bottom: 6px; line-height: 1.4; 
+            font-size: 15.5px; 
+            font-weight: 700; 
+            color: #222; 
+            display: block; 
+            margin-bottom: 7px; 
+            line-height: 1.45; 
         }
+
+        /* Dukungan Judul Bahasa Arab (RTL) */
+        .pub-title.rtl-title {
+            direction: rtl;
+            text-align: right;
+            font-family: 'Amiri', serif;
+            font-size: 20px;
+            line-height: 1.75;
+            color: #1F291C;
+        }
+
+        .pub-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 10px;
+        }
+
+        /* Color-Coded Badges */
+        .pub-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+        .badge-scopus {
+            background-color: #4A5D43;
+            color: #ffffff;
+        }
+        .badge-sinta {
+            background-color: #E3EBE0;
+            color: #3A4A35;
+            border: 1px solid #C6D4C0;
+        }
+        .badge-nasional {
+            background-color: #F2F1EC;
+            color: #5C5B55;
+            border: 1px solid #DFDDD4;
+        }
+
         .pub-detail { 
-            font-size: 13px; color: #666; font-style: italic; 
-            display: block; margin-bottom: 10px; 
+            font-size: 13px; 
+            color: #555; 
+            font-style: italic; 
         }
         
-        /* Tautan Teks */
         .pub-link { 
-            color: #556B4E; font-weight: 600; font-size: 13px; 
-            text-decoration: none; display: inline-flex; align-items: center; 
+            color: #556B4E; 
+            font-weight: 600; 
+            font-size: 12.5px; 
+            text-decoration: none; 
+            display: inline-flex; 
+            align-items: center; 
+            margin-left: 4px;
             transition: color 0.3s; 
         }
-        .pub-link i { margin-left: 5px; font-size: 11px; }
+        .pub-link i { margin-left: 5px; font-size: 10.5px; }
         .pub-link:hover { color: #3a4a35; text-decoration: underline; }
 
         /* Loader Animation */
-        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #556B4E; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; margin-right: 10px; display: inline-block; vertical-align: middle;}
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #556B4E; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; margin-right: 10px; display: inline-block; vertical-align: middle; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .loading-text { color: #666; font-size: 14px; font-weight: 500; }
 
         /* FOOTER & BOTTOM NAV */
-        .footer { text-align: center; padding: 30px 0 10px 0; margin-top: 40px; font-size: 13px; color: #888; border-top: 1px solid #E5E5E5; }
+        .footer { text-align: center; padding: 25px 0 10px 0; margin-top: 40px; font-size: 12.5px; color: #888; border-top: 1px solid #E5E5E5; }
         .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-top: 1px solid #E5E5E5; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); border-top-left-radius: 24px; border-top-right-radius: 24px; z-index: 9999; padding: 10px 5px 20px 5px; justify-content: space-around; align-items: center; }
         .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #A0AAB2; text-decoration: none; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; flex: 1; padding: 10px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .bottom-nav-item i { font-size: 20px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.3s; }
@@ -175,19 +285,19 @@
             .main-layout { grid-template-columns: 1fr; gap: 25px; }
             .bottom-nav { display: flex; }
             .nav-links, .nav-search-btn { display: none; }
-            .navbar { padding: 15px 0; margin-bottom: 20px; justify-content: center;}
-            .hero-section, .content-card { padding: 30px 20px; }
+            .navbar { padding: 15px 0; margin-bottom: 20px; justify-content: center; }
+            .hero-section, .content-card { padding: 28px 20px; }
             .hero-title { font-size: 32px; }
-            .skills-grid { grid-template-columns: 1fr; }
             .timeline-row { flex-direction: column; gap: 5px; }
             .timeline-year { width: 100%; }
+            .pub-toolbar { flex-direction: column; align-items: flex-start; }
         }
 
-        /* --- PENGATURAN CETAK PDF (A4) --- */
+        /* --- PENGATURAN CETAK PDF (A4 COMPACT & RAPI) --- */
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 15mm;
+                margin: 13mm;
             }
             
             html, body {
@@ -200,7 +310,7 @@
                 height: auto !important; 
             }
             
-            .navbar, .bottom-nav, .pub-link, .loader, .loading-text {
+            .navbar, .bottom-nav, .pub-link, .pub-filters, .loader, .loading-text {
                 display: none !important;
                 height: 0 !important;
                 margin: 0 !important;
@@ -217,29 +327,46 @@
             
             .main-layout {
                 display: grid !important;
-                grid-template-columns: 240px 1fr !important;
-                gap: 20px !important;
+                grid-template-columns: 225px 1fr !important;
+                gap: 16px !important;
                 align-items: start !important;
             }
 
-            .web-content {
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 15px !important;
-            }
-
-            .sidebar, .web-content {
-                page-break-inside: auto !important; 
+            /* Merapatkan Sidebar Kiri agar SERDOS muat utuh di Halaman 1 */
+            .sidebar-wrapper {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
 
             .sidebar {
-                padding: 15px !important;
+                padding: 14px 16px !important;
                 border: 1px solid #E5E5E5 !important;
                 border-radius: 12px !important;
             }
 
+            .profile-center { margin-bottom: 12px !important; }
+            .profile-wrapper { width: 105px !important; height: 105px !important; border-width: 3px !important; }
+            .sidebar-title { font-size: 10.5px !important; margin-top: 12px !important; margin-bottom: 8px !important; padding-bottom: 4px !important; }
+            .sidebar-title:first-of-type { margin-top: 0 !important; }
+            .sidebar-item { margin-bottom: 8px !important; }
+            .sidebar-item span { font-size: 9.5px !important; margin-bottom: 1px !important; }
+            .sidebar-item h4, .sidebar-item p, .sidebar-item a { font-size: 11px !important; line-height: 1.35 !important; }
+
+            .newsletter-box {
+                margin-top: 10px !important;
+                padding: 12px 14px !important;
+                border-radius: 10px !important;
+            }
+            .newsletter-box div h4 { font-size: 12.5px !important; }
+
+            .web-content {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 14px !important;
+            }
+
             .hero-section, .content-card {
-                padding: 20px !important;
+                padding: 18px 20px !important;
                 box-shadow: none !important;
                 border: 1px solid #E5E5E5 !important;
                 border-radius: 12px !important;
@@ -249,24 +376,41 @@
 
             .publikasi-full {
                 grid-column: 1 / -1 !important; 
-                margin-top: 5px !important;
+                margin-top: 2px !important;
             }
 
-            .hero-title { font-size: 24px !important; margin-bottom: 5px !important;}
-            .hero-subtitle { font-size: 15px !important; margin-bottom: 15px !important;}
-            .hero-desc { font-size: 13px !important; line-height: 1.5 !important;}
-            .section-header { margin-bottom: 15px !important; padding-bottom: 10px !important; font-size: 18px !important;}
-            .timeline-year { width: 110px !important; font-size: 11px !important;}
-            .timeline-info h5 { font-size: 14px !important;}
-            .timeline-info p { font-size: 12px !important;}
+            .hero-tag { margin-bottom: 6px !important; font-size: 10px !important; }
+            .hero-title { font-size: 23px !important; margin-bottom: 4px !important; }
+            .hero-subtitle { font-size: 14px !important; margin-bottom: 10px !important; }
+            .hero-desc { font-size: 12px !important; line-height: 1.45 !important; }
+            
+            .section-header { margin-bottom: 12px !important; padding-bottom: 8px !important; font-size: 16.5px !important; }
+            .timeline { gap: 11px !important; }
+            .timeline-year { width: 105px !important; font-size: 10.5px !important; }
+            .timeline-info h5 { font-size: 13px !important; margin-bottom: 2px !important; }
+            .timeline-info p { font-size: 11.5px !important; }
 
-            .timeline-row, .pub-list li, .pub-group, .skill-item {
+            .pub-toolbar { margin-bottom: 10px !important; padding-bottom: 10px !important; }
+            .stat-pill { font-size: 10.5px !important; padding: 4px 10px !important; }
+
+            .pub-item {
+                padding: 9px 0 !important;
+                gap: 10px !important;
                 page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
+            .pub-num { font-size: 12px !important; min-width: 22px !important; }
+            .pub-title { font-size: 13px !important; margin-bottom: 4px !important; }
+            .pub-title.rtl-title { font-size: 16.5px !important; }
+            .pub-badge { font-size: 9px !important; padding: 2px 7px !important; }
+            .pub-detail { font-size: 11.5px !important; }
+
+            .timeline-row { page-break-inside: avoid !important; }
 
             .footer {
-                margin-top: 20px !important;
-                padding: 10px 0 !important;
+                margin-top: 14px !important;
+                padding: 8px 0 !important;
+                font-size: 11px !important;
                 page-break-inside: avoid !important;
             }
         }
@@ -315,7 +459,7 @@
                     </div>
 
                     <!-- KONTAK -->
-                    <div class="sidebar-title" style="margin-top: 30px;">Kontak</div>
+                    <div class="sidebar-title" style="margin-top: 25px;">Kontak</div>
 
                     <div class="sidebar-item">
                         <span>Nomor Telepon</span>
@@ -328,7 +472,7 @@
                     </div>
 
                     <!-- JABATAN AKADEMIK -->
-                    <div class="sidebar-title" style="margin-top: 30px;">Jabatan Akademik</div>
+                    <div class="sidebar-title" style="margin-top: 25px;">Jabatan Akademik</div>
 
                     <div class="sidebar-item">
                         <span>Jabatan</span>
@@ -346,7 +490,7 @@
                     </div>
 
                     <!-- IDENTITAS AKADEMIK -->
-                    <div class="sidebar-title" style="margin-top: 30px;">Identitas Akademik</div>
+                    <div class="sidebar-title" style="margin-top: 25px;">Identitas Akademik</div>
 
                     <div class="sidebar-item">
                         <span>Scopus ID</span>
@@ -355,20 +499,21 @@
 
                     <div class="sidebar-item">
                         <span>Google Scholar</span>
-                        <p style="margin-top: 5px;"><a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank">Lihat Profil Google Scholar ↗</a></p>
+                        <p style="margin-top: 4px;"><a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank">Lihat Profil Google Scholar ↗</a></p>
                     </div>
                 </div>
+
                 <div class="newsletter-box">
                     <div>
                         <span>Sertifikasi Pendidik (SERDOS)</span>
                         <h4>Dosen Kemenag RI (2023)</h4>
-                        <span style="font-size: 9px; opacity: 0.6; display: block; margin-top: 3px;">No: 232129420082</span>
+                        <span style="font-size: 9px; opacity: 0.7; display: block; margin-top: 3px;">No: 232129420082</span>
                     </div>
                     <div class="arrow-btn"><i class="fas fa-check"></i></div>
                 </div>
             </div>
 
-            <!-- KOTAK KANAN (KONTEN BESAR ELEGAN) -->
+            <!-- KOTAK KANAN (KONTEN UTAMA) -->
             <div class="web-content">
                 
                 <!-- Hero Header -->
@@ -456,7 +601,13 @@
             <div class="content-card publikasi-full">
                 <h3 class="section-header"><i class="fas fa-book-open"></i> Publikasi Karya Ilmiah</h3>
                 
-                <!-- Container JSON JS -->
+                <!-- Toolbar Ringkasan Statistik & Filter -->
+                <div id="pub-toolbar" class="pub-toolbar" style="display: none;">
+                    <div id="pub-stats" class="pub-stats"></div>
+                    <div id="pub-filters" class="pub-filters"></div>
+                </div>
+
+                <!-- Container Daftar Publikasi -->
                 <div id="publikasi-container">
                     <div style="padding: 20px 0;">
                         <span class="loader"></span>
@@ -464,6 +615,10 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="footer">
+            © 2026 Sijillāt — Portofolio Akademik Abdul Hakim, S.H., M.A.
         </div>
     </div>
    
@@ -491,71 +646,126 @@
             const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${sheetName}`;
 
             const pubContainer = document.getElementById('publikasi-container');
-            
+            const pubToolbar = document.getElementById('pub-toolbar');
+            const pubStats = document.getElementById('pub-stats');
+            const pubFilters = document.getElementById('pub-filters');
+
+            const priorityOrder = {
+                'Scopus Q1': 1,
+                'Scopus Q2': 2,
+                'Scopus Q3': 3,
+                'Scopus Q4': 4,
+                'Scopus': 5,
+                'SINTA 1': 6,
+                'SINTA 2': 7,
+                'SINTA 3': 8,
+                'SINTA 4': 9,
+                'SINTA 5': 10,
+                'SINTA 6': 11,
+                'Jurnal Nasional': 12
+            };
+
+            // Memperbaiki subjudul atau nama jurnal yang menempel tanpa spasi/titik dua
+            function cleanJoinedText(str) {
+                if (!str) return '';
+                return str
+                    .replace(/([a-z\u00C0-\u024F])([A-Z\u00C0-\u024F])/g, '$1: $2')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            let allPublications = [];
+
+            function renderList(activeFilter) {
+                const filtered = allPublications.filter(item => {
+                    if (activeFilter === 'all') return true;
+                    return item.filterGroup === activeFilter;
+                });
+
+                if (filtered.length === 0) {
+                    pubContainer.innerHTML = '<p style="color:#666; font-size:14px;">Tidak ada publikasi pada kategori ini.</p>';
+                    return;
+                }
+
+                const listHTML = filtered.map((item, idx) => `
+                    <li class="pub-item">
+                        <div class="pub-num">${idx + 1}.</div>
+                        <div class="pub-body">
+                            <span class="pub-title ${item.isArabic ? 'rtl-title' : ''}">${item.title}</span>
+                            <div class="pub-meta">
+                                <span class="pub-badge ${item.badgeClass}">${item.assignedKey}</span>
+                                <span class="pub-detail">${item.detailText}.</span>
+                                <a href="${item.link}" target="_blank" class="pub-link">Lihat Jurnal <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </li>
+                `).join('');
+
+                pubContainer.innerHTML = `<ul class="pub-list">${listHTML}</ul>`;
+            }
+
             fetch(url)
                 .then(res => res.text())
                 .then(text => {
                     const jsonString = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
                     const json = JSON.parse(jsonString);
                     const rows = json.table.rows;
-                    
-                    // Urutan prioritas kategori publikasi
-                    const groups = {
-                        'Scopus Q1': [],
-                        'Scopus Q2': [],
-                        'Scopus Q3': [],
-                        'Scopus Q4': [],
-                        'Scopus': [],
-                        'SINTA 1': [],
-                        'SINTA 2': [],
-                        'SINTA 3': [],
-                        'SINTA 4': [],
-                        'SINTA 5': [],
-                        'SINTA 6': [],
-                        'Jurnal Nasional': []
-                    };
 
                     rows.forEach(row => {
                         if (!row.c || !row.c[3]) return; 
                         
-                        let title = row.c[3]?.v || '';
-                        const journal = row.c[4]?.v || '';
+                        let rawTitle = row.c[3]?.v || '';
+                        let rawJournal = row.c[4]?.v || '';
                         const vol = row.c[5]?.v || '';
                         const no = row.c[6]?.v || '';
                         const link = row.c[8]?.v || '#';
                         const index = row.c[9]?.v || '';
-                        
-                        // Memperbaiki Judul yang HURUF KAPITAL SEMUA menjadi Title Case
-                        if (title && title === title.toUpperCase()) {
-                            title = title.toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
+
+                        // Deteksi teks Arab
+                        const isArabic = /[\u0600-\u06FF]/.test(rawTitle);
+
+                        // Normalisasi judul kapital & perbaikan subjudul menempel
+                        let title = rawTitle.trim();
+                        if (!isArabic) {
+                            if (title && title === title.toUpperCase()) {
+                                title = title.toLowerCase().replace(/\b\w/g, s => s.toUpperCase());
+                            } else {
+                                title = cleanJoinedText(title);
+                            }
                         }
 
-                        // Ambil 4 digit tahun dari string format tanggal
+                        const journal = cleanJoinedText(rawJournal);
+
+                        // Ambil 4 digit tahun
                         let dateVal = row.c[7]?.f || String(row.c[7]?.v || '');
                         let year = '';
                         const yearMatch = dateVal.match(/\d{4}/);
-                        if(yearMatch) year = yearMatch[0];
-
-                        // Ubah string tahun menjadi angka murni untuk keperluan pengurutan
+                        if (yearMatch) year = yearMatch[0];
                         const yearNumber = parseInt(year) || 0;
 
-                        // Format Volume dan Issue (No)
+                        // Format keterangan jurnal, volume, nomor, tahun
                         let detailText = journal;
-                        if(vol) detailText += `, Vol. ${vol}`;
-                        if(no) detailText += `, No. ${no}`;
-                        if(year) detailText += `, ${year}`;
+                        if (vol) detailText += `, Vol. ${vol}`;
+                        if (no) detailText += `, No. ${no}`;
+                        if (year) detailText += `, ${year}`;
 
-                        // Filter Kategorisasi Presisi
+                        // Kategorisasi indeks & warna badge
                         const indexLower = index.toLowerCase().trim();
                         let assignedKey = '';
+                        let filterGroup = 'nasional';
+                        let badgeClass = 'badge-nasional';
 
                         if (indexLower.includes('scopus') || indexLower.includes('wos')) {
+                            filterGroup = 'scopus';
+                            badgeClass = 'badge-scopus';
                             if (indexLower.includes('q1')) assignedKey = 'Scopus Q1';
                             else if (indexLower.includes('q2')) assignedKey = 'Scopus Q2';
                             else if (indexLower.includes('q3')) assignedKey = 'Scopus Q3';
                             else if (indexLower.includes('q4')) assignedKey = 'Scopus Q4';
                             else assignedKey = 'Scopus';
                         } else if (indexLower.includes('sinta')) {
+                            filterGroup = 'sinta';
+                            badgeClass = 'badge-sinta';
                             if (indexLower.includes('1')) assignedKey = 'SINTA 1';
                             else if (indexLower.includes('2')) assignedKey = 'SINTA 2';
                             else if (indexLower.includes('3')) assignedKey = 'SINTA 3';
@@ -564,38 +774,68 @@
                             else if (indexLower.includes('6')) assignedKey = 'SINTA 6';
                             else assignedKey = 'SINTA 1';
                         } else if (indexLower.includes('nasional') || indexLower.includes('belum terakreditasi')) {
+                            filterGroup = 'nasional';
+                            badgeClass = 'badge-nasional';
                             assignedKey = 'Jurnal Nasional';
                         } else {
+                            filterGroup = 'nasional';
+                            badgeClass = 'badge-nasional';
                             assignedKey = index ? index : 'Lainnya';
-                            if (!groups[assignedKey]) groups[assignedKey] = [];
                         }
 
-                        // Buat HTML List dengan label indeks di atas SETIAP judul artikel
-                        const listItemHTML = `
-                            <li>
-                                <span class="pub-category">${assignedKey}</span>
-                                <span class="pub-title">${title}</span>
-                                <span class="pub-detail">${detailText}.</span>
-                                <a href="${link}" target="_blank" class="pub-link">Lihat Jurnal <i class="fas fa-arrow-right"></i></a>
-                            </li>
-                        `;
-
-                        // Simpan objek berisi tahun dan HTML ke dalam array kategori
-                        groups[assignedKey].push({ year: yearNumber, html: listItemHTML });
+                        allPublications.push({
+                            title,
+                            detailText,
+                            link,
+                            assignedKey,
+                            filterGroup,
+                            badgeClass,
+                            yearNumber,
+                            isArabic,
+                            priority: priorityOrder[assignedKey] || 99
+                        });
                     });
 
-                    // Render semua artikel dalam satu daftar berurutan sesuai prioritas indeks & tahun terbaru
-                    let allItemsHTML = '';
-                    for (const [category, items] of Object.entries(groups)) {
-                        if (items.length > 0) {
-                            // URUTKAN BERDASARKAN TAHUN (Descending / Paling Baru di Atas)
-                            items.sort((a, b) => b.year - a.year);
-                            
-                            allItemsHTML += items.map(item => item.html).join('');
-                        }
-                    }
-                    
-                    pubContainer.innerHTML = `<ul class="pub-list">${allItemsHTML}</ul>`;
+                    // Urutkan berdasarkan prioritas indeks lalu tahun terbaru
+                    allPublications.sort((a, b) => {
+                        if (a.priority !== b.priority) return a.priority - b.priority;
+                        return b.yearNumber - a.yearNumber;
+                    });
+
+                    // Hitung statistik ringkas
+                    const totalCount = allPublications.length;
+                    const scopusCount = allPublications.filter(p => p.filterGroup === 'scopus').length;
+                    const sintaCount = allPublications.filter(p => p.filterGroup === 'sinta').length;
+                    const nasionalCount = allPublications.filter(p => p.filterGroup === 'nasional').length;
+
+                    let statsHTML = `<span class="stat-pill">Total: <strong>${totalCount} Publikasi</strong></span>`;
+                    if (scopusCount > 0) statsHTML += `<span class="stat-pill">Scopus: <strong>${scopusCount}</strong></span>`;
+                    if (sintaCount > 0) statsHTML += `<span class="stat-pill">SINTA: <strong>${sintaCount}</strong></span>`;
+                    if (nasionalCount > 0) statsHTML += `<span class="stat-pill">Nasional: <strong>${nasionalCount}</strong></span>`;
+                    pubStats.innerHTML = statsHTML;
+
+                    // Buat tombol filter interaktif
+                    const filterOptions = [
+                        { id: 'all', label: `Semua (${totalCount})`, count: totalCount },
+                        { id: 'scopus', label: `Scopus (${scopusCount})`, count: scopusCount },
+                        { id: 'sinta', label: `SINTA (${sintaCount})`, count: sintaCount },
+                        { id: 'nasional', label: `Jurnal Nasional (${nasionalCount})`, count: nasionalCount }
+                    ].filter(opt => opt.id === 'all' || opt.count > 0);
+
+                    pubFilters.innerHTML = filterOptions.map((opt, i) => `
+                        <button class="filter-btn ${i === 0 ? 'active' : ''}" data-filter="${opt.id}">${opt.label}</button>
+                    `).join('');
+
+                    pubFilters.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            pubFilters.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                            this.classList.add('active');
+                            renderList(this.getAttribute('data-filter'));
+                        });
+                    });
+
+                    pubToolbar.style.display = 'flex';
+                    renderList('all');
                 })
                 .catch(err => {
                     console.error('Error:', err);

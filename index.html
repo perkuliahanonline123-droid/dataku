@@ -348,13 +348,12 @@
             line-height: 1.5;
         }
 
-        /* --- TOOLBAR STATISTIK & FILTER PUBLIKASI --- */
+        /* --- TOOLBAR TOMBOL FILTER PUBLIKASI (TUNGGAL DI KIRI) --- */
         .pub-toolbar {
             display: flex;
             flex-wrap: wrap;
-            justify-content: space-between;
             align-items: center;
-            gap: 14px;
+            gap: 10px;
             margin-bottom: 22px;
             padding-bottom: 16px;
             border-bottom: 1px solid #EFECE6;
@@ -368,41 +367,36 @@
         }
 
         .stat-pill {
+            font-family: 'Inter', sans-serif;
             font-size: 12.5px;
             font-weight: 600;
             color: #4A5D43;
             background-color: #F3F1EB;
-            padding: 6px 14px;
-            border-radius: 8px;
+            border: 1px solid #DCDAD3;
+            padding: 6px 15px;
+            border-radius: 20px;
             display: inline-flex;
             align-items: center;
             gap: 5px;
-        }
-        .stat-pill strong { font-weight: 800; color: #2E3B29; }
-
-        .pub-filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .filter-btn {
-            background-color: #FAFAF7;
-            color: #666;
-            border: 1px solid #DCDAD3;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-family: 'Inter', sans-serif;
-            font-size: 12.5px;
-            font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .filter-btn:hover { border-color: #556B4E; color: #556B4E; }
-        .filter-btn.active {
+        .stat-pill strong {
+            font-weight: 800;
+            color: #2E3B29;
+            transition: color 0.2s ease;
+        }
+        .stat-pill:hover {
+            border-color: #556B4E;
+            background-color: #E9EFE6;
+        }
+        .stat-pill.active {
             background-color: #556B4E;
             color: #ffffff;
             border-color: #556B4E;
+        }
+        .stat-pill.active strong {
+            color: #ffffff;
         }
 
         /* --- DAFTAR PUBLIKASI BERNOMOR & JUDUL FULL SAMPAI UJUNG --- */
@@ -636,7 +630,6 @@
             .content-card { padding: 26px 20px; }
             .timeline-row { flex-direction: column; gap: 4px; }
             .timeline-year { width: 100%; }
-            .pub-toolbar { flex-direction: column; align-items: flex-start; }
         }
 
         /* --- PENGATURAN CETAK PDF (TAUTAN AKTIF & PERSIS TAMPILAN WEB) --- */
@@ -656,7 +649,7 @@
                 height: auto !important;
             }
             
-            .navbar, .bottom-nav, .pub-filters, .loader, .loading-text {
+            .navbar, .bottom-nav, .loader, .loading-text {
                 display: none !important;
                 height: 0 !important;
                 margin: 0 !important;
@@ -1010,10 +1003,9 @@
             <div class="content-card pub-card">
                 <h3 class="section-header"><i class="fas fa-book-open"></i> Publikasi Karya Ilmiah</h3>
                 
-                <!-- Toolbar Ringkasan Statistik & Filter -->
+                <!-- Toolbar Filter Publikasi -->
                 <div id="pub-toolbar" class="pub-toolbar" style="display: none;">
                     <div id="pub-stats" class="pub-stats"></div>
-                    <div id="pub-filters" class="pub-filters"></div>
                 </div>
 
                 <!-- Container Daftar Publikasi -->
@@ -1058,7 +1050,6 @@
             const pubContainer = document.getElementById('publikasi-container');
             const pubToolbar = document.getElementById('pub-toolbar');
             const pubStats = document.getElementById('pub-stats');
-            const pubFilters = document.getElementById('pub-filters');
 
             const priorityOrder = {
                 'Scopus Q1': 1,
@@ -1221,26 +1212,20 @@
                     const sintaCount = allPublications.filter(p => p.filterGroup === 'sinta').length;
                     const nasionalCount = allPublications.filter(p => p.filterGroup === 'nasional').length;
 
-                    let statsHTML = `<span class="stat-pill">Total: <strong>${totalCount} Publikasi</strong></span>`;
-                    if (scopusCount > 0) statsHTML += `<span class="stat-pill">Scopus: <strong>${scopusCount}</strong></span>`;
-                    if (sintaCount > 0) statsHTML += `<span class="stat-pill">SINTA: <strong>${sintaCount}</strong></span>`;
-                    if (nasionalCount > 0) statsHTML += `<span class="stat-pill">Nasional: <strong>${nasionalCount}</strong></span>`;
-                    pubStats.innerHTML = statsHTML;
+                    const filterButtons = [
+                        { id: 'all', label: `Total: <strong>${totalCount} Publikasi</strong>`, show: true },
+                        { id: 'scopus', label: `Scopus: <strong>${scopusCount}</strong>`, show: scopusCount > 0 },
+                        { id: 'sinta', label: `SINTA: <strong>${sintaCount}</strong>`, show: sintaCount > 0 },
+                        { id: 'nasional', label: `Nasional: <strong>${nasionalCount}</strong>`, show: nasionalCount > 0 }
+                    ].filter(btn => btn.show);
 
-                    const filterOptions = [
-                        { id: 'all', label: `Semua (${totalCount})`, count: totalCount },
-                        { id: 'scopus', label: `Scopus (${scopusCount})`, count: scopusCount },
-                        { id: 'sinta', label: `SINTA (${sintaCount})`, count: sintaCount },
-                        { id: 'nasional', label: `Jurnal Nasional (${nasionalCount})`, count: nasionalCount }
-                    ].filter(opt => opt.id === 'all' || opt.count > 0);
-
-                    pubFilters.innerHTML = filterOptions.map((opt, i) => `
-                        <button class="filter-btn ${i === 0 ? 'active' : ''}" data-filter="${opt.id}">${opt.label}</button>
+                    pubStats.innerHTML = filterButtons.map((btn, i) => `
+                        <button type="button" class="stat-pill ${i === 0 ? 'active' : ''}" data-filter="${btn.id}">${btn.label}</button>
                     `).join('');
 
-                    pubFilters.querySelectorAll('.filter-btn').forEach(btn => {
+                    pubStats.querySelectorAll('.stat-pill').forEach(btn => {
                         btn.addEventListener('click', function() {
-                            pubFilters.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                            pubStats.querySelectorAll('.stat-pill').forEach(b => b.classList.remove('active'));
                             this.classList.add('active');
                             renderList(this.getAttribute('data-filter'));
                         });

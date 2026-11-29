@@ -8,17 +8,75 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         html { scroll-behavior: smooth; }
-        body { font-family: 'Inter', sans-serif; background-color: #FAFAF7; color: #333; margin: 0; padding: 0; }
-        .container { max-width: 100%; padding: 20px 3%; box-sizing: border-box; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAFAF7;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* KONTAINER TERPUSAT (1 KOLOM SERAGAM) */
+        .container {
+            max-width: 940px;
+            width: 100%;
+            padding: 20px 24px 40px 24px;
+            box-sizing: border-box;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
         
         /* HEADER & NAVBAR */
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #E5E5E5; margin-bottom: 40px; }
-        .logo-area { display: flex; align-items: center; gap: 10px; font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #4A5D43; text-decoration: none; }
-        .logo-circle { width: 30px; height: 30px; background-color: #4A5D43; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
-        .logo-circle::after { content: ''; width: 12px; height: 12px; background-color: #FAFAF7; display: block; }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #E5E5E5;
+            margin-bottom: 32px;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #4A5D43;
+            text-decoration: none;
+        }
+        .logo-circle {
+            width: 30px;
+            height: 30px;
+            background-color: #4A5D43;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .logo-circle::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background-color: #FAFAF7;
+            display: block;
+        }
         
-        .nav-links { display: flex; gap: 30px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-        .nav-links a { text-decoration: none; color: #888; transition: color 0.3s; }
+        .nav-links {
+            display: flex;
+            gap: 26px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #888;
+            transition: color 0.3s;
+        }
         .nav-links a:hover, .nav-links a.active { color: #556B4E; }
         
         /* TOMBOL CETAK PDF */
@@ -28,7 +86,7 @@
             border: none;
             padding: 8px 18px; 
             border-radius: 25px; 
-            font-size: 13px; 
+            font-size: 12.5px; 
             font-weight: 700; 
             cursor: pointer; 
             display: inline-flex;
@@ -39,87 +97,180 @@
         .nav-search-btn:hover { background-color: #4A5D43; }
         .nav-search-btn:active { background-color: #3A4A35; transform: scale(0.95); }
 
-        /* TATA LETAK UTAMA (KIRI SIDEBAR, KANAN KONTEN) */
-        .main-layout { 
-            display: grid; 
-            grid-template-columns: 320px 1fr; 
-            gap: 40px; 
-            align-items: start;
+        /* ALUR KONTEN VERTIKAL 1 KOLOM */
+        .main-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+            width: 100%;
         }
 
-        /* --- SIDEBAR KIRI --- */
-        .sidebar { background-color: #F3F1EB; border-radius: 16px; padding: 35px 30px; height: fit-content; }
-        
-        .profile-center { text-align: center; margin-bottom: 25px; }
+        /* --- KARTU PROFIL TERPADU --- */
+        .profile-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(85, 107, 78, 0.08);
+            border: 1px solid #E5E5E5;
+        }
+
+        .hero-banner {
+            background-color: #556B4E;
+            padding: 38px 40px;
+            color: #FAFAF7;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
         .profile-wrapper {
-            width: 150px; height: 150px; 
-            border-radius: 50%; border: 4px solid #FAFAF7; 
-            box-shadow: 0 8px 20px rgba(0,0,0,0.1); 
+            width: 136px;
+            height: 136px;
+            border-radius: 50%;
+            border: 4px solid #FAFAF7;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
             background-color: #D1D8CC;
-            overflow: hidden; display: inline-block;
+            overflow: hidden;
+            flex-shrink: 0;
         }
         .profile-wrapper img {
-            width: 100%; height: 100%; object-fit: cover; object-position: top; 
-            transform: scale(1.25) translate(-1%, 1%); 
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+            transform: scale(1.25) translate(-1%, 1%);
         }
 
-        .sidebar-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #666; margin-bottom: 18px; border-bottom: 1px solid #E0DED7; padding-bottom: 8px; }
-        .sidebar-item { margin-bottom: 18px; }
-        .sidebar-item:last-child { margin-bottom: 0; }
-        .sidebar-item span { font-size: 11px; font-weight: 600; color: #556B4E; display: block; margin-bottom: 4px; text-transform: uppercase; }
-        .sidebar-item h4 { font-family: 'Inter', sans-serif; font-size: 12.5px; color: #555; margin: 0 0 4px 0; line-height: 1.5; font-weight: 500; }
-        .sidebar-item p { margin: 0; font-size: 12.5px; color: #555; line-height: 1.5; }
-        
-        .id-link { color: #555; font-family: 'Inter', sans-serif; font-weight: 500; text-decoration: none; transition: color 0.3s; }
-        .id-link:hover { color: #556B4E; text-decoration: underline; }
-        .sidebar-item a:not(.id-link) { color: #556B4E; text-decoration: none; font-weight: 600; font-size: 12.5px; }
-        .sidebar-item a:not(.id-link):hover { text-decoration: underline; }
+        .hero-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .hero-tag {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #D1D8CC;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            line-height: 1.2;
+            margin: 0 0 6px 0;
+            color: #ffffff;
+        }
+        .hero-subtitle {
+            font-size: 16px;
+            font-weight: 500;
+            color: #D1D8CC;
+            margin: 0 0 14px 0;
+            font-style: italic;
+        }
+        .hero-desc {
+            font-size: 14px;
+            color: #E8ECE5;
+            line-height: 1.65;
+            margin: 0;
+        }
 
-        .newsletter-box { background-color: #556B4E; border-radius: 12px; padding: 22px 25px; color: white; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .newsletter-box div span { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; }
-        .newsletter-box div h4 { margin: 5px 0 0 0; font-family: 'Inter', sans-serif; font-size: 14px; }
-        .arrow-btn { width: 30px; height: 30px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        /* GRID BIODATA & IDENTITAS AKADEMIK DI BAWAH BANNER */
+        .profile-meta-grid {
+            background-color: #F3F1EB;
+            padding: 26px 40px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px 24px;
+            border-top: 1px solid #E2DFD7;
+        }
 
-        /* --- KONTEN KANAN --- */
-        .web-content { display: flex; flex-direction: column; gap: 30px; }
+        .meta-box span {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #556B4E;
+            display: block;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .meta-box p {
+            margin: 0;
+            font-size: 13px;
+            color: #333;
+            line-height: 1.45;
+            font-weight: 500;
+        }
+        .meta-box a {
+            color: #4A5D43;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .meta-box a:hover { text-decoration: underline; }
 
-        .hero-section { background-color: #556B4E; border-radius: 16px; padding: 45px 40px; color: #FAFAF7; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; box-shadow: 0 10px 30px rgba(85, 107, 78, 0.15); }
-        .hero-tag { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #D1D8CC; margin-bottom: 15px; display: block; }
-        .hero-title { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.2; margin: 0 0 10px 0; color: #ffffff; }
-        .hero-subtitle { font-size: 18px; font-weight: 500; color: #D1D8CC; margin: 0 0 25px 0; font-style: italic; }
-        .hero-desc { font-size: 15px; color: #E0E5DC; line-height: 1.6; max-width: 95%; margin: 0; }
-        
-        .content-card { background-color: #ffffff; border-radius: 16px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); border: 1px solid #E5E5E5; }
-        
-        .publikasi-full {
-            grid-column: 1 / -1;
+        .meta-box.span-2 { grid-column: span 2; }
+        .meta-box.serdos-highlight {
+            background-color: #E6ECE2;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border-left: 3px solid #556B4E;
+        }
+
+        /* --- KARTU KONTEN UMUM --- */
+        .content-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 36px 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid #E5E5E5;
             box-sizing: border-box;
+            width: 100%;
         }
 
-        .section-header { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #4A5D43; margin-top: 0; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #E5E5E5; padding-bottom: 15px; }
+        .section-header {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: #4A5D43;
+            margin-top: 0;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #E5E5E5;
+            padding-bottom: 14px;
+        }
         
-        .timeline { display: flex; flex-direction: column; gap: 20px; }
-        .timeline-row { display: flex; gap: 25px; }
-        .timeline-year { width: 140px; flex-shrink: 0; font-weight: 700; font-size: 13px; color: #556B4E; text-transform: uppercase; padding-top: 2px; }
-        .timeline-info h5 { margin: 0 0 5px 0; font-size: 16px; color: #333; font-weight: 600; }
-        .timeline-info p { margin: 0; font-size: 14px; color: #666; line-height: 1.5; }
+        .timeline { display: flex; flex-direction: column; gap: 18px; }
+        .timeline-row { display: flex; gap: 24px; }
+        .timeline-year {
+            width: 145px;
+            flex-shrink: 0;
+            font-weight: 700;
+            font-size: 12.5px;
+            color: #556B4E;
+            text-transform: uppercase;
+            padding-top: 2px;
+        }
+        .timeline-info h5 { margin: 0 0 4px 0; font-size: 15.5px; color: #222; font-weight: 600; }
+        .timeline-info p { margin: 0; font-size: 13.5px; color: #666; line-height: 1.5; }
 
-        /* --- RINGKASAN STATISTIK & FILTER PUBLIKASI --- */
+        /* --- TOOLBAR STATISTIK & FILTER PUBLIKASI --- */
         .pub-toolbar {
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 24px;
-            padding-bottom: 18px;
+            gap: 14px;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
             border-bottom: 1px solid #EFECE6;
         }
 
         .pub-stats {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             align-items: center;
         }
 
@@ -128,28 +279,25 @@
             font-weight: 600;
             color: #4A5D43;
             background-color: #F3F1EB;
-            padding: 6px 14px;
+            padding: 5px 12px;
             border-radius: 8px;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
-        .stat-pill strong {
-            font-weight: 800;
-            color: #2E3B29;
-        }
+        .stat-pill strong { font-weight: 800; color: #2E3B29; }
 
         .pub-filters {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
         }
 
         .filter-btn {
             background-color: #FAFAF7;
             color: #666;
             border: 1px solid #DCDAD3;
-            padding: 6px 14px;
+            padding: 5px 13px;
             border-radius: 20px;
             font-family: 'Inter', sans-serif;
             font-size: 12px;
@@ -157,17 +305,14 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .filter-btn:hover {
-            border-color: #556B4E;
-            color: #556B4E;
-        }
+        .filter-btn:hover { border-color: #556B4E; color: #556B4E; }
         .filter-btn.active {
             background-color: #556B4E;
             color: #ffffff;
             border-color: #556B4E;
         }
 
-        /* --- DAFTAR PUBLIKASI BERNOMOR & BADGE INLINE --- */
+        /* --- DAFTAR PUBLIKASI BERNOMOR & JUDUL PROPORSIONAL --- */
         .pub-list { list-style: none; padding: 0; margin: 0; }
         .pub-item { 
             display: flex;
@@ -181,7 +326,7 @@
         .pub-item:last-child { border-bottom: none; padding-bottom: 4px; }
 
         .pub-num {
-            min-width: 26px;
+            min-width: 24px;
             font-size: 14px;
             font-weight: 700;
             color: #556B4E;
@@ -194,19 +339,23 @@
             min-width: 0;
         }
         
+        /* Membatasi panjang baris judul agar judul panjang turun ke bawah dengan nyaman */
         .pub-title { 
             font-size: 15.5px; 
             font-weight: 700; 
             color: #222; 
             display: block; 
-            margin-bottom: 7px; 
-            line-height: 1.45; 
+            max-width: 68ch;
+            margin-bottom: 8px; 
+            line-height: 1.48; 
+            word-wrap: break-word;
         }
 
         /* Dukungan Judul Bahasa Arab (RTL) */
         .pub-title.rtl-title {
             direction: rtl;
             text-align: right;
+            max-width: 100%;
             font-family: 'Amiri', serif;
             font-size: 20px;
             line-height: 1.75;
@@ -260,40 +409,119 @@
             text-decoration: none; 
             display: inline-flex; 
             align-items: center; 
-            margin-left: 4px;
+            margin-left: 2px;
             transition: color 0.3s; 
         }
         .pub-link i { margin-left: 5px; font-size: 10.5px; }
         .pub-link:hover { color: #3a4a35; text-decoration: underline; }
 
         /* Loader Animation */
-        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #556B4E; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; margin-right: 10px; display: inline-block; vertical-align: middle; }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #556B4E;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+            display: inline-block;
+            vertical-align: middle;
+        }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         .loading-text { color: #666; font-size: 14px; font-weight: 500; }
 
         /* FOOTER & BOTTOM NAV */
-        .footer { text-align: center; padding: 25px 0 10px 0; margin-top: 40px; font-size: 12.5px; color: #888; border-top: 1px solid #E5E5E5; }
-        .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-top: 1px solid #E5E5E5; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); border-top-left-radius: 24px; border-top-right-radius: 24px; z-index: 9999; padding: 10px 5px 20px 5px; justify-content: space-around; align-items: center; }
-        .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #A0AAB2; text-decoration: none; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; flex: 1; padding: 10px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-        .bottom-nav-item i { font-size: 20px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.3s; }
+        .footer {
+            text-align: center;
+            padding: 25px 0 10px 0;
+            margin-top: 36px;
+            font-size: 12.5px;
+            color: #888;
+            border-top: 1px solid #E5E5E5;
+        }
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #E5E5E5;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            z-index: 9999;
+            padding: 10px 5px 20px 5px;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #A0AAB2;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            flex: 1;
+            padding: 10px 0;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bottom-nav-item i {
+            font-size: 20px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
         .bottom-nav-item:hover, .bottom-nav-item:active { color: #556B4E; transform: translateY(-3px); }
-        .bottom-nav-item:hover i, .bottom-nav-item:active i { background-color: #E0E5DC; color: #556B4E; box-shadow: 0 4px 10px rgba(85, 107, 78, 0.2); }
+        .bottom-nav-item:hover i, .bottom-nav-item:active i {
+            background-color: #E0E5DC;
+            color: #556B4E;
+            box-shadow: 0 4px 10px rgba(85, 107, 78, 0.2);
+        }
 
-        /* RESPONSIVE LAYOUT */
-        @media (max-width: 900px) {
-            body { padding-bottom: 90px; } 
-            .main-layout { grid-template-columns: 1fr; gap: 25px; }
+        /* RESPONSIVE TABLET & HP */
+        @media (max-width: 768px) {
+            body { padding-bottom: 90px; }
+            .container { padding: 15px 16px 30px 16px; }
             .bottom-nav { display: flex; }
             .nav-links, .nav-search-btn { display: none; }
-            .navbar { padding: 15px 0; margin-bottom: 20px; justify-content: center; }
-            .hero-section, .content-card { padding: 28px 20px; }
-            .hero-title { font-size: 32px; }
-            .timeline-row { flex-direction: column; gap: 5px; }
+            .navbar { padding: 12px 0; margin-bottom: 18px; justify-content: center; }
+
+            .hero-banner {
+                flex-direction: column;
+                text-align: center;
+                padding: 30px 22px;
+                gap: 20px;
+            }
+            .profile-wrapper { width: 120px; height: 120px; }
+            .hero-title { font-size: 26px; }
+            .hero-subtitle { font-size: 14.5px; }
+
+            .profile-meta-grid {
+                grid-template-columns: 1fr;
+                padding: 22px;
+                gap: 14px;
+            }
+            .meta-box.span-2 { grid-column: span 1; }
+
+            .content-card { padding: 26px 20px; }
+            .timeline-row { flex-direction: column; gap: 4px; }
             .timeline-year { width: 100%; }
             .pub-toolbar { flex-direction: column; align-items: flex-start; }
         }
 
-        /* --- PENGATURAN CETAK PDF (A4 COMPACT & RAPI) --- */
+        /* --- PENGATURAN CETAK PDF (A4 1 KOLOM RAPI) --- */
         @media print {
             @page {
                 size: A4 portrait;
@@ -307,7 +535,7 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 width: 100% !important;
-                height: auto !important; 
+                height: auto !important;
             }
             
             .navbar, .bottom-nav, .pub-link, .pub-filters, .loader, .loading-text {
@@ -321,77 +549,58 @@
                 width: 100% !important;
                 max-width: 100% !important;
                 padding: 0 !important;
-                box-sizing: border-box !important;
                 margin: 0 !important;
             }
-            
-            .main-layout {
-                display: grid !important;
-                grid-template-columns: 225px 1fr !important;
-                gap: 16px !important;
-                align-items: start !important;
-            }
 
-            /* Merapatkan Sidebar Kiri agar SERDOS muat utuh di Halaman 1 */
-            .sidebar-wrapper {
+            .main-stack { gap: 14px !important; }
+
+            .profile-card {
+                box-shadow: none !important;
+                border: 1px solid #DCDAD3 !important;
+                border-radius: 12px !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
 
-            .sidebar {
-                padding: 14px 16px !important;
-                border: 1px solid #E5E5E5 !important;
-                border-radius: 12px !important;
+            .hero-banner {
+                padding: 22px 26px !important;
+                gap: 22px !important;
             }
+            .profile-wrapper { width: 102px !important; height: 102px !important; border-width: 3px !important; }
+            .hero-tag { font-size: 9.5px !important; margin-bottom: 4px !important; }
+            .hero-title { font-size: 23px !important; margin-bottom: 3px !important; }
+            .hero-subtitle { font-size: 13.5px !important; margin-bottom: 8px !important; }
+            .hero-desc { font-size: 11.5px !important; line-height: 1.45 !important; }
 
-            .profile-center { margin-bottom: 12px !important; }
-            .profile-wrapper { width: 105px !important; height: 105px !important; border-width: 3px !important; }
-            .sidebar-title { font-size: 10.5px !important; margin-top: 12px !important; margin-bottom: 8px !important; padding-bottom: 4px !important; }
-            .sidebar-title:first-of-type { margin-top: 0 !important; }
-            .sidebar-item { margin-bottom: 8px !important; }
-            .sidebar-item span { font-size: 9.5px !important; margin-bottom: 1px !important; }
-            .sidebar-item h4, .sidebar-item p, .sidebar-item a { font-size: 11px !important; line-height: 1.35 !important; }
-
-            .newsletter-box {
-                margin-top: 10px !important;
-                padding: 12px 14px !important;
-                border-radius: 10px !important;
+            .profile-meta-grid {
+                padding: 16px 26px !important;
+                gap: 10px 18px !important;
             }
-            .newsletter-box div h4 { font-size: 12.5px !important; }
+            .meta-box span { font-size: 9px !important; margin-bottom: 1px !important; }
+            .meta-box p { font-size: 11px !important; line-height: 1.35 !important; }
+            .meta-box.serdos-highlight { padding: 7px 10px !important; }
 
-            .web-content {
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 14px !important;
-            }
-
-            .hero-section, .content-card {
-                padding: 18px 20px !important;
+            .content-card {
+                padding: 18px 24px !important;
                 box-shadow: none !important;
-                border: 1px solid #E5E5E5 !important;
+                border: 1px solid #DCDAD3 !important;
                 border-radius: 12px !important;
-                margin-bottom: 0 !important;
-                page-break-inside: auto !important; 
+                page-break-inside: auto !important;
             }
 
-            .publikasi-full {
-                grid-column: 1 / -1 !important; 
-                margin-top: 2px !important;
+            .section-header {
+                margin-bottom: 12px !important;
+                padding-bottom: 8px !important;
+                font-size: 16.5px !important;
             }
-
-            .hero-tag { margin-bottom: 6px !important; font-size: 10px !important; }
-            .hero-title { font-size: 23px !important; margin-bottom: 4px !important; }
-            .hero-subtitle { font-size: 14px !important; margin-bottom: 10px !important; }
-            .hero-desc { font-size: 12px !important; line-height: 1.45 !important; }
-            
-            .section-header { margin-bottom: 12px !important; padding-bottom: 8px !important; font-size: 16.5px !important; }
-            .timeline { gap: 11px !important; }
-            .timeline-year { width: 105px !important; font-size: 10.5px !important; }
+            .timeline { gap: 10px !important; }
+            .timeline-row { gap: 16px !important; page-break-inside: avoid !important; }
+            .timeline-year { width: 120px !important; font-size: 10.5px !important; }
             .timeline-info h5 { font-size: 13px !important; margin-bottom: 2px !important; }
             .timeline-info p { font-size: 11.5px !important; }
 
-            .pub-toolbar { margin-bottom: 10px !important; padding-bottom: 10px !important; }
-            .stat-pill { font-size: 10.5px !important; padding: 4px 10px !important; }
+            .pub-toolbar { margin-bottom: 10px !important; padding-bottom: 8px !important; }
+            .stat-pill { font-size: 10.5px !important; padding: 3px 9px !important; }
 
             .pub-item {
                 padding: 9px 0 !important;
@@ -400,17 +609,15 @@
                 break-inside: avoid !important;
             }
             .pub-num { font-size: 12px !important; min-width: 22px !important; }
-            .pub-title { font-size: 13px !important; margin-bottom: 4px !important; }
-            .pub-title.rtl-title { font-size: 16.5px !important; }
+            .pub-title { font-size: 12.5px !important; max-width: 72ch !important; margin-bottom: 4px !important; }
+            .pub-title.rtl-title { font-size: 16px !important; max-width: 100% !important; }
             .pub-badge { font-size: 9px !important; padding: 2px 7px !important; }
             .pub-detail { font-size: 11.5px !important; }
-
-            .timeline-row { page-break-inside: avoid !important; }
 
             .footer {
                 margin-top: 14px !important;
                 padding: 8px 0 !important;
-                font-size: 11px !important;
+                font-size: 10.5px !important;
                 page-break-inside: avoid !important;
             }
         }
@@ -433,172 +640,138 @@
             <button class="nav-search-btn" onclick="window.print()"><i class="fas fa-file-pdf"></i> CETAK PDF</button>
         </div>
 
-        <!-- TATA LETAK UTAMA -->
-        <div class="main-layout">
+        <!-- KONTEN UTAMA 1 KOLOM TERPUSAT -->
+        <div class="main-stack">
         
-            <!-- KOTAK KIRI (SIDEBAR DATA DIRI) -->
-            <div class="sidebar-wrapper">
-                <div class="sidebar">
-                    <div class="profile-center">
-                        <div class="profile-wrapper">
-                            <img src="fotoprofil.png" alt="Abdul Hakim">
-                        </div>
+            <!-- 1. KARTU PROFIL TERPADU -->
+            <div class="profile-card">
+                <div class="hero-banner">
+                    <div class="profile-wrapper">
+                        <img src="fotoprofil.png" alt="Abdul Hakim">
                     </div>
-                    
-                    <!-- DATA PRIBADI -->
-                    <div class="sidebar-title">Data Pribadi</div>
-                    
-                    <div class="sidebar-item">
-                        <span>Tempat, Tanggal Lahir</span>
-                        <h4>Lamongan, 5 April 1993</h4>
+                    <div class="hero-info">
+                        <span class="hero-tag">Curriculum Vitae</span>
+                        <h1 class="hero-title">Abdul Hakim, S.H., M.A.</h1>
+                        <h2 class="hero-subtitle">Ketua Program Studi & Dosen Tetap Hukum Keluarga Islam</h2>
+                        <p class="hero-desc">
+                            Profesional akademisi yang mendedikasikan diri pada penelitian hukum Islam. Berpengalaman dalam pengelolaan program studi, pengembangan kurikulum, serta memiliki kompetensi mendalam terkait literatur Islam klasik (kitab kuning), perbandingan mazhab, dan hukum waris (faraid).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="profile-meta-grid">
+                    <div class="meta-box">
+                        <span>Jabatan & Golongan</span>
+                        <p>Lektor — Penata (III/c)</p>
                     </div>
 
-                    <div class="sidebar-item">
+                    <div class="meta-box">
+                        <span>NUPTK</span>
+                        <p>2737771672130342</p>
+                    </div>
+
+                    <div class="meta-box serdos-highlight">
+                        <span>Sertifikasi Pendidik (SERDOS)</span>
+                        <p>Dosen Kemenag RI (2023) · No: 232129420082</p>
+                    </div>
+
+                    <div class="meta-box">
+                        <span>Tempat, Tanggal Lahir</span>
+                        <p>Lamongan, 5 April 1993</p>
+                    </div>
+
+                    <div class="meta-box">
+                        <span>Kontak</span>
+                        <p>085759377241 · abdulhakim.92@yahoo.com</p>
+                    </div>
+
+                    <div class="meta-box">
+                        <span>Identitas Akademik</span>
+                        <p>
+                            Scopus: <a href="http://www.scopus.com/authid/detail.uri?authorId=58409617400" target="_blank">58409617400</a> · 
+                            <a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank">Google Scholar ↗</a>
+                        </p>
+                    </div>
+
+                    <div class="meta-box span-2">
                         <span>Domisili</span>
                         <p>Jl. Sarongge No. 16, Desa Ciputri, Kec. Pacet, Kab. Cianjur, Jawa Barat 43253</p>
                     </div>
-
-                    <!-- KONTAK -->
-                    <div class="sidebar-title" style="margin-top: 25px;">Kontak</div>
-
-                    <div class="sidebar-item">
-                        <span>Nomor Telepon</span>
-                        <h4>085759377241</h4>
-                    </div>
-
-                    <div class="sidebar-item">
-                        <span>Email</span>
-                        <h4>abdulhakim.92@yahoo.com</h4>
-                    </div>
-
-                    <!-- JABATAN AKADEMIK -->
-                    <div class="sidebar-title" style="margin-top: 25px;">Jabatan Akademik</div>
-
-                    <div class="sidebar-item">
-                        <span>Jabatan</span>
-                        <h4>Lektor</h4>
-                    </div>
-
-                    <div class="sidebar-item">
-                        <span>Pangkat/Golongan</span>
-                        <h4>Penata – III/c</h4>
-                    </div>
-
-                    <div class="sidebar-item">
-                        <span>NUPTK</span>
-                        <h4>2737771672130342</h4>
-                    </div>
-
-                    <!-- IDENTITAS AKADEMIK -->
-                    <div class="sidebar-title" style="margin-top: 25px;">Identitas Akademik</div>
-
-                    <div class="sidebar-item">
-                        <span>Scopus ID</span>
-                        <h4><a href="http://www.scopus.com/authid/detail.uri?authorId=58409617400" target="_blank" class="id-link">58409617400</a></h4>
-                    </div>
-
-                    <div class="sidebar-item">
-                        <span>Google Scholar</span>
-                        <p style="margin-top: 4px;"><a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank">Lihat Profil Google Scholar ↗</a></p>
-                    </div>
-                </div>
-
-                <div class="newsletter-box">
-                    <div>
-                        <span>Sertifikasi Pendidik (SERDOS)</span>
-                        <h4>Dosen Kemenag RI (2023)</h4>
-                        <span style="font-size: 9px; opacity: 0.7; display: block; margin-top: 3px;">No: 232129420082</span>
-                    </div>
-                    <div class="arrow-btn"><i class="fas fa-check"></i></div>
                 </div>
             </div>
 
-            <!-- KOTAK KANAN (KONTEN UTAMA) -->
-            <div class="web-content">
-                
-                <!-- Hero Header -->
-                <div class="hero-section">
-                    <span class="hero-tag">Curriculum Vitae</span>
-                    <h1 class="hero-title">Abdul Hakim, S.H., M.A.</h1>
-                    <h2 class="hero-subtitle">Ketua Program Studi & Dosen Tetap Hukum Keluarga Islam</h2>
-                    <p class="hero-desc">
-                        Profesional akademisi yang mendedikasikan diri pada penelitian hukum Islam. Berpengalaman dalam pengelolaan program studi, pengembangan kurikulum, serta memiliki kompetensi mendalam terkait literatur Islam klasik (kitab kuning), perbandingan mazhab, dan hukum waris (faraid).
-                    </p>
-                </div>              
-                
-                <!-- Pendidikan Card -->
-                <div class="content-card">
-                    <h3 class="section-header"><i class="fas fa-graduation-cap"></i> Riwayat Pendidikan</h3>
-                    <div class="timeline">
-                        <div class="timeline-row">
-                            <div class="timeline-year">2025 – Sekarang</div>
-                            <div class="timeline-info">
-                                <h5>S3 Hukum Islam (Konsentrasi Hukum Keluarga Islam)</h5>
-                                <p>UIN Sunan Gunung Djati Bandung</p>
-                            </div>
-                        </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">Lulus 2020</div>
-                            <div class="timeline-info">
-                                <h5>S2 Pengkajian Islam (Konsentrasi Hukum Islam)</h5>
-                                <p>UIN Syarif Hidayatullah Jakarta</p>
-                            </div>
-                        </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">Lulus 2017</div>
-                            <div class="timeline-info">
-                                <h5>S1 Hukum Keluarga Islam</h5>
-                                <p>STAI Imam Syafi'i Cianjur</p>
-                            </div>
-                        </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">2006 – 2012</div>
-                            <div class="timeline-info">
-                                <h5>Pendidikan Menengah Dasar</h5>
-                                <p>MA Mamba'us Sholihin Gresik (2012), MTsN Model Babat (2009), MI Nurul Ulum Moropelang (2006)</p>
-                            </div>
+            <!-- 2. RIWAYAT PENDIDIKAN -->
+            <div class="content-card">
+                <h3 class="section-header"><i class="fas fa-graduation-cap"></i> Riwayat Pendidikan</h3>
+                <div class="timeline">
+                    <div class="timeline-row">
+                        <div class="timeline-year">2025 – Sekarang</div>
+                        <div class="timeline-info">
+                            <h5>S3 Hukum Islam (Konsentrasi Hukum Keluarga Islam)</h5>
+                            <p>UIN Sunan Gunung Djati Bandung</p>
                         </div>
                     </div>
-                </div>
-
-                <!-- Pengalaman Card -->
-                <div class="content-card">
-                    <h3 class="section-header"><i class="fas fa-briefcase"></i> Pengalaman Mengajar</h3>
-                    <div class="timeline">
-                        <div class="timeline-row">
-                            <div class="timeline-year">2022 – Sekarang</div>
-                            <div class="timeline-info">
-                                <h5>Ketua Program Studi Hukum Keluarga Islam</h5>
-                                <p>STAI Imam Syafi'i Cianjur</p>
-                            </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">Lulus 2020</div>
+                        <div class="timeline-info">
+                            <h5>S2 Pengkajian Islam (Konsentrasi Hukum Islam)</h5>
+                            <p>UIN Syarif Hidayatullah Jakarta</p>
                         </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">2020 – Sekarang</div>
-                            <div class="timeline-info">
-                                <h5>Dosen Tetap Hukum Keluarga Islam</h5>
-                                <p>STAI Imam Syafi'i Cianjur</p>
-                            </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">Lulus 2017</div>
+                        <div class="timeline-info">
+                            <h5>S1 Hukum Keluarga Islam</h5>
+                            <p>STAI Imam Syafi'i Cianjur</p>
                         </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">2019 – Sekarang</div>
-                            <div class="timeline-info">
-                                <h5>Musyrif</h5>
-                                <p>Ma'had Aly Serambi Mekkah, Padang Panjang</p>
-                            </div>
-                        </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">2018 – 2019</div>
-                            <div class="timeline-info">
-                                <h5>Guru Kitab Kuning</h5>
-                                <p>Pesantren Komunitas Ya Bunayya, Tangerang Selatan</p>
-                            </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">2006 – 2012</div>
+                        <div class="timeline-info">
+                            <h5>Pendidikan Menengah Dasar</h5>
+                            <p>MA Mamba'us Sholihin Gresik (2012), MTsN Model Babat (2009), MI Nurul Ulum Moropelang (2006)</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Publikasi Card (DINAMIS DARI GOOGLE SHEETS) -->
-            <div class="content-card publikasi-full">
+            <!-- 3. PENGALAMAN MENGAJAR -->
+            <div class="content-card">
+                <h3 class="section-header"><i class="fas fa-briefcase"></i> Pengalaman Mengajar</h3>
+                <div class="timeline">
+                    <div class="timeline-row">
+                        <div class="timeline-year">2022 – Sekarang</div>
+                        <div class="timeline-info">
+                            <h5>Ketua Program Studi Hukum Keluarga Islam</h5>
+                            <p>STAI Imam Syafi'i Cianjur</p>
+                        </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">2020 – Sekarang</div>
+                        <div class="timeline-info">
+                            <h5>Dosen Tetap Hukum Keluarga Islam</h5>
+                            <p>STAI Imam Syafi'i Cianjur</p>
+                        </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">2019 – Sekarang</div>
+                        <div class="timeline-info">
+                            <h5>Musyrif</h5>
+                            <p>Ma'had Aly Serambi Mekkah, Padang Panjang</p>
+                        </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">2018 – 2019</div>
+                        <div class="timeline-info">
+                            <h5>Guru Kitab Kuning</h5>
+                            <p>Pesantren Komunitas Ya Bunayya, Tangerang Selatan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. PUBLIKASI KARYA ILMIAH (DINAMIS DARI GOOGLE SHEETS) -->
+            <div class="content-card">
                 <h3 class="section-header"><i class="fas fa-book-open"></i> Publikasi Karya Ilmiah</h3>
                 
                 <!-- Toolbar Ringkasan Statistik & Filter -->
@@ -609,12 +782,13 @@
 
                 <!-- Container Daftar Publikasi -->
                 <div id="publikasi-container">
-                    <div style="padding: 20px 0;">
+                    <div style="padding: 16px 0;">
                         <span class="loader"></span>
                         <span class="loading-text">Menyinkronkan data publikasi dengan database Sijillāt...</span>
                     </div>
                 </div>
             </div>
+
         </div>
 
         <div class="footer">
@@ -665,11 +839,11 @@
                 'Jurnal Nasional': 12
             };
 
-            // Memperbaiki subjudul atau nama jurnal yang menempel tanpa spasi/titik dua
+            // Memperbaiki subjudul/nama jurnal yang menempel (hanya huruf kecil ASCII + huruf kapital ASCII)
             function cleanJoinedText(str) {
                 if (!str) return '';
                 return str
-                    .replace(/([a-z\u00C0-\u024F])([A-Z\u00C0-\u024F])/g, '$1: $2')
+                    .replace(/([a-z])([A-Z])/g, '$1: $2')
                     .replace(/\s+/g, ' ')
                     .trim();
             }

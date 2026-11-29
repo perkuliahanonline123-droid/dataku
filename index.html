@@ -97,31 +97,32 @@
         .nav-search-btn:hover { background-color: #4A5D43; }
         .nav-search-btn:active { background-color: #3A4A35; transform: scale(0.95); }
 
-        /* STRUKTUR KONTEN UTAMA */
-        .main-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
+        /* --- SATU KARTU UTUH FULL LAYAR --- */
+        .single-card {
+            background-color: #ffffff;
+            border-radius: 18px;
+            border: 1px solid #E5E5E5;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
             width: 100%;
+            box-sizing: border-box;
         }
 
-        /* --- 1. HERO BANNER FULL LAYAR --- */
-        .hero-section {
+        /* BAGIAN 1: HERO BANNER PROFIL & IDENTITAS AKADEMIK */
+        .hero-banner {
             background: linear-gradient(135deg, #556B4E 0%, #44573E 100%);
-            border-radius: 18px;
-            padding: 38px 42px;
+            padding: 40px 44px;
             color: #FAFAF7;
             display: grid;
-            grid-template-columns: 1fr 430px;
-            gap: 36px;
+            grid-template-columns: 1fr minmax(360px, 440px);
+            gap: 40px;
             align-items: center;
-            box-shadow: 0 10px 30px rgba(85, 107, 78, 0.14);
         }
 
         .hero-profile-left {
             display: flex;
             align-items: center;
-            gap: 30px;
+            gap: 32px;
             min-width: 0;
         }
 
@@ -178,7 +179,7 @@
             margin: 0;
         }
 
-        /* PANEL IDENTITAS AKADEMIK DI SISI KANAN HERO */
+        /* PANEL IDENTITAS AKADEMIK (RAPI TANPA TUMPANG TINDIH) */
         .hero-academic-panel {
             background-color: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
@@ -186,7 +187,7 @@
             padding: 22px 24px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px 18px;
+            gap: 14px 20px;
         }
 
         .acad-cell {
@@ -194,7 +195,7 @@
         }
         .acad-cell.full-span {
             grid-column: 1 / -1;
-            padding-top: 10px;
+            padding-top: 12px;
             border-top: 1px solid rgba(255, 255, 255, 0.15);
         }
         .acad-label {
@@ -204,14 +205,15 @@
             letter-spacing: 0.7px;
             color: #D1D8CC;
             display: block;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
         }
         .acad-value {
             font-size: 13px;
             font-weight: 600;
             color: #ffffff;
-            line-height: 1.4;
+            line-height: 1.45;
             display: block;
+            word-break: break-word;
         }
 
         .acad-links {
@@ -240,13 +242,11 @@
             transform: translateY(-1px);
         }
 
-        /* --- 2. BARIS DATA PRIBADI & KONTAK (4 KOLOM HORIZONTAL) --- */
-        .bio-bar-card {
-            background-color: #ffffff;
-            border-radius: 16px;
-            padding: 24px 36px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
-            border: 1px solid #E5E5E5;
+        /* BAGIAN 2: STRIP DATA PRIBADI & KONTAK */
+        .bio-strip {
+            background-color: #F7F6F1;
+            padding: 24px 44px;
+            border-bottom: 1px solid #E8E5DC;
             display: grid;
             grid-template-columns: 1fr 0.85fr 1.15fr 1.6fr;
             gap: 24px;
@@ -256,7 +256,7 @@
         .bio-cell {
             min-width: 0;
             padding-right: 16px;
-            border-right: 1px solid #EFECE6;
+            border-right: 1px solid #E4E1D8;
         }
         .bio-cell:last-child {
             border-right: none;
@@ -267,7 +267,7 @@
             font-weight: 700;
             color: #556B4E;
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             text-transform: uppercase;
             letter-spacing: 0.6px;
         }
@@ -277,44 +277,31 @@
             color: #333;
             line-height: 1.5;
             font-weight: 500;
+            word-break: break-word;
         }
 
-        /* --- 3. GRID 2 KOLOM LEBAR (PENDIDIKAN & PENGALAMAN) --- */
-        .two-col-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-            align-items: stretch;
-            width: 100%;
+        /* BAGIAN-BAGIAN DI DALAM KARTU TUNGGAL */
+        .card-section {
+            padding: 36px 44px;
+            border-bottom: 1px solid #ECEAE2;
         }
-
-        .content-card {
-            background-color: #ffffff;
-            border-radius: 16px;
-            padding: 34px 38px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
-            border: 1px solid #E5E5E5;
-            box-sizing: border-box;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
+        .card-section:last-child {
+            border-bottom: none;
         }
 
         .section-header {
             font-family: 'Playfair Display', serif;
-            font-size: 21px;
+            font-size: 22px;
             font-weight: 700;
             color: #4A5D43;
             margin-top: 0;
-            margin-bottom: 22px;
+            margin-bottom: 24px;
             display: flex;
             align-items: center;
             gap: 10px;
-            border-bottom: 1px solid #E5E5E5;
-            padding-bottom: 14px;
         }
         
-        /* TIMELINE PENDIDIKAN & PENGALAMAN */
+        /* TIMELINE PENDIDIKAN & PENGALAMAN (SEJAJAR LURUS) */
         .timeline {
             display: flex;
             flex-direction: column;
@@ -322,11 +309,11 @@
         }
         .timeline-row {
             display: flex;
-            gap: 22px;
+            gap: 28px;
             align-items: baseline;
         }
         .timeline-year {
-            width: 135px;
+            width: 155px;
             flex-shrink: 0;
             font-weight: 700;
             font-size: 12.5px;
@@ -347,12 +334,12 @@
         }
         .timeline-info p {
             margin: 0;
-            font-size: 13.5px;
+            font-size: 14px;
             color: #666;
             line-height: 1.5;
         }
 
-        /* --- 4. TOOLBAR STATISTIK & FILTER PUBLIKASI --- */
+        /* TOOLBAR STATISTIK & FILTER PUBLIKASI */
         .pub-toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -409,7 +396,7 @@
             border-color: #556B4E;
         }
 
-        /* --- DAFTAR PUBLIKASI BERNOMOR & JUDUL PROPORSIONAL --- */
+        /* DAFTAR PUBLIKASI BERNOMOR & JUDUL PROPORSIONAL */
         .pub-list { list-style: none; padding: 0; margin: 0; }
         .pub-item { 
             display: flex;
@@ -532,10 +519,9 @@
         .footer {
             text-align: center;
             padding: 25px 0 10px 0;
-            margin-top: 36px;
+            margin-top: 32px;
             font-size: 12.5px;
             color: #888;
-            border-top: 1px solid #E5E5E5;
         }
         .bottom-nav {
             display: none;
@@ -589,21 +575,18 @@
         }
 
         /* RESPONSIVE LAYAR SEDANG & KECIL */
-        @media (max-width: 1120px) {
-            .hero-section {
+        @media (max-width: 1100px) {
+            .hero-banner {
                 grid-template-columns: 1fr;
                 gap: 24px;
             }
-            .bio-bar-card {
+            .bio-strip {
                 grid-template-columns: 1fr 1fr;
                 gap: 18px;
             }
             .bio-cell {
                 border-right: none;
                 padding-right: 0;
-            }
-            .two-col-grid {
-                grid-template-columns: 1fr;
             }
         }
 
@@ -614,7 +597,7 @@
             .nav-links, .nav-search-btn { display: none; }
             .navbar { padding: 12px 0; margin-bottom: 18px; justify-content: center; }
 
-            .hero-section { padding: 28px 20px; }
+            .hero-banner { padding: 28px 20px; }
             .hero-profile-left {
                 flex-direction: column;
                 text-align: center;
@@ -624,21 +607,19 @@
             .hero-title { font-size: 28px; }
             .hero-subtitle { font-size: 15px; }
 
-            .hero-academic-panel {
-                grid-template-columns: 1fr;
-            }
-            .bio-bar-card {
+            .hero-academic-panel { grid-template-columns: 1fr; }
+            .bio-strip {
                 grid-template-columns: 1fr;
                 padding: 22px 20px;
             }
 
-            .content-card { padding: 26px 20px; }
+            .card-section { padding: 26px 20px; }
             .timeline-row { flex-direction: column; gap: 4px; }
             .timeline-year { width: 100%; }
             .pub-toolbar { flex-direction: column; align-items: flex-start; }
         }
 
-        /* --- PENGATURAN CETAK PDF (A4 FULL WIDTH RAPI) --- */
+        /* --- PENGATURAN CETAK PDF (A4 SATU KARTU RAPI) --- */
         @media print {
             @page {
                 size: A4 portrait;
@@ -669,14 +650,16 @@
                 margin: 0 !important;
             }
 
-            .main-stack { gap: 12px !important; }
+            .single-card {
+                box-shadow: none !important;
+                border: 1px solid #DCDAD3 !important;
+                border-radius: 12px !important;
+            }
 
-            .hero-section {
+            .hero-banner {
                 grid-template-columns: 1fr 275px !important;
                 gap: 18px !important;
-                padding: 20px 22px !important;
-                border-radius: 12px !important;
-                box-shadow: none !important;
+                padding: 20px 24px !important;
                 page-break-inside: avoid !important;
             }
             .hero-profile-left { gap: 16px !important; }
@@ -692,43 +675,29 @@
             .acad-value { font-size: 10.5px !important; }
             .acad-pill-link { font-size: 9.5px !important; padding: 4px 8px !important; }
 
-            .bio-bar-card {
+            .bio-strip {
                 grid-template-columns: 1fr 0.85fr 1.15fr 1.6fr !important;
                 gap: 12px !important;
-                padding: 12px 18px !important;
-                box-shadow: none !important;
-                border: 1px solid #DCDAD3 !important;
-                border-radius: 12px !important;
+                padding: 12px 24px !important;
                 page-break-inside: avoid !important;
             }
             .bio-cell { padding-right: 10px !important; }
             .bio-cell span { font-size: 8.5px !important; margin-bottom: 2px !important; }
             .bio-cell p { font-size: 10px !important; line-height: 1.35 !important; }
 
-            .two-col-grid {
-                grid-template-columns: 1fr 1fr !important;
-                gap: 12px !important;
-                page-break-inside: avoid !important;
-            }
-
-            .content-card {
-                padding: 16px 20px !important;
-                box-shadow: none !important;
-                border: 1px solid #DCDAD3 !important;
-                border-radius: 12px !important;
-                page-break-inside: auto !important;
+            .card-section {
+                padding: 16px 24px !important;
             }
 
             .section-header {
-                margin-bottom: 10px !important;
-                padding-bottom: 7px !important;
-                font-size: 15px !important;
+                margin-bottom: 12px !important;
+                font-size: 15.5px !important;
             }
 
             .timeline { gap: 10px !important; }
-            .timeline-row { gap: 12px !important; page-break-inside: avoid !important; }
-            .timeline-year { width: 95px !important; font-size: 9.5px !important; }
-            .timeline-info h5 { font-size: 11.5px !important; margin-bottom: 2px !important; }
+            .timeline-row { gap: 16px !important; page-break-inside: avoid !important; }
+            .timeline-year { width: 125px !important; font-size: 10px !important; }
+            .timeline-info h5 { font-size: 12px !important; margin-bottom: 2px !important; }
             .timeline-info p { font-size: 10.5px !important; line-height: 1.35 !important; }
 
             .pub-toolbar { margin-bottom: 10px !important; padding-bottom: 8px !important; }
@@ -772,11 +741,11 @@
             <button class="nav-search-btn" onclick="window.print()"><i class="fas fa-file-pdf"></i> CETAK PDF</button>
         </div>
 
-        <!-- KONTEN UTAMA -->
-        <div class="main-stack">
+        <!-- SATU KARTU UTUH FULL LAYAR -->
+        <div class="single-card">
         
-            <!-- 1. HERO BANNER FULL LAYAR -->
-            <div class="hero-section">
+            <!-- 1. BANNER PROFIL & IDENTITAS AKADEMIK -->
+            <div class="hero-banner">
                 <div class="hero-profile-left">
                     <div class="profile-wrapper">
                         <img src="fotoprofil.png" alt="Abdul Hakim">
@@ -791,7 +760,7 @@
                     </div>
                 </div>
 
-                <!-- PANEL IDENTITAS AKADEMIK -->
+                <!-- IDENTITAS AKADEMIK -->
                 <div class="hero-academic-panel">
                     <div class="acad-cell">
                         <span class="acad-label">Jabatan & Golongan</span>
@@ -816,8 +785,8 @@
                 </div>
             </div>
 
-            <!-- 2. BARIS DATA PRIBADI & KONTAK (4 KOLOM HORIZONTAL) -->
-            <div class="bio-bar-card">
+            <!-- 2. DATA PRIBADI & KONTAK -->
+            <div class="bio-strip">
                 <div class="bio-cell">
                     <span>Tempat, Tanggal Lahir</span>
                     <p>Lamongan, 5 April 1993</p>
@@ -836,83 +805,78 @@
                 </div>
             </div>
 
-            <!-- 3. GRID 2 KOLOM LEBAR (RIWAYAT PENDIDIKAN & PENGALAMAN MENGAJAR) -->
-            <div class="two-col-grid">
-                
-                <!-- KOLOM KIRI: RIWAYAT PENDIDIKAN -->
-                <div class="content-card">
-                    <h3 class="section-header"><i class="fas fa-graduation-cap"></i> Riwayat Pendidikan</h3>
-                    <div class="timeline">
-                        <div class="timeline-row">
-                            <div class="timeline-year">2025 – Sekarang</div>
-                            <div class="timeline-info">
-                                <h5>S3 Hukum Islam (Konsentrasi Hukum Keluarga Islam)</h5>
-                                <p>UIN Sunan Gunung Djati Bandung</p>
-                            </div>
+            <!-- 3. RIWAYAT PENDIDIKAN -->
+            <div class="card-section">
+                <h3 class="section-header"><i class="fas fa-graduation-cap"></i> Riwayat Pendidikan</h3>
+                <div class="timeline">
+                    <div class="timeline-row">
+                        <div class="timeline-year">2025 – Sekarang</div>
+                        <div class="timeline-info">
+                            <h5>S3 Hukum Islam (Konsentrasi Hukum Keluarga Islam)</h5>
+                            <p>UIN Sunan Gunung Djati Bandung</p>
                         </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">Lulus 2020</div>
-                            <div class="timeline-info">
-                                <h5>S2 Pengkajian Islam (Konsentrasi Hukum Islam)</h5>
-                                <p>UIN Syarif Hidayatullah Jakarta</p>
-                            </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">Lulus 2020</div>
+                        <div class="timeline-info">
+                            <h5>S2 Pengkajian Islam (Konsentrasi Hukum Islam)</h5>
+                            <p>UIN Syarif Hidayatullah Jakarta</p>
                         </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">Lulus 2017</div>
-                            <div class="timeline-info">
-                                <h5>S1 Hukum Keluarga Islam</h5>
-                                <p>STAI Imam Syafi'i Cianjur</p>
-                            </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">Lulus 2017</div>
+                        <div class="timeline-info">
+                            <h5>S1 Hukum Keluarga Islam</h5>
+                            <p>STAI Imam Syafi'i Cianjur</p>
                         </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">2006 – 2012</div>
-                            <div class="timeline-info">
-                                <h5>Pendidikan Menengah Dasar</h5>
-                                <p>MA Mamba'us Sholihin Gresik (2012), MTsN Model Babat (2009), MI Nurul Ulum Moropelang (2006)</p>
-                            </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">2006 – 2012</div>
+                        <div class="timeline-info">
+                            <h5>Pendidikan Menengah Dasar</h5>
+                            <p>MA Mamba'us Sholihin Gresik (2012), MTsN Model Babat (2009), MI Nurul Ulum Moropelang (2006)</p>
                         </div>
                     </div>
                 </div>
-
-                <!-- KOLOM KANAN: PENGALAMAN MENGAJAR -->
-                <div class="content-card">
-                    <h3 class="section-header"><i class="fas fa-briefcase"></i> Pengalaman Mengajar</h3>
-                    <div class="timeline">
-                        <div class="timeline-row">
-                            <div class="timeline-year">2022 – Sekarang</div>
-                            <div class="timeline-info">
-                                <h5>Ketua Program Studi Hukum Keluarga Islam</h5>
-                                <p>STAI Imam Syafi'i Cianjur</p>
-                            </div>
-                        </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">2020 – Sekarang</div>
-                            <div class="timeline-info">
-                                <h5>Dosen Tetap Hukum Keluarga Islam</h5>
-                                <p>STAI Imam Syafi'i Cianjur</p>
-                            </div>
-                        </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">2019 – Sekarang</div>
-                            <div class="timeline-info">
-                                <h5>Musyrif</h5>
-                                <p>Ma'had Aly Serambi Mekkah, Padang Panjang</p>
-                            </div>
-                        </div>
-                        <div class="timeline-row">
-                            <div class="timeline-year">2018 – 2019</div>
-                            <div class="timeline-info">
-                                <h5>Guru Kitab Kuning</h5>
-                                <p>Pesantren Komunitas Ya Bunayya, Tangerang Selatan</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
             </div>
 
-            <!-- 4. PUBLIKASI KARYA ILMIAH (FULL LAYAR) -->
-            <div class="content-card">
+            <!-- 4. PENGALAMAN MENGAJAR -->
+            <div class="card-section">
+                <h3 class="section-header"><i class="fas fa-briefcase"></i> Pengalaman Mengajar</h3>
+                <div class="timeline">
+                    <div class="timeline-row">
+                        <div class="timeline-year">2022 – Sekarang</div>
+                        <div class="timeline-info">
+                            <h5>Ketua Program Studi Hukum Keluarga Islam</h5>
+                            <p>STAI Imam Syafi'i Cianjur</p>
+                        </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">2020 – Sekarang</div>
+                        <div class="timeline-info">
+                            <h5>Dosen Tetap Hukum Keluarga Islam</h5>
+                            <p>STAI Imam Syafi'i Cianjur</p>
+                        </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">2019 – Sekarang</div>
+                        <div class="timeline-info">
+                            <h5>Musyrif</h5>
+                            <p>Ma'had Aly Serambi Mekkah, Padang Panjang</p>
+                        </div>
+                    </div>
+                    <div class="timeline-row">
+                        <div class="timeline-year">2018 – 2019</div>
+                        <div class="timeline-info">
+                            <h5>Guru Kitab Kuning</h5>
+                            <p>Pesantren Komunitas Ya Bunayya, Tangerang Selatan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. PUBLIKASI KARYA ILMIAH -->
+            <div class="card-section">
                 <h3 class="section-header"><i class="fas fa-book-open"></i> Publikasi Karya Ilmiah</h3>
                 
                 <!-- Toolbar Ringkasan Statistik & Filter -->

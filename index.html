@@ -7,20 +7,34 @@
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --emerald-dark: #134E36;
+            --emerald-mid: #1B6647;
+            --sage-tint: #EFF5F1;
+            --sage-header: #E8F0EB;
+            --gold-accent: #C59B27;
+            --gold-text: #9A7418;
+            --blue-nasional: #1D56A8;
+            --border-light: #D5DFD9;
+            --text-dark: #1E2421;
+            --text-muted: #4F5B55;
+        }
+
         html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #FAFAF7;
-            color: #333;
+            background-color: #F6F8F7;
+            color: var(--text-dark);
             margin: 0;
             padding: 0;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* KONTAINER FULL LAYAR */
+        /* KONTAINER UTAMA FULL LAYAR */
         .container {
             max-width: 100%;
             width: 100%;
-            padding: 20px 3% 40px 3%;
+            padding: 18px 3.5% 44px 3.5%;
             box-sizing: border-box;
             margin: 0 auto;
             display: flex;
@@ -33,9 +47,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 18px 0;
-            border-bottom: 1px solid #E5E5E5;
-            margin-bottom: 30px;
+            padding: 14px 0 18px 0;
+            border-bottom: 1px solid #DDE5E0;
+            margin-bottom: 26px;
         }
         .logo-area {
             display: flex;
@@ -44,508 +58,459 @@
             font-family: 'Playfair Display', serif;
             font-size: 24px;
             font-weight: 700;
-            color: #4A5D43;
+            color: var(--emerald-dark);
             text-decoration: none;
         }
         .logo-circle {
             width: 30px;
             height: 30px;
-            background-color: #4A5D43;
+            background-color: var(--emerald-dark);
+            border: 2px solid var(--gold-accent);
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
+            box-sizing: border-box;
         }
         .logo-circle::after {
             content: '';
-            width: 12px;
-            height: 12px;
-            background-color: #FAFAF7;
+            width: 10px;
+            height: 10px;
+            background-color: #ffffff;
             display: block;
         }
         
         .nav-links {
             display: flex;
-            gap: 30px;
+            gap: 28px;
             font-size: 13px;
             font-weight: 600;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
             text-transform: uppercase;
         }
         .nav-links a {
             text-decoration: none;
-            color: #888;
-            transition: color 0.3s;
+            color: #6B7871;
+            transition: color 0.25s;
         }
-        .nav-links a:hover, .nav-links a.active { color: #556B4E; }
+        .nav-links a:hover, .nav-links a.active { color: var(--emerald-dark); }
         
         /* TOMBOL CETAK PDF */
         .nav-search-btn { 
-            background-color: #556B4E; 
+            background-color: var(--emerald-dark); 
             color: #ffffff;
-            border: none;
+            border: 1.5px solid var(--gold-accent);
             padding: 9px 20px; 
             border-radius: 25px; 
-            font-size: 13px; 
+            font-size: 12.5px; 
             font-weight: 700; 
+            letter-spacing: 0.4px;
             cursor: pointer; 
             display: inline-flex;
             align-items: center;
             gap: 8px;
             transition: all 0.2s ease; 
         }
-        .nav-search-btn:hover { background-color: #4A5D43; }
-        .nav-search-btn:active { background-color: #3A4A35; transform: scale(0.95); }
+        .nav-search-btn:hover { background-color: var(--emerald-mid); }
+        .nav-search-btn:active { transform: scale(0.96); }
 
-        /* STRUKTUR KONTEN UTAMA (SETIAP BAGIAN FULL KARTU) */
-        .main-stack {
+        /* WADAH DOKUMEN PORTOFOLIO */
+        .cv-sheet {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 36px 42px;
+            box-shadow: 0 8px 28px rgba(19, 78, 54, 0.05);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* --- 1. HERO BANNER EMERALD & GOLD --- */
+        .hero-header {
+            background-color: var(--emerald-dark);
+            border-bottom: 4px solid var(--gold-accent);
+            padding: 32px 36px;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 32px;
+            border-radius: 6px 6px 0 0;
+        }
+
+        .hero-left {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .hero-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #E2BE53;
+            margin: 0 0 8px 0;
+            display: block;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.18;
+            margin: 0 0 8px 0;
+            color: #ffffff;
+        }
+
+        .hero-subtitle {
+            font-size: 16.5px;
+            font-weight: 600;
+            color: #DCE9E2;
+            margin: 0 0 18px 0;
+            line-height: 1.4;
+        }
+
+        .hero-divider {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            margin: 0 0 14px 0;
+        }
+
+        .hero-meta-lines {
             display: flex;
             flex-direction: column;
-            gap: 26px;
-            width: 100%;
+            gap: 7px;
+            font-size: 13px;
+            color: #EDF5F0;
+            line-height: 1.5;
         }
 
-        /* --- 1. HERO BANNER FULL LAYAR --- */
-        .hero-section {
-            background: linear-gradient(135deg, #556B4E 0%, #44573E 100%);
-            border-radius: 18px;
-            padding: 40px 44px;
-            color: #FAFAF7;
-            display: grid;
-            grid-template-columns: 1fr 400px;
-            gap: 40px;
-            align-items: center;
-            box-shadow: 0 10px 30px rgba(85, 107, 78, 0.14);
-        }
-
-        .hero-profile-left {
+        .hero-meta-row {
             display: flex;
-            flex-direction: row;
+            flex-wrap: wrap;
             align-items: center;
-            text-align: left;
-            gap: 32px;
-            min-width: 0;
+            gap: 6px 12px;
         }
 
-        .profile-wrapper {
-            width: 144px;
-            height: 144px;
-            border-radius: 50%;
-            border: 4px solid #FAFAF7;
-            box-shadow: 0 8px 22px rgba(0,0,0,0.2);
-            background-color: #D1D8CC;
-            overflow: hidden;
-            flex-shrink: 0;
+        .meta-gold-label {
+            color: #E2BE53;
+            font-weight: 700;
         }
-        .profile-wrapper img {
+
+        .meta-sep {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .hero-inline-link {
+            color: #ffffff;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .hero-inline-link:hover {
+            color: #E2BE53;
+        }
+
+        /* FOTO PROFIL FORMAL DI KANAN */
+        .hero-photo-frame {
+            width: 122px;
+            height: 148px;
+            border: 2.5px solid var(--gold-accent);
+            background-color: #ffffff;
+            padding: 3px;
+            border-radius: 4px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+        .hero-photo-frame img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: top;
-            transform: scale(1.25) translate(-1%, 1%);
-        }
-
-        .hero-info {
-            flex: 1;
-            min-width: 0;
-            text-align: left;
-        }
-        .hero-tag {
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: #D1D8CC;
-            margin-bottom: 10px;
+            object-position: top center;
             display: block;
-            text-align: left;
         }
-        .hero-title {
+
+        /* --- 2. KOTAK RINGKASAN DESKRIPSI DIRI --- */
+        .bio-summary-box {
+            background-color: var(--sage-tint);
+            border-left: 5px solid var(--emerald-dark);
+            padding: 18px 24px;
+            margin-top: 16px;
+            margin-bottom: 30px;
+            font-size: 14.5px;
+            line-height: 1.68;
+            color: #232B27;
+            text-align: justify;
+        }
+
+        /* --- 3. JUDUL BAGIAN (GARIS VERTIKAL EMAS + GARIS BAWAH HIJAU) --- */
+        .cv-section {
+            margin-bottom: 30px;
+        }
+        .cv-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .cv-section-title {
             font-family: 'Playfair Display', serif;
-            font-size: 38px;
-            line-height: 1.2;
-            margin: 0 0 8px 0;
-            color: #ffffff;
-            text-align: left;
-        }
-        .hero-subtitle {
-            font-size: 17px;
-            font-weight: 500;
-            color: #D1D8CC;
-            margin: 0 0 18px 0;
-            font-style: italic;
-            text-align: left;
-        }
-        .hero-desc {
-            font-size: 15px;
-            color: #E8ECE5;
-            line-height: 1.65;
-            margin: 0;
-            text-align: left;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            margin: 0 0 12px 0;
+            padding-left: 12px;
+            border-left: 4.5px solid var(--gold-accent);
+            line-height: 1.25;
         }
 
-        /* PANEL IDENTITAS AKADEMIK DI SISI KANAN HERO */
-        .hero-academic-panel {
-            background-color: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 14px;
-            padding: 24px 26px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
+        /* --- 4. TABEL DATA PRIBADI, PENDIDIKAN & PENGALAMAN --- */
+        .cv-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-top: 1.8px solid var(--emerald-dark);
         }
 
-        .acad-row {
-            display: flex;
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 12px;
-            padding-bottom: 11px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        }
-        .acad-row:last-of-type {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-        .acad-label {
+        .cv-table thead th {
+            background-color: var(--sage-header);
+            color: var(--emerald-dark);
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.7px;
-            color: #D1D8CC;
-            flex-shrink: 0;
-        }
-        .acad-value {
-            font-size: 13px;
-            font-weight: 600;
-            color: #ffffff;
-            text-align: right;
-            line-height: 1.4;
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1.2px solid #B9C9C0;
         }
 
-        .acad-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 4px;
-        }
-        .acad-pill-link {
-            display: inline-block;
-            background-color: #FAFAF7;
-            color: #3E4F38;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 7px 13px;
-            border-radius: 8px;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: all 0.2s ease;
-        }
-        .acad-pill-link:hover {
-            background-color: #E3EBE0;
-            transform: translateY(-1px);
+        .cv-table thead th.col-left-head {
+            color: var(--gold-text);
+            width: 230px;
         }
 
-        /* --- KARTU KONTEN FULL WIDTH --- */
-        .content-card {
-            background-color: #ffffff;
-            border-radius: 16px;
-            padding: 36px 42px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
-            border: 1px solid #E5E5E5;
-            box-sizing: border-box;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
+        .cv-table tbody tr {
+            border-bottom: 1px solid #DCE4DF;
         }
 
-        .section-header {
-            font-family: 'Playfair Display', serif;
-            font-size: 22px;
-            font-weight: 700;
-            color: #4A5D43;
-            margin-top: 0;
-            margin-bottom: 22px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-bottom: 1px solid #E5E5E5;
-            padding-bottom: 14px;
-        }
-
-        /* GRID DATA PRIBADI DI DALAM KARTU FULL */
-        .bio-grid {
-            display: grid;
-            grid-template-columns: 1fr 0.85fr 1.15fr 1.6fr;
-            gap: 24px;
-            align-items: start;
-        }
-        .bio-item {
-            min-width: 0;
-            padding-right: 16px;
-            border-right: 1px solid #EFECE6;
-        }
-        .bio-item:last-child {
-            border-right: none;
-            padding-right: 0;
-        }
-        .bio-item span {
-            font-size: 11px;
-            font-weight: 700;
-            color: #556B4E;
-            display: block;
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-        .bio-item p {
-            margin: 0;
-            font-size: 14.5px;
-            color: #333;
+        .cv-table tbody td {
+            padding: 12px 14px;
+            vertical-align: top;
+            font-size: 14px;
             line-height: 1.5;
+        }
+
+        /* Kolom Kiri Tabel Biodata (Hijau Tua Bold) */
+        .td-bio-label {
+            width: 230px;
+            font-size: 11.5px !important;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--emerald-dark);
+        }
+
+        .td-bio-value {
+            color: var(--text-dark);
             font-weight: 500;
-            word-break: break-word;
         }
-        
-        /* TIMELINE PENDIDIKAN & PENGALAMAN (FULL WIDTH) */
-        .timeline {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        .timeline-row {
-            display: flex;
-            flex-direction: row;
-            gap: 28px;
-            align-items: baseline;
-        }
-        .timeline-year {
-            width: 165px;
-            flex-shrink: 0;
+
+        /* Kolom Kiri Tabel Periode/Tahun (Emas/Ochre Bold) */
+        .td-period {
+            width: 230px;
+            font-size: 12px !important;
             font-weight: 700;
-            font-size: 13px;
-            color: #556B4E;
             text-transform: uppercase;
-            padding-top: 2px;
-            line-height: 1.4;
-        }
-        .timeline-info {
-            flex: 1;
-            min-width: 0;
-        }
-        .timeline-info h5 {
-            margin: 0 0 4px 0;
-            font-size: 16px;
-            color: #222;
-            font-weight: 600;
-            line-height: 1.4;
-        }
-        .timeline-info p {
-            margin: 0;
-            font-size: 14.5px;
-            color: #666;
-            line-height: 1.5;
+            letter-spacing: 0.3px;
+            color: var(--gold-text);
         }
 
-        /* --- TOOLBAR TOMBOL FILTER PUBLIKASI (TUNGGAL DI KIRI) --- */
-        .pub-toolbar {
+        .td-detail-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: #1A1F1C;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .td-detail-inst {
+            font-style: italic;
+            font-size: 13.8px;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        /* --- 5. PUBLIKASI KARYA ILMIAH --- */
+        .pub-summary-bar {
+            background-color: var(--sage-header);
+            border-top: 1.8px solid var(--emerald-dark);
+            border-bottom: 1.2px solid #B9C9C0;
+            padding: 10px 14px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 22px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #EFECE6;
-        }
-
-        .pub-stats {
-            display: flex;
-            flex-wrap: wrap;
             gap: 8px;
-            align-items: center;
         }
 
-        .stat-pill {
+        /* Tombol Filter Interaktif di Web */
+        .filter-pill {
             font-family: 'Inter', sans-serif;
             font-size: 12.5px;
-            font-weight: 600;
-            color: #4A5D43;
-            background-color: #F3F1EB;
-            border: 1px solid #DCDAD3;
-            padding: 6px 15px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            background-color: #ffffff;
+            border: 1px solid #BFD0C6;
+            padding: 5px 14px;
             border-radius: 20px;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .stat-pill strong {
-            font-weight: 800;
-            color: #2E3B29;
-            transition: color 0.2s ease;
+        .filter-pill:hover {
+            background-color: #DCE8E1;
         }
-        .stat-pill:hover {
-            border-color: #556B4E;
-            background-color: #E9EFE6;
-        }
-        .stat-pill.active {
-            background-color: #556B4E;
+        .filter-pill.active {
+            background-color: var(--emerald-dark);
             color: #ffffff;
-            border-color: #556B4E;
-        }
-        .stat-pill.active strong {
-            color: #ffffff;
+            border-color: var(--emerald-dark);
         }
 
-        /* --- DAFTAR PUBLIKASI BERNOMOR & JUDUL FULL SAMPAI UJUNG --- */
-        .pub-list { list-style: none; padding: 0; margin: 0; width: 100%; }
-        .pub-item { 
+        /* Strip Teks Ringkasan Khusus Cetak PDF */
+        .print-only-summary {
+            display: none;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+        }
+
+        .pub-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+
+        .pub-item {
             display: flex;
             align-items: flex-start;
             gap: 14px;
-            padding: 17px 0;
-            border-bottom: 1px dashed #D8DED4; 
-            line-height: 1.5;
-            width: 100%;
+            padding: 14px 12px;
+            border-bottom: 1px solid #DCE4DF;
+            box-sizing: border-box;
         }
-        .pub-item:first-child { padding-top: 4px; }
-        .pub-item:last-child { border-bottom: none; padding-bottom: 4px; }
 
         .pub-num {
-            min-width: 28px;
+            font-family: 'Playfair Display', serif;
             font-size: 15px;
             font-weight: 700;
-            color: #556B4E;
-            padding-top: 2px;
+            color: var(--emerald-dark);
+            min-width: 24px;
+            padding-top: 1px;
             flex-shrink: 0;
         }
 
-        .pub-body {
+        .pub-content {
             flex: 1;
             min-width: 0;
-            width: 100%;
-        }
-        
-        .pub-title { 
-            font-size: 16.5px; 
-            font-weight: 700; 
-            color: #222; 
-            display: block; 
-            width: 100%;
-            margin-bottom: 8px; 
-            line-height: 1.48; 
-            word-wrap: break-word;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-        a.pub-title:hover {
-            color: #4A5D43;
         }
 
-        /* Dukungan Judul Bahasa Arab (RTL) */
+        .pub-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #1A1F1C;
+            line-height: 1.45;
+            display: block;
+            margin-bottom: 5px;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        a.pub-title:hover {
+            color: var(--emerald-dark);
+        }
+
+        /* Judul Bahasa Arab (RTL) */
         .pub-title.rtl-title {
             direction: rtl;
             text-align: right;
-            width: 100%;
             font-family: 'Amiri', serif;
-            font-size: 21px;
+            font-size: 20px;
             line-height: 1.75;
-            color: #1F291C;
+            color: #161C19;
         }
 
-        .pub-meta {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px 10px;
+        .pub-meta-line {
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: var(--text-muted);
         }
 
-        /* Color-Coded Badges */
-        .pub-badge {
-            font-size: 11px;
-            font-weight: 700;
+        /* Label Indeks Publikasi (Sesuai Referensi) */
+        .idx-label {
+            font-size: 11.5px;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
-            padding: 3px 10px;
-            border-radius: 6px;
-            display: inline-block;
-            line-height: 1.4;
-            flex-shrink: 0;
+            letter-spacing: 0.4px;
+            margin-right: 6px;
         }
-        .badge-scopus {
-            background-color: #4A5D43;
-            color: #ffffff;
-        }
-        .badge-sinta {
-            background-color: #E3EBE0;
-            color: #3A4A35;
-            border: 1px solid #C6D4C0;
-        }
-        .badge-nasional {
-            background-color: #F2F1EC;
-            color: #5C5B55;
-            border: 1px solid #DFDDD4;
+        .idx-scopus { color: var(--emerald-dark); }
+        .idx-sinta { color: var(--gold-text); }
+        .idx-nasional { color: var(--blue-nasional); }
+
+        .pub-journal-text {
+            font-style: italic;
+            color: #46524C;
         }
 
-        .pub-detail { 
-            font-size: 13.5px; 
-            color: #555; 
-            font-style: italic; 
-        }
-        
-        .pub-link { 
-            color: #556B4E; 
-            font-weight: 600; 
-            font-size: 13px; 
-            text-decoration: none; 
+        .pub-link {
             display: inline-block;
-            margin-left: 2px;
+            margin-left: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--emerald-dark);
+            text-decoration: none;
             white-space: nowrap;
-            transition: color 0.3s; 
         }
-        .pub-link i { margin-left: 5px; font-size: 11px; }
-        .pub-link:hover { color: #3a4a35; text-decoration: underline; }
+        .pub-link:hover {
+            text-decoration: underline;
+        }
 
-        /* Loader Animation */
+        /* Loader */
         .loader {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #556B4E;
+            border: 3px solid #E8F0EB;
+            border-top: 3px solid var(--emerald-dark);
             border-radius: 50%;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             animation: spin 1s linear infinite;
             margin-right: 10px;
             display: inline-block;
             vertical-align: middle;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .loading-text { color: #666; font-size: 14px; font-weight: 500; }
+        .loading-text { color: var(--text-muted); font-size: 14px; }
 
         /* FOOTER & BOTTOM NAV */
         .footer {
             text-align: center;
-            padding: 25px 0 10px 0;
-            margin-top: 36px;
+            padding: 24px 0 8px 0;
+            margin-top: 28px;
             font-size: 12.5px;
-            color: #888;
-            border-top: 1px solid #E5E5E5;
+            color: #6E7B74;
         }
+
         .bottom-nav {
             display: none;
             position: fixed;
             bottom: 0;
             left: 0;
             width: 100%;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(10px);
-            border-top: 1px solid #E5E5E5;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
-            border-top-left-radius: 24px;
-            border-top-right-radius: 24px;
+            border-top: 1px solid #DDE5E0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
             z-index: 9999;
-            padding: 10px 5px 20px 5px;
+            padding: 10px 5px 18px 5px;
             justify-content: space-around;
             align-items: center;
         }
@@ -553,294 +518,273 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 5px;
-            color: #A0AAB2;
+            gap: 4px;
+            color: #7D8B84;
             text-decoration: none;
             font-size: 10px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s;
+            letter-spacing: 0.8px;
             flex: 1;
-            padding: 10px 0;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
+            padding: 8px 0;
         }
         .bottom-nav-item i {
-            font-size: 20px;
-            width: 44px;
-            height: 44px;
+            font-size: 19px;
+            width: 40px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            transition: all 0.3s;
         }
-        .bottom-nav-item:hover, .bottom-nav-item:active { color: #556B4E; transform: translateY(-3px); }
+        .bottom-nav-item:hover, .bottom-nav-item:active { color: var(--emerald-dark); }
         .bottom-nav-item:hover i, .bottom-nav-item:active i {
-            background-color: #E0E5DC;
-            color: #556B4E;
-            box-shadow: 0 4px 10px rgba(85, 107, 78, 0.2);
+            background-color: var(--sage-header);
+            color: var(--emerald-dark);
         }
 
-        /* RESPONSIVE LAYAR SEDANG & KECIL (KHUSUS SCREEN AGAR TIDAK MEMPENGARUHI PDF) */
-        @media screen and (max-width: 1120px) {
-            .hero-section {
-                grid-template-columns: 1fr;
-                gap: 26px;
-            }
-            .bio-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 18px;
-            }
-            .bio-item {
-                border-right: none;
-                padding-right: 0;
-            }
-        }
-
-        @media screen and (max-width: 768px) {
-            body { padding-bottom: 90px; }
-            .container { padding: 15px 16px 30px 16px; }
+        /* RESPONSIVE LAYAR HP & TABLET (KHUSUS SCREEN) */
+        @media screen and (max-width: 820px) {
+            body { padding-bottom: 86px; }
+            .container { padding: 14px 14px 28px 14px; }
             .bottom-nav { display: flex; }
             .nav-links, .nav-search-btn { display: none; }
-            .navbar { padding: 12px 0; margin-bottom: 18px; justify-content: center; }
+            .navbar { justify-content: center; margin-bottom: 16px; }
 
-            .hero-section { padding: 28px 20px; }
-            .hero-profile-left {
-                flex-direction: column;
+            .cv-sheet { padding: 20px 16px; }
+            .hero-header {
+                flex-direction: column-reverse;
                 text-align: center;
+                padding: 24px 18px;
                 gap: 18px;
             }
-            .hero-info, .hero-tag, .hero-title, .hero-subtitle, .hero-desc {
-                text-align: center;
-            }
-            .profile-wrapper { width: 120px; height: 120px; }
-            .hero-title { font-size: 28px; }
-            .hero-subtitle { font-size: 15px; }
+            .hero-left { text-align: center; }
+            .hero-title { font-size: 26px; }
+            .hero-subtitle { font-size: 14.5px; }
+            .hero-meta-row { justify-content: center; }
+            .hero-photo-frame { width: 112px; height: 136px; }
 
-            .acad-row {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 3px;
-            }
-            .acad-value { text-align: left; }
+            .bio-summary-box { text-align: left; padding: 14px 16px; font-size: 13.5px; }
 
-            .bio-grid { grid-template-columns: 1fr; }
-            .content-card { padding: 26px 20px; }
-            .timeline-row { flex-direction: column; gap: 4px; }
-            .timeline-year { width: 100%; }
+            .cv-table thead { display: none; }
+            .cv-table tbody tr {
+                display: block;
+                padding: 10px 0;
+            }
+            .cv-table tbody td {
+                display: block;
+                width: 100% !important;
+                padding: 2px 6px;
+            }
         }
 
-        /* --- PENGATURAN CETAK PDF (TAUTAN AKTIF & PERSIS TAMPILAN WEB) --- */
+        /* --- PENGATURAN CETAK PDF A4 (PERSIS REFERENSI & TAUTAN AKTIF) --- */
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 11mm;
+                margin: 13mm 14mm 15mm 14mm;
+                @bottom-left {
+                    content: "2026 — Portofolio Akademik Abdul Hakim, S.H., M.A.";
+                    font-family: 'Inter', sans-serif;
+                    font-size: 8.5pt;
+                    color: #6B7871;
+                }
+                @bottom-right {
+                    content: "Halaman " counter(page) " dari " counter(pages);
+                    font-family: 'Inter', sans-serif;
+                    font-size: 8.5pt;
+                    color: #6B7871;
+                }
             }
-            
+
             html, body {
-                background-color: #fff !important;
+                background-color: #ffffff !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 width: 100% !important;
-                height: auto !important;
             }
-            
-            .navbar, .bottom-nav, .loader, .loading-text {
+
+            .navbar, .bottom-nav, .footer, .web-filter-buttons, .loader, .loading-text {
                 display: none !important;
-                height: 0 !important;
-                margin: 0 !important;
-                padding: 0 !important;
             }
-            
+
             .container {
-                width: 100% !important;
-                max-width: 100% !important;
                 padding: 0 !important;
                 margin: 0 !important;
+                width: 100% !important;
+                min-height: auto !important;
                 display: block !important;
             }
 
-            .main-stack {
-                display: block !important;
-            }
-
-            /* Hero Section Persis Web */
-            .hero-section {
-                background: linear-gradient(135deg, #556B4E 0%, #44573E 100%) !important;
-                grid-template-columns: 1fr 236px !important;
-                gap: 18px !important;
-                padding: 18px 20px !important;
-                border-radius: 16px !important;
+            .cv-sheet {
+                border: none !important;
+                border-radius: 0 !important;
                 box-shadow: none !important;
-                margin-bottom: 14px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            /* Header Hijau Zamrud & Emas */
+            .hero-header {
+                background-color: #134E36 !important;
+                border-bottom: 3.5px solid #C59B27 !important;
+                padding: 20px 24px !important;
+                border-radius: 0 !important;
+                gap: 20px !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
-            .hero-profile-left {
-                display: flex !important;
-                flex-direction: row !important;
-                align-items: center !important;
-                text-align: left !important;
-                gap: 16px !important;
+
+            .hero-tag {
+                font-size: 9pt !important;
+                color: #E2BE53 !important;
+                margin-bottom: 5px !important;
             }
-            .profile-wrapper {
-                width: 84px !important;
-                height: 84px !important;
-                border-width: 3px !important;
-                flex-shrink: 0 !important;
-            }
-            .hero-info, .hero-tag, .hero-title, .hero-subtitle, .hero-desc {
-                text-align: left !important;
-            }
-            .hero-tag { font-size: 8.5px !important; margin-bottom: 4px !important; }
+
             .hero-title {
-                font-size: 21px !important;
-                margin-bottom: 3px !important;
-                white-space: nowrap !important;
+                font-size: 22pt !important;
+                margin-bottom: 4px !important;
             }
+
             .hero-subtitle {
-                font-size: 11.5px !important;
-                margin-bottom: 8px !important;
-                white-space: nowrap !important;
-            }
-            .hero-desc {
-                font-size: 10px !important;
-                line-height: 1.48 !important;
-                text-align: left !important;
+                font-size: 11pt !important;
+                margin-bottom: 11px !important;
             }
 
-            .hero-academic-panel {
-                padding: 11px 13px !important;
-                gap: 6px !important;
-                border-radius: 12px !important;
-            }
-            .acad-row {
-                flex-direction: row !important;
-                justify-content: space-between !important;
-                align-items: baseline !important;
-                padding-bottom: 5px !important;
-            }
-            .acad-label { font-size: 8px !important; text-align: left !important; }
-            .acad-value { font-size: 9.8px !important; text-align: right !important; }
-            .acad-links {
-                display: flex !important;
-                flex-wrap: nowrap !important;
-                gap: 6px !important;
-                margin-top: 3px !important;
-            }
-            .acad-pill-link {
-                display: inline-block !important;
-                font-size: 8.5px !important;
-                padding: 4px 7px !important;
-                white-space: nowrap !important;
-                text-decoration: none !important;
+            .hero-divider {
+                margin-bottom: 9px !important;
             }
 
-            /* Semua Kartu Mempertahankan Garis Pembatas Kartu */
-            .content-card {
-                display: block !important;
-                background-color: #ffffff !important;
-                padding: 16px 24px !important;
-                margin-bottom: 14px !important;
+            .hero-meta-lines {
+                font-size: 8.8pt !important;
+                gap: 4px !important;
+            }
+
+            .hero-inline-link {
+                color: #ffffff !important;
+                text-decoration: underline !important;
+            }
+
+            .hero-photo-frame {
+                width: 96px !important;
+                height: 118px !important;
+                border: 2px solid #C59B27 !important;
+                padding: 2px !important;
                 box-shadow: none !important;
-                border: 1px solid #DCDAD3 !important;
-                border-radius: 14px !important;
-                box-decoration-break: clone !important;
-                -webkit-box-decoration-break: clone !important;
             }
 
-            .content-card:not(.pub-card) {
+            /* Kotak Ringkasan Profil */
+            .bio-summary-box {
+                background-color: #EFF5F1 !important;
+                border-left: 4px solid #134E36 !important;
+                padding: 12px 16px !important;
+                margin-top: 12px !important;
+                margin-bottom: 18px !important;
+                font-size: 9.5pt !important;
+                line-height: 1.52 !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
 
-            .content-card.pub-card {
-                border: 1px solid #DCDAD3 !important;
-                border-radius: 14px !important;
-                padding: 18px 24px !important;
-                margin-bottom: 0 !important;
-                break-before: page !important;
-                page-break-before: always !important;
-                break-inside: auto !important;
-                page-break-inside: auto !important;
+            /* Bagian-bagian CV */
+            .cv-section {
+                margin-bottom: 18px !important;
             }
 
-            .section-header {
-                margin-bottom: 12px !important;
-                padding-bottom: 8px !important;
-                font-size: 15.5px !important;
+            .cv-section-title {
+                font-size: 14pt !important;
+                margin-bottom: 8px !important;
+                padding-left: 9px !important;
+                border-left: 3.5px solid #C59B27 !important;
                 break-after: avoid !important;
                 page-break-after: avoid !important;
             }
 
-            .bio-grid {
-                grid-template-columns: 1fr 0.85fr 1.15fr 1.6fr !important;
-                gap: 14px !important;
+            /* Tabel Rapi & Header Berulang Otomatis Jika Lintas Halaman */
+            .cv-table {
+                border-top: 1.5px solid #134E36 !important;
             }
-            .bio-item {
-                padding-right: 10px !important;
-                border-right: 1px solid #EFECE6 !important;
+            .cv-table thead {
+                display: table-header-group !important;
             }
-            .bio-item:last-child { border-right: none !important; padding-right: 0 !important; }
-            .bio-item span { font-size: 8.5px !important; margin-bottom: 2px !important; }
-            .bio-item p { font-size: 10.5px !important; line-height: 1.4 !important; }
-
-            .timeline { gap: 10px !important; }
-            .timeline-row {
-                display: flex !important;
-                flex-direction: row !important;
-                gap: 18px !important;
-                align-items: baseline !important;
+            .cv-table thead th {
+                background-color: #E8F0EB !important;
+                font-size: 8.2pt !important;
+                padding: 7px 10px !important;
+                border-bottom: 1px solid #B9C9C0 !important;
+            }
+            .cv-table thead th.col-left-head {
+                width: 175px !important;
+            }
+            .cv-table tbody tr {
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
-            .timeline-year { width: 125px !important; font-size: 9.8px !important; }
-            .timeline-info h5 { font-size: 12px !important; margin-bottom: 2px !important; }
-            .timeline-info p { font-size: 10.8px !important; line-height: 1.38 !important; }
+            .cv-table tbody td {
+                padding: 8px 10px !important;
+                font-size: 9.5pt !important;
+                line-height: 1.4 !important;
+            }
+            .td-bio-label {
+                width: 175px !important;
+                font-size: 8.5pt !important;
+            }
+            .td-period {
+                width: 175px !important;
+                font-size: 8.8pt !important;
+            }
+            .td-detail-title {
+                font-size: 10pt !important;
+            }
+            .td-detail-inst {
+                font-size: 9.2pt !important;
+            }
 
-            .pub-toolbar {
-                margin-bottom: 10px !important;
-                padding-bottom: 10px !important;
+            /* Publikasi Karya Ilmiah */
+            .pub-summary-bar {
+                background-color: #E8F0EB !important;
+                border-top: 1.5px solid #134E36 !important;
+                border-bottom: 1px solid #B9C9C0 !important;
+                padding: 7px 10px !important;
                 break-after: avoid !important;
                 page-break-after: avoid !important;
             }
-            .stat-pill { font-size: 10px !important; padding: 3px 10px !important; }
+            .print-only-summary {
+                display: block !important;
+                font-size: 9pt !important;
+            }
 
             .pub-item {
-                padding: 10px 0 !important;
+                padding: 9px 10px !important;
                 gap: 10px !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
-            .pub-num { font-size: 11.5px !important; min-width: 22px !important; }
+            .pub-num {
+                font-size: 10pt !important;
+                min-width: 20px !important;
+            }
             .pub-title {
-                font-size: 12.5px !important;
-                width: 100% !important;
-                margin-bottom: 4px !important;
-                color: #222 !important;
+                font-size: 10.2pt !important;
+                margin-bottom: 3px !important;
+                color: #1A1F1C !important;
                 text-decoration: none !important;
             }
-            .pub-title.rtl-title { font-size: 16px !important; width: 100% !important; }
-            .pub-badge { font-size: 9px !important; padding: 2px 7px !important; }
-            .pub-detail { font-size: 11px !important; }
-            .pub-link {
-                display: inline-block !important;
-                font-size: 10.5px !important;
-                color: #4A5D43 !important;
-                text-decoration: underline !important;
-                margin-left: 4px !important;
+            .pub-title.rtl-title {
+                font-size: 13.5pt !important;
             }
-
-            .footer {
-                margin-top: 14px !important;
-                padding: 8px 0 !important;
-                font-size: 10px !important;
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
+            .pub-meta-line {
+                font-size: 9pt !important;
+            }
+            .idx-label {
+                font-size: 8.2pt !important;
+            }
+            .pub-link {
+                font-size: 8.8pt !important;
+                color: #134E36 !important;
+                text-decoration: none !important;
             }
         }
     </style>
@@ -848,7 +792,7 @@
 <body>
 
     <div class="container">
-        <!-- HEADER NAVBAR -->
+        <!-- HEADER NAVBAR WEB -->
         <div class="navbar">
             <a href="index.html" class="logo-area">
                 <div class="logo-circle"></div> Sijillāt
@@ -859,173 +803,198 @@
                 <a href="pengumuman.html">Pengumuman</a>
                 <a href="spmb.html">INFO SPMB</a>
             </div>
-            <button class="nav-search-btn" onclick="window.print()"><i class="fas fa-file-pdf"></i> CETAK PDF</button>
+            <button class="nav-search-btn" onclick="window.print()">
+                <i class="fas fa-file-pdf"></i> CETAK PDF
+            </button>
         </div>
 
-        <!-- KONTEN UTAMA -->
-        <div class="main-stack">
-        
-            <!-- 1. HERO BANNER FULL LAYAR -->
-            <div class="hero-section">
-                <div class="hero-profile-left">
-                    <div class="profile-wrapper">
-                        <img src="fotoprofil.png" alt="Abdul Hakim">
-                    </div>
-                    <div class="hero-info">
-                        <span class="hero-tag">Curriculum Vitae</span>
-                        <h1 class="hero-title">Abdul Hakim, S.H., M.A.</h1>
-                        <h2 class="hero-subtitle">Ketua Program Studi & Dosen Tetap Hukum Keluarga Islam</h2>
-                        <p class="hero-desc">
-                            Profesional akademisi yang mendedikasikan diri pada penelitian hukum Islam. Berpengalaman dalam pengelolaan program studi, pengembangan kurikulum, serta memiliki kompetensi mendalam terkait literatur Islam klasik (kitab kuning), perbandingan mazhab, dan hukum waris (faraid).
-                        </p>
+        <!-- LEMBAR PORTOFOLIO UTAMA -->
+        <main class="cv-sheet">
+
+            <!-- 1. HEADER HERO BANNER -->
+            <header class="hero-header">
+                <div class="hero-left">
+                    <span class="hero-tag">Curriculum Vitae</span>
+                    <h1 class="hero-title">Abdul Hakim, S.H., M.A.</h1>
+                    <h2 class="hero-subtitle">Ketua Program Studi &amp; Dosen Tetap Hukum Keluarga Islam</h2>
+                    <hr class="hero-divider">
+                    <div class="hero-meta-lines">
+                        <div class="hero-meta-row">
+                            <span><strong class="meta-gold-label">NUPTK:</strong> 2737771672130342</span>
+                            <span class="meta-sep">|</span>
+                            <span><strong class="meta-gold-label">Jabatan:</strong> Lektor · Penata (III/c)</span>
+                            <span class="meta-sep">|</span>
+                            <span><strong class="meta-gold-label">SERDOS:</strong> Kemenag RI (2023 · No: 232129420082)</span>
+                        </div>
+                        <div class="hero-meta-row">
+                            <span>
+                                <strong class="meta-gold-label">Scopus ID:</strong>
+                                <a href="https://www.scopus.com/authid/detail.uri?authorId=58409617400" target="_blank" class="hero-inline-link">58409617400 ↗</a>
+                            </span>
+                            <span class="meta-sep">|</span>
+                            <span>
+                                <strong class="meta-gold-label">Google Scholar:</strong>
+                                <a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank" class="hero-inline-link">scholar.google.com/citations?user=Iesm26sAAAAJ ↗</a>
+                            </span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- PANEL IDENTITAS AKADEMIK (NUPTK DI ATAS JABATAN) -->
-                <div class="hero-academic-panel">
-                    <div class="acad-row">
-                        <span class="acad-label">NUPTK</span>
-                        <span class="acad-value">2737771672130342</span>
-                    </div>
-                    <div class="acad-row">
-                        <span class="acad-label">Jabatan</span>
-                        <span class="acad-value">Lektor · Penata (III/c)</span>
-                    </div>
-                    <div class="acad-row">
-                        <span class="acad-label">SERDOS</span>
-                        <span class="acad-value">Kemenag RI (2023)<br><small style="font-weight:400; opacity:0.85;">No: 232129420082</small></span>
-                    </div>
-                    <div class="acad-links">
-                        <a href="https://www.scopus.com/authid/detail.uri?authorId=58409617400" target="_blank" class="acad-pill-link">
-                            Scopus: 58409617400 ↗
-                        </a>
-                        <a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank" class="acad-pill-link">
-                            Google Scholar ↗
-                        </a>
-                    </div>
+                <div class="hero-photo-frame">
+                    <img src="fotoprofil.png" alt="Abdul Hakim, S.H., M.A.">
                 </div>
+            </header>
+
+            <!-- 2. RINGKASAN PROFIL -->
+            <div class="bio-summary-box">
+                Profesional akademisi yang mendedikasikan diri pada penelitian hukum Islam. Berpengalaman dalam pengelolaan program studi, pengembangan kurikulum, serta memiliki kompetensi mendalam terkait literatur Islam klasik (kitab kuning), perbandingan mazhab, dan hukum waris (faraid).
             </div>
 
-            <!-- 2. DATA PRIBADI (KARTU FULL) -->
-            <div class="content-card">
-                <h3 class="section-header"><i class="fas fa-id-card"></i> Data Pribadi</h3>
-                <div class="bio-grid">
-                    <div class="bio-item">
-                        <span>Tempat, Tanggal Lahir</span>
-                        <p>Lamongan, 5 April 1993</p>
-                    </div>
-                    <div class="bio-item">
-                        <span>Nomor Telepon</span>
-                        <p>085759377241</p>
-                    </div>
-                    <div class="bio-item">
-                        <span>Email</span>
-                        <p>abdulhakim.92@yahoo.com</p>
-                    </div>
-                    <div class="bio-item">
-                        <span>Domisili</span>
-                        <p>Jl. Sarongge No. 16, Desa Ciputri, Kec. Pacet, Kab. Cianjur, Jawa Barat 43253</p>
-                    </div>
-                </div>
-            </div>
+            <!-- 3. DATA PRIBADI -->
+            <section class="cv-section">
+                <h3 class="cv-section-title">Data Pribadi</h3>
+                <table class="cv-table">
+                    <thead>
+                        <tr>
+                            <th class="col-left-head">Keterangan</th>
+                            <th>Informasi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td-bio-label">Tempat, Tanggal Lahir</td>
+                            <td class="td-bio-value">Lamongan, 5 April 1993</td>
+                        </tr>
+                        <tr>
+                            <td class="td-bio-label">Nomor Telepon</td>
+                            <td class="td-bio-value">085759377241</td>
+                        </tr>
+                        <tr>
+                            <td class="td-bio-label">Email</td>
+                            <td class="td-bio-value">abdulhakim.92@yahoo.com</td>
+                        </tr>
+                        <tr>
+                            <td class="td-bio-label">Domisili</td>
+                            <td class="td-bio-value">Jl. Sarongge No. 16, Desa Ciputri, Kec. Pacet, Kab. Cianjur, Jawa Barat 43253</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
 
-            <!-- 3. RIWAYAT PENDIDIKAN (KARTU FULL) -->
-            <div class="content-card">
-                <h3 class="section-header"><i class="fas fa-graduation-cap"></i> Riwayat Pendidikan</h3>
-                <div class="timeline">
-                    <div class="timeline-row">
-                        <div class="timeline-year">2025 – Sekarang</div>
-                        <div class="timeline-info">
-                            <h5>S3 Hukum Islam (Konsentrasi Hukum Keluarga Islam)</h5>
-                            <p>UIN Sunan Gunung Djati Bandung</p>
-                        </div>
-                    </div>
-                    <div class="timeline-row">
-                        <div class="timeline-year">Lulus 2020</div>
-                        <div class="timeline-info">
-                            <h5>S2 Pengkajian Islam (Konsentrasi Hukum Islam)</h5>
-                            <p>UIN Syarif Hidayatullah Jakarta</p>
-                        </div>
-                    </div>
-                    <div class="timeline-row">
-                        <div class="timeline-year">Lulus 2017</div>
-                        <div class="timeline-info">
-                            <h5>S1 Hukum Keluarga Islam</h5>
-                            <p>STAI Imam Syafi'i Cianjur</p>
-                        </div>
-                    </div>
-                    <div class="timeline-row">
-                        <div class="timeline-year">2006 – 2012</div>
-                        <div class="timeline-info">
-                            <h5>Pendidikan Menengah Dasar</h5>
-                            <p>MA Mamba'us Sholihin Gresik (2012), MTsN Model Babat (2009), MI Nurul Ulum Moropelang (2006)</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- 4. RIWAYAT PENDIDIKAN -->
+            <section class="cv-section">
+                <h3 class="cv-section-title">Riwayat Pendidikan</h3>
+                <table class="cv-table">
+                    <thead>
+                        <tr>
+                            <th class="col-left-head">Tahun</th>
+                            <th>Jenjang, Program Studi &amp; Institusi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td-period">2025 – Sekarang</td>
+                            <td>
+                                <span class="td-detail-title">S3 Hukum Islam (Konsentrasi Hukum Keluarga Islam)</span>
+                                <span class="td-detail-inst">UIN Sunan Gunung Djati Bandung</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="td-period">Lulus 2020</td>
+                            <td>
+                                <span class="td-detail-title">S2 Pengkajian Islam (Konsentrasi Hukum Islam)</span>
+                                <span class="td-detail-inst">UIN Syarif Hidayatullah Jakarta</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="td-period">Lulus 2017</td>
+                            <td>
+                                <span class="td-detail-title">S1 Hukum Keluarga Islam</span>
+                                <span class="td-detail-inst">STAI Imam Syafi'i Cianjur</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="td-period">2006 – 2012</td>
+                            <td>
+                                <span class="td-detail-title">Pendidikan Menengah Dasar</span>
+                                <span class="td-detail-inst">MA Mamba'us Sholihin Gresik (2012), MTsN Model Babat (2009), MI Nurul Ulum Moropelang (2006)</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
 
-            <!-- 4. PENGALAMAN MENGAJAR (KARTU FULL) -->
-            <div class="content-card">
-                <h3 class="section-header"><i class="fas fa-briefcase"></i> Pengalaman Mengajar</h3>
-                <div class="timeline">
-                    <div class="timeline-row">
-                        <div class="timeline-year">2022 – Sekarang</div>
-                        <div class="timeline-info">
-                            <h5>Ketua Program Studi Hukum Keluarga Islam</h5>
-                            <p>STAI Imam Syafi'i Cianjur</p>
-                        </div>
-                    </div>
-                    <div class="timeline-row">
-                        <div class="timeline-year">2020 – Sekarang</div>
-                        <div class="timeline-info">
-                            <h5>Dosen Tetap Hukum Keluarga Islam</h5>
-                            <p>STAI Imam Syafi'i Cianjur</p>
-                        </div>
-                    </div>
-                    <div class="timeline-row">
-                        <div class="timeline-year">2019 – Sekarang</div>
-                        <div class="timeline-info">
-                            <h5>Musyrif</h5>
-                            <p>Ma'had Aly Serambi Mekkah, Padang Panjang</p>
-                        </div>
-                    </div>
-                    <div class="timeline-row">
-                        <div class="timeline-year">2018 – 2019</div>
-                        <div class="timeline-info">
-                            <h5>Guru Kitab Kuning</h5>
-                            <p>Pesantren Komunitas Ya Bunayya, Tangerang Selatan</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- 5. PENGALAMAN MENGAJAR -->
+            <section class="cv-section">
+                <h3 class="cv-section-title">Pengalaman Mengajar</h3>
+                <table class="cv-table">
+                    <thead>
+                        <tr>
+                            <th class="col-left-head">Periode</th>
+                            <th>Peran &amp; Institusi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td-period">2022 – Sekarang</td>
+                            <td>
+                                <span class="td-detail-title">Ketua Program Studi Hukum Keluarga Islam</span>
+                                <span class="td-detail-inst">STAI Imam Syafi'i Cianjur</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="td-period">2020 – Sekarang</td>
+                            <td>
+                                <span class="td-detail-title">Dosen Tetap Hukum Keluarga Islam</span>
+                                <span class="td-detail-inst">STAI Imam Syafi'i Cianjur</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="td-period">2019 – Sekarang</td>
+                            <td>
+                                <span class="td-detail-title">Musyrif</span>
+                                <span class="td-detail-inst">Ma'had Aly Serambi Mekkah, Padang Panjang</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="td-period">2018 – 2019</td>
+                            <td>
+                                <span class="td-detail-title">Guru Kitab Kuning</span>
+                                <span class="td-detail-inst">Pesantren Komunitas Ya Bunayya, Tangerang Selatan</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
 
-            <!-- 5. PUBLIKASI KARYA ILMIAH (KARTU FULL) -->
-            <div class="content-card pub-card">
-                <h3 class="section-header"><i class="fas fa-book-open"></i> Publikasi Karya Ilmiah</h3>
+            <!-- 6. PUBLIKASI KARYA ILMIAH (DINAMIS DARI GOOGLE SHEETS) -->
+            <section class="cv-section">
+                <h3 class="cv-section-title">Publikasi Karya Ilmiah</h3>
                 
-                <!-- Toolbar Filter Publikasi -->
-                <div id="pub-toolbar" class="pub-toolbar" style="display: none;">
-                    <div id="pub-stats" class="pub-stats"></div>
+                <!-- Bar Ringkasan & Filter -->
+                <div id="pub-summary-bar" class="pub-summary-bar" style="display: none;">
+                    <div id="web-filter-buttons" class="web-filter-buttons" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+                    <div id="print-only-summary" class="print-only-summary"></div>
                 </div>
 
                 <!-- Container Daftar Publikasi -->
                 <div id="publikasi-container">
-                    <div style="padding: 16px 0;">
+                    <div style="padding: 16px 6px;">
                         <span class="loader"></span>
                         <span class="loading-text">Menyinkronkan data publikasi dengan database Sijillāt...</span>
                     </div>
                 </div>
-            </div>
+            </section>
 
-        </div>
+        </main>
 
-        <div class="footer">
-            © 2026 Sijillāt — Portofolio Akademik Abdul Hakim, S.H., M.A.
-        </div>
+        <footer class="footer">
+            2026 — Portofolio Akademik Abdul Hakim, S.H., M.A.
+        </footer>
     </div>
    
     <!-- MENU BAWAH KHUSUS HP -->
-    <div class="bottom-nav">
+    <nav class="bottom-nav">
         <a href="sertifikat.html" class="bottom-nav-item">
             <i class="fas fa-certificate"></i><span>Sertifikat</span>
         </a>
@@ -1038,7 +1007,7 @@
         <a href="spmb.html" class="bottom-nav-item">
             <i class="fas fa-user-graduate"></i><span>INFO SPMB</span>
         </a>
-    </div>
+    </nav>
 
     <!-- JAVASCRIPT UNTUK GOOGLE SHEETS -->
     <script>
@@ -1048,8 +1017,9 @@
             const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${sheetName}`;
 
             const pubContainer = document.getElementById('publikasi-container');
-            const pubToolbar = document.getElementById('pub-toolbar');
-            const pubStats = document.getElementById('pub-stats');
+            const pubSummaryBar = document.getElementById('pub-summary-bar');
+            const webFilterButtons = document.getElementById('web-filter-buttons');
+            const printOnlySummary = document.getElementById('print-only-summary');
 
             const priorityOrder = {
                 'Scopus Q1': 1,
@@ -1083,28 +1053,30 @@
                 });
 
                 if (filtered.length === 0) {
-                    pubContainer.innerHTML = '<p style="color:#666; font-size:14px;">Tidak ada publikasi pada kategori ini.</p>';
+                    pubContainer.innerHTML = '<p style="color:#666; font-size:14px; padding:12px 6px;">Tidak ada publikasi pada kategori ini.</p>';
                     return;
                 }
 
                 const listHTML = filtered.map((item, idx) => {
                     const hasValidLink = item.link && item.link !== '#' && /^https?:\/\//i.test(item.link.trim());
                     const cleanUrl = hasValidLink ? item.link.trim() : '';
+                    
                     const titleHTML = hasValidLink
                         ? `<a href="${cleanUrl}" target="_blank" class="pub-title ${item.isArabic ? 'rtl-title' : ''}">${item.title}</a>`
                         : `<span class="pub-title ${item.isArabic ? 'rtl-title' : ''}">${item.title}</span>`;
+                    
                     const linkHTML = hasValidLink
-                        ? `<a href="${cleanUrl}" target="_blank" class="pub-link">Lihat Jurnal <i class="fas fa-arrow-right"></i></a>`
+                        ? `<a href="${cleanUrl}" target="_blank" class="pub-link">Lihat Jurnal →</a>`
                         : '';
 
                     return `
                         <li class="pub-item">
                             <div class="pub-num">${idx + 1}.</div>
-                            <div class="pub-body">
+                            <div class="pub-content">
                                 ${titleHTML}
-                                <div class="pub-meta">
-                                    <span class="pub-badge ${item.badgeClass}">${item.assignedKey}</span>
-                                    <span class="pub-detail">${item.detailText}.</span>
+                                <div class="pub-meta-line">
+                                    <span class="idx-label ${item.idxColorClass}">${item.assignedKey}</span>
+                                    <span class="pub-journal-text">${item.detailText}.</span>
                                     ${linkHTML}
                                 </div>
                             </div>
@@ -1159,11 +1131,11 @@
                         const indexLower = index.toLowerCase().trim();
                         let assignedKey = '';
                         let filterGroup = 'nasional';
-                        let badgeClass = 'badge-nasional';
+                        let idxColorClass = 'idx-nasional';
 
                         if (indexLower.includes('scopus') || indexLower.includes('wos')) {
                             filterGroup = 'scopus';
-                            badgeClass = 'badge-scopus';
+                            idxColorClass = 'idx-scopus';
                             if (indexLower.includes('q1')) assignedKey = 'Scopus Q1';
                             else if (indexLower.includes('q2')) assignedKey = 'Scopus Q2';
                             else if (indexLower.includes('q3')) assignedKey = 'Scopus Q3';
@@ -1171,7 +1143,7 @@
                             else assignedKey = 'Scopus';
                         } else if (indexLower.includes('sinta')) {
                             filterGroup = 'sinta';
-                            badgeClass = 'badge-sinta';
+                            idxColorClass = 'idx-sinta';
                             if (indexLower.includes('1')) assignedKey = 'SINTA 1';
                             else if (indexLower.includes('2')) assignedKey = 'SINTA 2';
                             else if (indexLower.includes('3')) assignedKey = 'SINTA 3';
@@ -1181,11 +1153,11 @@
                             else assignedKey = 'SINTA 1';
                         } else if (indexLower.includes('nasional') || indexLower.includes('belum terakreditasi')) {
                             filterGroup = 'nasional';
-                            badgeClass = 'badge-nasional';
+                            idxColorClass = 'idx-nasional';
                             assignedKey = 'Jurnal Nasional';
                         } else {
                             filterGroup = 'nasional';
-                            badgeClass = 'badge-nasional';
+                            idxColorClass = 'idx-nasional';
                             assignedKey = index ? index : 'Lainnya';
                         }
 
@@ -1195,7 +1167,7 @@
                             link,
                             assignedKey,
                             filterGroup,
-                            badgeClass,
+                            idxColorClass,
                             yearNumber,
                             isArabic,
                             priority: priorityOrder[assignedKey] || 99
@@ -1212,31 +1184,46 @@
                     const sintaCount = allPublications.filter(p => p.filterGroup === 'sinta').length;
                     const nasionalCount = allPublications.filter(p => p.filterGroup === 'nasional').length;
 
+                    // Susun teks ringkasan untuk cetak PDF
+                    const summaryParts = [`Total: ${totalCount} Publikasi`];
+                    if (scopusCount > 0) summaryParts.push(`Scopus: ${scopusCount}`);
+                    if (sintaCount > 0) summaryParts.push(`SINTA: ${sintaCount}`);
+                    if (nasionalCount > 0) summaryParts.push(`Nasional: ${nasionalCount}`);
+                    printOnlySummary.textContent = summaryParts.join('  ·  ');
+
+                    // Susun tombol filter interaktif untuk tampilan web
                     const filterButtons = [
-                        { id: 'all', label: `Total: <strong>${totalCount} Publikasi</strong>`, show: true },
-                        { id: 'scopus', label: `Scopus: <strong>${scopusCount}</strong>`, show: scopusCount > 0 },
-                        { id: 'sinta', label: `SINTA: <strong>${sintaCount}</strong>`, show: sintaCount > 0 },
-                        { id: 'nasional', label: `Nasional: <strong>${nasionalCount}</strong>`, show: nasionalCount > 0 }
+                        { id: 'all', label: `Total: ${totalCount} Publikasi`, show: true },
+                        { id: 'scopus', label: `Scopus: ${scopusCount}`, show: scopusCount > 0 },
+                        { id: 'sinta', label: `SINTA: ${sintaCount}`, show: sintaCount > 0 },
+                        { id: 'nasional', label: `Nasional: ${nasionalCount}`, show: nasionalCount > 0 }
                     ].filter(btn => btn.show);
 
-                    pubStats.innerHTML = filterButtons.map((btn, i) => `
-                        <button type="button" class="stat-pill ${i === 0 ? 'active' : ''}" data-filter="${btn.id}">${btn.label}</button>
+                    webFilterButtons.innerHTML = filterButtons.map((btn, i) => `
+                        <button type="button" class="filter-pill ${i === 0 ? 'active' : ''}" data-filter="${btn.id}">${btn.label}</button>
                     `).join('');
 
-                    pubStats.querySelectorAll('.stat-pill').forEach(btn => {
+                    webFilterButtons.querySelectorAll('.filter-pill').forEach(btn => {
                         btn.addEventListener('click', function() {
-                            pubStats.querySelectorAll('.stat-pill').forEach(b => b.classList.remove('active'));
+                            webFilterButtons.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
                             this.classList.add('active');
-                            renderList(this.getAttribute('data-filter'));
+                            const selected = this.getAttribute('data-filter');
+                            renderList(selected);
+                            
+                            if (selected === 'all') {
+                                printOnlySummary.textContent = summaryParts.join('  ·  ');
+                            } else {
+                                printOnlySummary.textContent = `${this.textContent}  (dari ${totalCount} Total Publikasi)`;
+                            }
                         });
                     });
 
-                    pubToolbar.style.display = 'flex';
+                    pubSummaryBar.style.display = 'flex';
                     renderList('all');
                 })
                 .catch(err => {
                     console.error('Error:', err);
-                    pubContainer.innerHTML = '<p style="color:red; font-size:14px;">Gagal memuat data dari Spreadsheet. Pastikan pengaturan Share pada Google Sheet telah diatur ke <b>"Anyone with the link" -> "Viewer"</b>.</p>';
+                    pubContainer.innerHTML = '<p style="color:#B91C1C; font-size:14px; padding:12px 6px;">Gagal memuat data dari Spreadsheet. Pastikan pengaturan Share pada Google Sheet telah diatur ke <b>"Anyone with the link" -> "Viewer"</b>.</p>';
                 });
         });
     </script>

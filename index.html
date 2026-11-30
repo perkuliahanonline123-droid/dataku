@@ -124,7 +124,7 @@
             box-sizing: border-box;
         }
 
-        /* --- 1. HERO BANNER EMERALD & GOLD --- */
+        /* --- 1. HERO BANNER EMERALD & GOLD (DESKRIPSI DI DALAM BINGKAI ATAS) --- */
         .hero-header {
             background-color: var(--emerald-dark);
             border-bottom: 4px solid var(--gold-accent);
@@ -133,8 +133,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 32px;
-            border-radius: 6px 6px 0 0;
+            gap: 36px;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 28px;
         }
 
         .hero-left {
@@ -149,7 +150,7 @@
             letter-spacing: 2.5px;
             text-transform: uppercase;
             color: #E2BE53;
-            margin: 0 0 10px 0;
+            margin: 0 0 8px 0;
             display: block;
         }
 
@@ -158,24 +159,38 @@
             font-size: 38px;
             font-weight: 700;
             line-height: 1.18;
-            margin: 0 0 10px 0;
+            margin: 0 0 8px 0;
             color: #ffffff;
         }
 
         .hero-subtitle {
-            font-size: 17.5px;
+            font-size: 17px;
             font-weight: 500;
             color: #DCE9E2;
-            margin: 0;
-            line-height: 1.45;
+            margin: 0 0 16px 0;
+            line-height: 1.4;
         }
 
-        /* FOTO PROFIL DI KANAN (FULL TANPA RUANG KOSONG PUTIH) */
+        .hero-divider {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            margin: 0 0 14px 0;
+        }
+
+        .hero-desc {
+            font-size: 14.5px;
+            line-height: 1.68;
+            color: #EDF5F0;
+            margin: 0;
+            text-align: left;
+        }
+
+        /* FOTO PROFIL PERSEGI PANJANG TUMPUL SUDUT & FOTO PENUH */
         .hero-photo-frame {
             width: 138px;
-            height: 138px;
-            border-radius: 50%;
-            border: 3.5px solid var(--gold-accent);
+            height: 172px;
+            border-radius: 14px;
+            border: 3px solid var(--gold-accent);
             background-color: #D1D8CC;
             padding: 0;
             overflow: hidden;
@@ -188,24 +203,11 @@
             height: 100%;
             object-fit: cover;
             object-position: top center;
-            transform: scale(1.25) translate(-1%, 1%);
+            transform: scale(1.22) translate(-1%, 1%);
             display: block;
         }
 
-        /* --- 2. KOTAK RINGKASAN DESKRIPSI DIRI --- */
-        .bio-summary-box {
-            background-color: var(--sage-tint);
-            border-left: 5px solid var(--emerald-dark);
-            padding: 18px 24px;
-            margin-top: 16px;
-            margin-bottom: 30px;
-            font-size: 14.5px;
-            line-height: 1.68;
-            color: #232B27;
-            text-align: justify;
-        }
-
-        /* --- 3. JUDUL BAGIAN --- */
+        /* --- 2. JUDUL BAGIAN --- */
         .cv-section {
             margin-bottom: 30px;
         }
@@ -224,7 +226,7 @@
             line-height: 1.25;
         }
 
-        /* --- 4. TABEL DATA PRIBADI, PENDIDIKAN & PENGALAMAN --- */
+        /* --- 3. TABEL DATA PRIBADI, PENDIDIKAN & PENGALAMAN --- */
         .cv-table {
             width: 100%;
             border-collapse: collapse;
@@ -308,12 +310,19 @@
             display: block;
         }
 
-        /* --- 5. PUBLIKASI KARYA ILMIAH --- */
+        /* --- 4. PUBLIKASI KARYA ILMIAH --- */
         .pub-summary-bar {
             background-color: var(--sage-header);
             border-top: 1.8px solid var(--emerald-dark);
             border-bottom: 1.2px solid #B9C9C0;
             padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pub-filter-group {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -327,9 +336,12 @@
             color: var(--emerald-dark);
             background-color: #ffffff;
             border: 1px solid #BFD0C6;
-            padding: 5px 14px;
+            padding: 6px 15px;
             border-radius: 20px;
+            display: inline-block;
+            line-height: 1.35;
             cursor: pointer;
+            user-select: none;
             transition: all 0.2s ease;
         }
         .filter-pill:hover {
@@ -339,13 +351,6 @@
             background-color: var(--emerald-dark);
             color: #ffffff;
             border-color: var(--emerald-dark);
-        }
-
-        .print-only-summary {
-            display: none;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--emerald-dark);
         }
 
         .pub-list {
@@ -546,9 +551,8 @@
             .hero-left { text-align: center; }
             .hero-title { font-size: 26px; }
             .hero-subtitle { font-size: 14.5px; }
-            .hero-photo-frame { width: 120px; height: 120px; }
-
-            .bio-summary-box { text-align: left; padding: 14px 16px; font-size: 13.5px; }
+            .hero-desc { text-align: center; font-size: 13.5px; }
+            .hero-photo-frame { width: 116px; height: 144px; border-radius: 12px; }
 
             .cv-table thead { display: none; }
             .cv-table tbody tr {
@@ -590,7 +594,7 @@
                 width: 100% !important;
             }
 
-            .navbar, .bottom-nav, .footer, .web-filter-buttons, .loader, .loading-text {
+            .navbar, .bottom-nav, .footer, .loader, .loading-text {
                 display: none !important;
             }
 
@@ -610,55 +614,55 @@
                 margin: 0 !important;
             }
 
-            /* Header Hijau Zamrud & Foto Melingkar Full di Kanan */
+            /* Header Hijau Zamrud & Foto Persegi Panjang Tumpul Sudut di Kanan */
             .hero-header {
                 background-color: #134E36 !important;
                 border-bottom: 3.5px solid #C59B27 !important;
-                padding: 20px 26px !important;
-                border-radius: 0 !important;
-                gap: 20px !important;
+                padding: 20px 24px !important;
+                border-radius: 6px 6px 0 0 !important;
+                gap: 22px !important;
+                margin-bottom: 18px !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
 
             .hero-tag {
-                font-size: 9pt !important;
+                font-size: 8.8pt !important;
                 color: #E2BE53 !important;
-                margin-bottom: 6px !important;
+                margin-bottom: 4px !important;
             }
 
             .hero-title {
-                font-size: 23pt !important;
-                margin-bottom: 5px !important;
+                font-size: 22pt !important;
+                margin-bottom: 4px !important;
             }
 
             .hero-subtitle {
-                font-size: 11.5pt !important;
-                margin: 0 !important;
+                font-size: 11pt !important;
+                margin-bottom: 10px !important;
+            }
+
+            .hero-divider {
+                border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+                margin-bottom: 9px !important;
+            }
+
+            .hero-desc {
+                font-size: 9.2pt !important;
+                line-height: 1.48 !important;
+                color: #EDF5F0 !important;
+                text-align: left !important;
             }
 
             .hero-photo-frame {
                 width: 98px !important;
-                height: 98px !important;
-                border-radius: 50% !important;
+                height: 122px !important;
+                border-radius: 10px !important;
                 border: 2.5px solid #C59B27 !important;
                 background-color: #D1D8CC !important;
                 padding: 0 !important;
                 overflow: hidden !important;
                 box-shadow: none !important;
-            }
-
-            /* Kotak Ringkasan Profil */
-            .bio-summary-box {
-                background-color: #EFF5F1 !important;
-                border-left: 4px solid #134E36 !important;
-                padding: 11px 16px !important;
-                margin-top: 11px !important;
-                margin-bottom: 16px !important;
-                font-size: 9.3pt !important;
-                line-height: 1.5 !important;
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
             }
 
             /* Bagian-bagian CV */
@@ -719,18 +723,37 @@
                 text-decoration: underline !important;
             }
 
-            /* Publikasi Karya Ilmiah */
+            /* Publikasi Karya Ilmiah: Bar Pill Jumlah Publikasi Persis Gambar 2 */
             .pub-summary-bar {
                 background-color: #E8F0EB !important;
                 border-top: 1.5px solid #134E36 !important;
                 border-bottom: 1px solid #B9C9C0 !important;
-                padding: 7px 10px !important;
+                padding: 8px 12px !important;
+                display: flex !important;
+                align-items: center !important;
                 break-after: avoid !important;
                 page-break-after: avoid !important;
             }
-            .print-only-summary {
-                display: block !important;
-                font-size: 9pt !important;
+            .pub-filter-group {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+            }
+            .filter-pill {
+                font-size: 8.8pt !important;
+                font-weight: 700 !important;
+                color: #134E36 !important;
+                background-color: #ffffff !important;
+                border: 1px solid #BFD0C6 !important;
+                padding: 4px 12px !important;
+                border-radius: 20px !important;
+                display: inline-block !important;
+                line-height: 1.3 !important;
+            }
+            .filter-pill.active {
+                background-color: #134E36 !important;
+                color: #ffffff !important;
+                border-color: #134E36 !important;
             }
 
             .pub-item {
@@ -791,12 +814,16 @@
         <!-- LEMBAR PORTOFOLIO UTAMA -->
         <main class="cv-sheet">
 
-            <!-- 1. HEADER HERO BANNER -->
+            <!-- 1. HEADER HERO BANNER (DESKRIPSI MASUK KE BINGKAI ATAS) -->
             <header class="hero-header">
                 <div class="hero-left">
                     <span class="hero-tag">Curriculum Vitae</span>
                     <h1 class="hero-title">Abdul Hakim, S.H., M.A.</h1>
                     <h2 class="hero-subtitle">Ketua Program Studi &amp; Dosen Tetap Hukum Keluarga Islam</h2>
+                    <hr class="hero-divider">
+                    <p class="hero-desc">
+                        Profesional akademisi yang mendedikasikan diri pada penelitian hukum Islam. Berpengalaman dalam pengelolaan program studi, pengembangan kurikulum, serta memiliki kompetensi mendalam terkait literatur Islam klasik (kitab kuning), perbandingan mazhab, dan hukum waris (faraid).
+                    </p>
                 </div>
 
                 <div class="hero-photo-frame">
@@ -804,12 +831,7 @@
                 </div>
             </header>
 
-            <!-- 2. RINGKASAN PROFIL -->
-            <div class="bio-summary-box">
-                Profesional akademisi yang mendedikasikan diri pada penelitian hukum Islam. Berpengalaman dalam pengelolaan program studi, pengembangan kurikulum, serta memiliki kompetensi mendalam terkait literatur Islam klasik (kitab kuning), perbandingan mazhab, dan hukum waris (faraid).
-            </div>
-
-            <!-- 3. DATA PRIBADI (TERMASUK NUPTK, JABATAN, SERDOS, SCOPUS & SCHOLAR) -->
+            <!-- 2. DATA PRIBADI -->
             <section class="cv-section">
                 <h3 class="cv-section-title">Data Pribadi</h3>
                 <table class="cv-table">
@@ -864,7 +886,7 @@
                 </table>
             </section>
 
-            <!-- 4. RIWAYAT PENDIDIKAN -->
+            <!-- 3. RIWAYAT PENDIDIKAN -->
             <section class="cv-section">
                 <h3 class="cv-section-title">Riwayat Pendidikan</h3>
                 <table class="cv-table">
@@ -907,7 +929,7 @@
                 </table>
             </section>
 
-            <!-- 5. PENGALAMAN MENGAJAR -->
+            <!-- 4. PENGALAMAN MENGAJAR -->
             <section class="cv-section">
                 <h3 class="cv-section-title">Pengalaman Mengajar</h3>
                 <table class="cv-table">
@@ -950,14 +972,13 @@
                 </table>
             </section>
 
-            <!-- 6. PUBLIKASI KARYA ILMIAH (DINAMIS DARI GOOGLE SHEETS) -->
+            <!-- 5. PUBLIKASI KARYA ILMIAH (DINAMIS DARI GOOGLE SHEETS) -->
             <section class="cv-section">
                 <h3 class="cv-section-title">Publikasi Karya Ilmiah</h3>
                 
-                <!-- Bar Ringkasan & Filter -->
+                <!-- Bar Ringkasan & Filter (Tampil Identik di Web & PDF) -->
                 <div id="pub-summary-bar" class="pub-summary-bar" style="display: none;">
-                    <div id="web-filter-buttons" class="web-filter-buttons" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
-                    <div id="print-only-summary" class="print-only-summary"></div>
+                    <div id="pub-filter-group" class="pub-filter-group"></div>
                 </div>
 
                 <!-- Container Daftar Publikasi -->
@@ -1001,8 +1022,7 @@
 
             const pubContainer = document.getElementById('publikasi-container');
             const pubSummaryBar = document.getElementById('pub-summary-bar');
-            const webFilterButtons = document.getElementById('web-filter-buttons');
-            const printOnlySummary = document.getElementById('print-only-summary');
+            const pubFilterGroup = document.getElementById('pub-filter-group');
 
             const priorityOrder = {
                 'Scopus Q1': 1,
@@ -1167,12 +1187,6 @@
                     const sintaCount = allPublications.filter(p => p.filterGroup === 'sinta').length;
                     const nasionalCount = allPublications.filter(p => p.filterGroup === 'nasional').length;
 
-                    const summaryParts = [`Total: ${totalCount} Publikasi`];
-                    if (scopusCount > 0) summaryParts.push(`Scopus: ${scopusCount}`);
-                    if (sintaCount > 0) summaryParts.push(`SINTA: ${sintaCount}`);
-                    if (nasionalCount > 0) summaryParts.push(`Nasional: ${nasionalCount}`);
-                    printOnlySummary.textContent = summaryParts.join('  ·  ');
-
                     const filterButtons = [
                         { id: 'all', label: `Total: ${totalCount} Publikasi`, show: true },
                         { id: 'scopus', label: `Scopus: ${scopusCount}`, show: scopusCount > 0 },
@@ -1180,22 +1194,15 @@
                         { id: 'nasional', label: `Nasional: ${nasionalCount}`, show: nasionalCount > 0 }
                     ].filter(btn => btn.show);
 
-                    webFilterButtons.innerHTML = filterButtons.map((btn, i) => `
-                        <button type="button" class="filter-pill ${i === 0 ? 'active' : ''}" data-filter="${btn.id}">${btn.label}</button>
+                    pubFilterGroup.innerHTML = filterButtons.map((btn, i) => `
+                        <span role="button" tabindex="0" class="filter-pill ${i === 0 ? 'active' : ''}" data-filter="${btn.id}">${btn.label}</span>
                     `).join('');
 
-                    webFilterButtons.querySelectorAll('.filter-pill').forEach(btn => {
-                        btn.addEventListener('click', function() {
-                            webFilterButtons.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+                    pubFilterGroup.querySelectorAll('.filter-pill').forEach(pill => {
+                        pill.addEventListener('click', function() {
+                            pubFilterGroup.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
                             this.classList.add('active');
-                            const selected = this.getAttribute('data-filter');
-                            renderList(selected);
-                            
-                            if (selected === 'all') {
-                                printOnlySummary.textContent = summaryParts.join('  ·  ');
-                            } else {
-                                printOnlySummary.textContent = `${this.textContent}  (dari ${totalCount} Total Publikasi)`;
-                            }
+                            renderList(this.getAttribute('data-filter'));
                         });
                     });
 

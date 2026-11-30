@@ -14,7 +14,6 @@
             --sage-header: #E8F0EB;
             --gold-accent: #C59B27;
             --gold-text: #9A7418;
-            --blue-nasional: #1D56A8;
             --border-light: #D5DFD9;
             --text-dark: #1E2421;
             --text-muted: #4F5B55;
@@ -129,7 +128,7 @@
         .hero-header {
             background-color: var(--emerald-dark);
             border-bottom: 4px solid var(--gold-accent);
-            padding: 32px 36px;
+            padding: 34px 40px;
             color: #ffffff;
             display: flex;
             justify-content: space-between;
@@ -150,78 +149,37 @@
             letter-spacing: 2.5px;
             text-transform: uppercase;
             color: #E2BE53;
-            margin: 0 0 8px 0;
+            margin: 0 0 10px 0;
             display: block;
         }
 
         .hero-title {
             font-family: 'Playfair Display', serif;
-            font-size: 36px;
+            font-size: 38px;
             font-weight: 700;
             line-height: 1.18;
-            margin: 0 0 8px 0;
+            margin: 0 0 10px 0;
             color: #ffffff;
         }
 
         .hero-subtitle {
-            font-size: 16.5px;
-            font-weight: 600;
-            color: #DCE9E2;
-            margin: 0 0 18px 0;
-            line-height: 1.4;
-        }
-
-        .hero-divider {
-            border: none;
-            border-top: 1px solid rgba(255, 255, 255, 0.22);
-            margin: 0 0 14px 0;
-        }
-
-        .hero-meta-lines {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            font-size: 13px;
-            color: #EDF5F0;
-            line-height: 1.5;
-        }
-
-        .hero-meta-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px 12px;
-        }
-
-        .meta-gold-label {
-            color: #E2BE53;
-            font-weight: 700;
-        }
-
-        .meta-sep {
-            color: rgba(255, 255, 255, 0.35);
-        }
-
-        .hero-inline-link {
-            color: #ffffff;
-            text-decoration: underline;
-            text-underline-offset: 3px;
+            font-size: 17.5px;
             font-weight: 500;
-            transition: color 0.2s;
-        }
-        .hero-inline-link:hover {
-            color: #E2BE53;
+            color: #DCE9E2;
+            margin: 0;
+            line-height: 1.45;
         }
 
-        /* FOTO PROFIL FORMAL DI KANAN */
+        /* FOTO PROFIL DI KANAN (FULL TANPA RUANG KOSONG PUTIH) */
         .hero-photo-frame {
-            width: 122px;
-            height: 148px;
-            border: 2.5px solid var(--gold-accent);
-            background-color: #ffffff;
-            padding: 3px;
-            border-radius: 4px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            width: 138px;
+            height: 138px;
+            border-radius: 50%;
+            border: 3.5px solid var(--gold-accent);
+            background-color: #D1D8CC;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
             flex-shrink: 0;
             box-sizing: border-box;
         }
@@ -230,6 +188,7 @@
             height: 100%;
             object-fit: cover;
             object-position: top center;
+            transform: scale(1.25) translate(-1%, 1%);
             display: block;
         }
 
@@ -246,7 +205,7 @@
             text-align: justify;
         }
 
-        /* --- 3. JUDUL BAGIAN (GARIS VERTIKAL EMAS + GARIS BAWAH HIJAU) --- */
+        /* --- 3. JUDUL BAGIAN --- */
         .cv-section {
             margin-bottom: 30px;
         }
@@ -286,7 +245,7 @@
 
         .cv-table thead th.col-left-head {
             color: var(--gold-text);
-            width: 230px;
+            width: 245px;
         }
 
         .cv-table tbody tr {
@@ -294,15 +253,14 @@
         }
 
         .cv-table tbody td {
-            padding: 12px 14px;
+            padding: 11px 14px;
             vertical-align: top;
             font-size: 14px;
             line-height: 1.5;
         }
 
-        /* Kolom Kiri Tabel Biodata (Hijau Tua Bold) */
         .td-bio-label {
-            width: 230px;
+            width: 245px;
             font-size: 11.5px !important;
             font-weight: 700;
             text-transform: uppercase;
@@ -315,9 +273,19 @@
             font-weight: 500;
         }
 
-        /* Kolom Kiri Tabel Periode/Tahun (Emas/Ochre Bold) */
+        .bio-inline-link {
+            color: var(--emerald-dark);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color 0.2s;
+        }
+        .bio-inline-link:hover {
+            color: var(--gold-text);
+        }
+
         .td-period {
-            width: 230px;
+            width: 245px;
             font-size: 12px !important;
             font-weight: 700;
             text-transform: uppercase;
@@ -352,7 +320,6 @@
             gap: 8px;
         }
 
-        /* Tombol Filter Interaktif di Web */
         .filter-pill {
             font-family: 'Inter', sans-serif;
             font-size: 12.5px;
@@ -374,7 +341,6 @@
             border-color: var(--emerald-dark);
         }
 
-        /* Strip Teks Ringkasan Khusus Cetak PDF */
         .print-only-summary {
             display: none;
             font-size: 11px;
@@ -393,7 +359,7 @@
             display: flex;
             align-items: flex-start;
             gap: 14px;
-            padding: 14px 12px;
+            padding: 15px 12px;
             border-bottom: 1px solid #DCE4DF;
             box-sizing: border-box;
         }
@@ -419,7 +385,7 @@
             color: #1A1F1C;
             line-height: 1.45;
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 7px;
             text-decoration: none;
             transition: color 0.2s;
         }
@@ -427,7 +393,6 @@
             color: var(--emerald-dark);
         }
 
-        /* Judul Bahasa Arab (RTL) */
         .pub-title.rtl-title {
             direction: rtl;
             text-align: right;
@@ -438,22 +403,42 @@
         }
 
         .pub-meta-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 9px;
             font-size: 13.5px;
             line-height: 1.5;
             color: var(--text-muted);
         }
 
-        /* Label Indeks Publikasi (Sesuai Referensi) */
-        .idx-label {
-            font-size: 11.5px;
-            font-weight: 800;
+        /* BINGKAI BADGE INDEKS (SCOPUS, SINTA, NASIONAL) */
+        .pub-badge {
+            font-size: 10.5px;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-right: 6px;
+            letter-spacing: 0.5px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            line-height: 1.35;
+            flex-shrink: 0;
         }
-        .idx-scopus { color: var(--emerald-dark); }
-        .idx-sinta { color: var(--gold-text); }
-        .idx-nasional { color: var(--blue-nasional); }
+        .badge-scopus {
+            background-color: var(--emerald-dark);
+            color: #ffffff;
+            border: 1px solid var(--emerald-dark);
+        }
+        .badge-sinta {
+            background-color: #E6EFEA;
+            color: var(--emerald-dark);
+            border: 1px solid #B5C9BE;
+        }
+        .badge-nasional {
+            background-color: #F4F5F4;
+            color: #49544F;
+            border: 1px solid #CFD7D3;
+        }
 
         .pub-journal-text {
             font-style: italic;
@@ -462,7 +447,7 @@
 
         .pub-link {
             display: inline-block;
-            margin-left: 8px;
+            margin-left: 2px;
             font-size: 13px;
             font-weight: 700;
             color: var(--emerald-dark);
@@ -555,14 +540,13 @@
             .hero-header {
                 flex-direction: column-reverse;
                 text-align: center;
-                padding: 24px 18px;
+                padding: 26px 18px;
                 gap: 18px;
             }
             .hero-left { text-align: center; }
             .hero-title { font-size: 26px; }
             .hero-subtitle { font-size: 14.5px; }
-            .hero-meta-row { justify-content: center; }
-            .hero-photo-frame { width: 112px; height: 136px; }
+            .hero-photo-frame { width: 120px; height: 120px; }
 
             .bio-summary-box { text-align: left; padding: 14px 16px; font-size: 13.5px; }
 
@@ -578,11 +562,11 @@
             }
         }
 
-        /* --- PENGATURAN CETAK PDF A4 (PERSIS REFERENSI & TAUTAN AKTIF) --- */
+        /* --- PENGATURAN CETAK PDF A4 --- */
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 13mm 14mm 15mm 14mm;
+                margin: 12mm 14mm 14mm 14mm;
                 @bottom-left {
                     content: "2026 — Portofolio Akademik Abdul Hakim, S.H., M.A.";
                     font-family: 'Inter', sans-serif;
@@ -626,11 +610,11 @@
                 margin: 0 !important;
             }
 
-            /* Header Hijau Zamrud & Emas */
+            /* Header Hijau Zamrud & Foto Melingkar Full di Kanan */
             .hero-header {
                 background-color: #134E36 !important;
                 border-bottom: 3.5px solid #C59B27 !important;
-                padding: 20px 24px !important;
+                padding: 20px 26px !important;
                 border-radius: 0 !important;
                 gap: 20px !important;
                 break-inside: avoid !important;
@@ -640,38 +624,27 @@
             .hero-tag {
                 font-size: 9pt !important;
                 color: #E2BE53 !important;
-                margin-bottom: 5px !important;
+                margin-bottom: 6px !important;
             }
 
             .hero-title {
-                font-size: 22pt !important;
-                margin-bottom: 4px !important;
+                font-size: 23pt !important;
+                margin-bottom: 5px !important;
             }
 
             .hero-subtitle {
-                font-size: 11pt !important;
-                margin-bottom: 11px !important;
-            }
-
-            .hero-divider {
-                margin-bottom: 9px !important;
-            }
-
-            .hero-meta-lines {
-                font-size: 8.8pt !important;
-                gap: 4px !important;
-            }
-
-            .hero-inline-link {
-                color: #ffffff !important;
-                text-decoration: underline !important;
+                font-size: 11.5pt !important;
+                margin: 0 !important;
             }
 
             .hero-photo-frame {
-                width: 96px !important;
-                height: 118px !important;
-                border: 2px solid #C59B27 !important;
-                padding: 2px !important;
+                width: 98px !important;
+                height: 98px !important;
+                border-radius: 50% !important;
+                border: 2.5px solid #C59B27 !important;
+                background-color: #D1D8CC !important;
+                padding: 0 !important;
+                overflow: hidden !important;
                 box-shadow: none !important;
             }
 
@@ -679,30 +652,30 @@
             .bio-summary-box {
                 background-color: #EFF5F1 !important;
                 border-left: 4px solid #134E36 !important;
-                padding: 12px 16px !important;
-                margin-top: 12px !important;
-                margin-bottom: 18px !important;
-                font-size: 9.5pt !important;
-                line-height: 1.52 !important;
+                padding: 11px 16px !important;
+                margin-top: 11px !important;
+                margin-bottom: 16px !important;
+                font-size: 9.3pt !important;
+                line-height: 1.5 !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
 
             /* Bagian-bagian CV */
             .cv-section {
-                margin-bottom: 18px !important;
+                margin-bottom: 16px !important;
             }
 
             .cv-section-title {
-                font-size: 14pt !important;
-                margin-bottom: 8px !important;
+                font-size: 13.5pt !important;
+                margin-bottom: 7px !important;
                 padding-left: 9px !important;
                 border-left: 3.5px solid #C59B27 !important;
                 break-after: avoid !important;
                 page-break-after: avoid !important;
             }
 
-            /* Tabel Rapi & Header Berulang Otomatis Jika Lintas Halaman */
+            /* Tabel Rapi & Header Berulang Otomatis */
             .cv-table {
                 border-top: 1.5px solid #134E36 !important;
             }
@@ -711,35 +684,39 @@
             }
             .cv-table thead th {
                 background-color: #E8F0EB !important;
-                font-size: 8.2pt !important;
-                padding: 7px 10px !important;
+                font-size: 8pt !important;
+                padding: 6px 10px !important;
                 border-bottom: 1px solid #B9C9C0 !important;
             }
             .cv-table thead th.col-left-head {
-                width: 175px !important;
+                width: 185px !important;
             }
             .cv-table tbody tr {
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
             .cv-table tbody td {
-                padding: 8px 10px !important;
-                font-size: 9.5pt !important;
-                line-height: 1.4 !important;
+                padding: 6.5px 10px !important;
+                font-size: 9.3pt !important;
+                line-height: 1.38 !important;
             }
             .td-bio-label {
-                width: 175px !important;
-                font-size: 8.5pt !important;
+                width: 185px !important;
+                font-size: 8.2pt !important;
             }
             .td-period {
-                width: 175px !important;
-                font-size: 8.8pt !important;
+                width: 185px !important;
+                font-size: 8.5pt !important;
             }
             .td-detail-title {
-                font-size: 10pt !important;
+                font-size: 9.8pt !important;
             }
             .td-detail-inst {
-                font-size: 9.2pt !important;
+                font-size: 9pt !important;
+            }
+            .bio-inline-link {
+                color: #134E36 !important;
+                text-decoration: underline !important;
             }
 
             /* Publikasi Karya Ilmiah */
@@ -768,7 +745,7 @@
             }
             .pub-title {
                 font-size: 10.2pt !important;
-                margin-bottom: 3px !important;
+                margin-bottom: 4px !important;
                 color: #1A1F1C !important;
                 text-decoration: none !important;
             }
@@ -777,9 +754,12 @@
             }
             .pub-meta-line {
                 font-size: 9pt !important;
+                gap: 5px 8px !important;
             }
-            .idx-label {
-                font-size: 8.2pt !important;
+            .pub-badge {
+                font-size: 7.8pt !important;
+                padding: 2px 7px !important;
+                border-radius: 4px !important;
             }
             .pub-link {
                 font-size: 8.8pt !important;
@@ -817,27 +797,6 @@
                     <span class="hero-tag">Curriculum Vitae</span>
                     <h1 class="hero-title">Abdul Hakim, S.H., M.A.</h1>
                     <h2 class="hero-subtitle">Ketua Program Studi &amp; Dosen Tetap Hukum Keluarga Islam</h2>
-                    <hr class="hero-divider">
-                    <div class="hero-meta-lines">
-                        <div class="hero-meta-row">
-                            <span><strong class="meta-gold-label">NUPTK:</strong> 2737771672130342</span>
-                            <span class="meta-sep">|</span>
-                            <span><strong class="meta-gold-label">Jabatan:</strong> Lektor · Penata (III/c)</span>
-                            <span class="meta-sep">|</span>
-                            <span><strong class="meta-gold-label">SERDOS:</strong> Kemenag RI (2023 · No: 232129420082)</span>
-                        </div>
-                        <div class="hero-meta-row">
-                            <span>
-                                <strong class="meta-gold-label">Scopus ID:</strong>
-                                <a href="https://www.scopus.com/authid/detail.uri?authorId=58409617400" target="_blank" class="hero-inline-link">58409617400 ↗</a>
-                            </span>
-                            <span class="meta-sep">|</span>
-                            <span>
-                                <strong class="meta-gold-label">Google Scholar:</strong>
-                                <a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank" class="hero-inline-link">scholar.google.com/citations?user=Iesm26sAAAAJ ↗</a>
-                            </span>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="hero-photo-frame">
@@ -850,7 +809,7 @@
                 Profesional akademisi yang mendedikasikan diri pada penelitian hukum Islam. Berpengalaman dalam pengelolaan program studi, pengembangan kurikulum, serta memiliki kompetensi mendalam terkait literatur Islam klasik (kitab kuning), perbandingan mazhab, dan hukum waris (faraid).
             </div>
 
-            <!-- 3. DATA PRIBADI -->
+            <!-- 3. DATA PRIBADI (TERMASUK NUPTK, JABATAN, SERDOS, SCOPUS & SCHOLAR) -->
             <section class="cv-section">
                 <h3 class="cv-section-title">Data Pribadi</h3>
                 <table class="cv-table">
@@ -876,6 +835,30 @@
                         <tr>
                             <td class="td-bio-label">Domisili</td>
                             <td class="td-bio-value">Jl. Sarongge No. 16, Desa Ciputri, Kec. Pacet, Kab. Cianjur, Jawa Barat 43253</td>
+                        </tr>
+                        <tr>
+                            <td class="td-bio-label">NUPTK</td>
+                            <td class="td-bio-value">2737771672130342</td>
+                        </tr>
+                        <tr>
+                            <td class="td-bio-label">Jabatan</td>
+                            <td class="td-bio-value">Lektor · Penata (III/c)</td>
+                        </tr>
+                        <tr>
+                            <td class="td-bio-label">SERDOS</td>
+                            <td class="td-bio-value">Kemenag RI (2023 · No: 232129420082)</td>
+                        </tr>
+                        <tr>
+                            <td class="td-bio-label">Scopus ID</td>
+                            <td class="td-bio-value">
+                                <a href="https://www.scopus.com/authid/detail.uri?authorId=58409617400" target="_blank" class="bio-inline-link">58409617400 ↗</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="td-bio-label">Google Scholar</td>
+                            <td class="td-bio-value">
+                                <a href="https://scholar.google.com/citations?user=Iesm26sAAAAJ&hl=id" target="_blank" class="bio-inline-link">scholar.google.com/citations?user=Iesm26sAAAAJ ↗</a>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -1075,7 +1058,7 @@
                             <div class="pub-content">
                                 ${titleHTML}
                                 <div class="pub-meta-line">
-                                    <span class="idx-label ${item.idxColorClass}">${item.assignedKey}</span>
+                                    <span class="pub-badge ${item.badgeClass}">${item.assignedKey}</span>
                                     <span class="pub-journal-text">${item.detailText}.</span>
                                     ${linkHTML}
                                 </div>
@@ -1131,11 +1114,11 @@
                         const indexLower = index.toLowerCase().trim();
                         let assignedKey = '';
                         let filterGroup = 'nasional';
-                        let idxColorClass = 'idx-nasional';
+                        let badgeClass = 'badge-nasional';
 
                         if (indexLower.includes('scopus') || indexLower.includes('wos')) {
                             filterGroup = 'scopus';
-                            idxColorClass = 'idx-scopus';
+                            badgeClass = 'badge-scopus';
                             if (indexLower.includes('q1')) assignedKey = 'Scopus Q1';
                             else if (indexLower.includes('q2')) assignedKey = 'Scopus Q2';
                             else if (indexLower.includes('q3')) assignedKey = 'Scopus Q3';
@@ -1143,7 +1126,7 @@
                             else assignedKey = 'Scopus';
                         } else if (indexLower.includes('sinta')) {
                             filterGroup = 'sinta';
-                            idxColorClass = 'idx-sinta';
+                            badgeClass = 'badge-sinta';
                             if (indexLower.includes('1')) assignedKey = 'SINTA 1';
                             else if (indexLower.includes('2')) assignedKey = 'SINTA 2';
                             else if (indexLower.includes('3')) assignedKey = 'SINTA 3';
@@ -1153,11 +1136,11 @@
                             else assignedKey = 'SINTA 1';
                         } else if (indexLower.includes('nasional') || indexLower.includes('belum terakreditasi')) {
                             filterGroup = 'nasional';
-                            idxColorClass = 'idx-nasional';
+                            badgeClass = 'badge-nasional';
                             assignedKey = 'Jurnal Nasional';
                         } else {
                             filterGroup = 'nasional';
-                            idxColorClass = 'idx-nasional';
+                            badgeClass = 'badge-nasional';
                             assignedKey = index ? index : 'Lainnya';
                         }
 
@@ -1167,7 +1150,7 @@
                             link,
                             assignedKey,
                             filterGroup,
-                            idxColorClass,
+                            badgeClass,
                             yearNumber,
                             isArabic,
                             priority: priorityOrder[assignedKey] || 99
@@ -1184,14 +1167,12 @@
                     const sintaCount = allPublications.filter(p => p.filterGroup === 'sinta').length;
                     const nasionalCount = allPublications.filter(p => p.filterGroup === 'nasional').length;
 
-                    // Susun teks ringkasan untuk cetak PDF
                     const summaryParts = [`Total: ${totalCount} Publikasi`];
                     if (scopusCount > 0) summaryParts.push(`Scopus: ${scopusCount}`);
                     if (sintaCount > 0) summaryParts.push(`SINTA: ${sintaCount}`);
                     if (nasionalCount > 0) summaryParts.push(`Nasional: ${nasionalCount}`);
                     printOnlySummary.textContent = summaryParts.join('  ·  ');
 
-                    // Susun tombol filter interaktif untuk tampilan web
                     const filterButtons = [
                         { id: 'all', label: `Total: ${totalCount} Publikasi`, show: true },
                         { id: 'scopus', label: `Scopus: ${scopusCount}`, show: scopusCount > 0 },

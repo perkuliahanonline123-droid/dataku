@@ -3,27 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dataku | Profil Abdul Hakim</title>
+    <title>Tajalliyāt | Profil Abdul Hakim</title>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --navy-dark: #1B365D;
-            --navy-mid: #27497A;
-            --mist-tint: #F2F5F9;
-            --mist-header: #E7EEF6;
-            --copper-accent: #C0733B;
-            --copper-solid: #AD531D;
-            --copper-text: #9E5623;
-            --border-light: #D4DEE9;
-            --text-dark: #1E242B;
-            --text-muted: #4E5A68;
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --gold-text: #855A18;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
         }
 
         html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #F5F7FA;
+            background-color: #FAF8F5;
             color: var(--text-dark);
             margin: 0;
             padding: 0;
@@ -48,7 +49,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 6px 0 10px 0;
-            border-bottom: 1px solid #DCE3EC;
+            border-bottom: 1px solid var(--border-subtle);
             margin-bottom: 24px;
         }
         .logo-area {
@@ -74,16 +75,16 @@
         }
         .nav-links a {
             text-decoration: none;
-            color: #687585;
+            color: #6E6460;
             transition: color 0.25s;
         }
-        .nav-links a:hover, .nav-links a.active { color: var(--navy-dark); }
+        .nav-links a:hover, .nav-links a.active { color: var(--crimson-dark); }
         
         /* TOMBOL CETAK PDF */
         .nav-search-btn { 
-            background-color: var(--navy-dark); 
+            background-color: var(--crimson-dark); 
             color: #ffffff;
-            border: 1.5px solid var(--copper-accent);
+            border: 1.5px solid var(--gold-accent);
             padding: 9px 20px; 
             border-radius: 25px; 
             font-size: 12.5px; 
@@ -95,7 +96,7 @@
             gap: 8px;
             transition: all 0.2s ease; 
         }
-        .nav-search-btn:hover { background-color: var(--navy-mid); }
+        .nav-search-btn:hover { background-color: var(--crimson-mid); }
         .nav-search-btn:active { transform: scale(0.96); }
 
         /* WADAH DOKUMEN PORTOFOLIO */
@@ -104,15 +105,15 @@
             border: 1px solid var(--border-light);
             border-radius: 12px;
             padding: 36px 42px;
-            box-shadow: 0 8px 28px rgba(27, 54, 93, 0.05);
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.06);
             width: 100%;
             box-sizing: border-box;
         }
 
-        /* --- 1. HERO BANNER OXFORD NAVY & COPPER --- */
+        /* --- 1. HERO BANNER ROYAL CRIMSON & ANTIQUE GOLD --- */
         .hero-header {
-            background-color: var(--navy-dark);
-            border-bottom: 4px solid var(--copper-accent);
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border-bottom: 4px solid var(--gold-accent);
             padding: 34px 40px;
             color: #ffffff;
             display: flex;
@@ -134,7 +135,7 @@
             font-weight: 700;
             letter-spacing: 2.5px;
             text-transform: uppercase;
-            color: #E8A878;
+            color: #E8C788;
             margin: 0 0 8px 0;
             display: block;
         }
@@ -151,21 +152,21 @@
         .hero-subtitle {
             font-size: 17px;
             font-weight: 500;
-            color: #D8E4F2;
+            color: #F3E6D3;
             margin: 0 0 16px 0;
             line-height: 1.4;
         }
 
         .hero-divider {
             border: none;
-            border-top: 1px solid rgba(255, 255, 255, 0.22);
+            border-top: 1px solid rgba(232, 199, 136, 0.32);
             margin: 0 0 14px 0;
         }
 
         .hero-desc {
             font-size: 14.5px;
             line-height: 1.68;
-            color: #EDF2F8;
+            color: #FAF5EE;
             margin: 0;
             text-align: left;
         }
@@ -175,11 +176,11 @@
             width: 138px;
             height: 172px;
             border-radius: 14px;
-            border: 3px solid var(--copper-accent);
-            background-color: #D4DCE6;
+            border: 3px solid var(--gold-accent);
+            background-color: #E6DDD0;
             padding: 0;
             overflow: hidden;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
             flex-shrink: 0;
             box-sizing: border-box;
         }
@@ -204,10 +205,10 @@
             font-family: 'Playfair Display', serif;
             font-size: 21px;
             font-weight: 700;
-            color: var(--navy-dark);
+            color: var(--crimson-dark);
             margin: 0 0 12px 0;
             padding-left: 12px;
-            border-left: 4.5px solid var(--copper-accent);
+            border-left: 4.5px solid var(--gold-accent);
             line-height: 1.25;
         }
 
@@ -215,28 +216,28 @@
         .cv-table {
             width: 100%;
             border-collapse: collapse;
-            border-top: 1.8px solid var(--navy-dark);
+            border-top: 1.8px solid var(--crimson-dark);
         }
 
         .cv-table thead th {
-            background-color: var(--mist-header);
-            color: var(--navy-dark);
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.7px;
             text-align: left;
             padding: 10px 14px;
-            border-bottom: 1.2px solid #BAC8D8;
+            border-bottom: 1.2px solid #D8CBB8;
         }
 
         .cv-table thead th.col-left-head {
-            color: var(--copper-text);
+            color: var(--gold-text);
             width: 245px;
         }
 
         .cv-table tbody tr {
-            border-bottom: 1px solid #DCE3EC;
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .cv-table tbody td {
@@ -252,7 +253,7 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.4px;
-            color: var(--navy-dark);
+            color: var(--crimson-dark);
         }
 
         .td-bio-value {
@@ -261,14 +262,14 @@
         }
 
         .bio-inline-link {
-            color: var(--navy-dark);
+            color: var(--crimson-dark);
             font-weight: 600;
             text-decoration: underline;
             text-underline-offset: 3px;
             transition: color 0.2s;
         }
         .bio-inline-link:hover {
-            color: var(--copper-text);
+            color: var(--gold-text);
         }
 
         .td-period {
@@ -277,13 +278,13 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.3px;
-            color: var(--copper-text);
+            color: var(--gold-text);
         }
 
         .td-detail-title {
             font-weight: 700;
             font-size: 15px;
-            color: #1A2028;
+            color: var(--text-dark);
             display: block;
             margin-bottom: 2px;
         }
@@ -297,9 +298,9 @@
 
         /* --- 4. PUBLIKASI KARYA ILMIAH --- */
         .pub-summary-bar {
-            background-color: var(--mist-header);
-            border-top: 1.8px solid var(--navy-dark);
-            border-bottom: 1.2px solid #BAC8D8;
+            background-color: var(--ivory-header);
+            border-top: 1.8px solid var(--crimson-dark);
+            border-bottom: 1.2px solid #D8CBB8;
             padding: 10px 14px;
             display: flex;
             flex-wrap: wrap;
@@ -318,9 +319,9 @@
             font-family: 'Inter', sans-serif;
             font-size: 12.5px;
             font-weight: 700;
-            color: var(--navy-dark);
+            color: var(--crimson-dark);
             background-color: #ffffff;
-            border: 1px solid #BFCBD9;
+            border: 1px solid #D4C5B0;
             padding: 6px 15px;
             border-radius: 20px;
             display: inline-block;
@@ -330,12 +331,12 @@
             transition: all 0.2s ease;
         }
         .filter-pill:hover {
-            background-color: #DCE6F2;
+            background-color: #EFE5D8;
         }
         .filter-pill.active {
-            background-color: var(--navy-dark);
+            background-color: var(--crimson-dark);
             color: #ffffff;
-            border-color: var(--navy-dark);
+            border-color: var(--crimson-dark);
         }
 
         .pub-list {
@@ -350,7 +351,7 @@
             align-items: flex-start;
             gap: 14px;
             padding: 15px 12px;
-            border-bottom: 1px solid #DCE3EC;
+            border-bottom: 1px solid var(--border-subtle);
             box-sizing: border-box;
         }
 
@@ -358,7 +359,7 @@
             font-family: 'Playfair Display', serif;
             font-size: 15px;
             font-weight: 700;
-            color: var(--navy-dark);
+            color: var(--crimson-dark);
             min-width: 24px;
             padding-top: 1px;
             flex-shrink: 0;
@@ -372,7 +373,7 @@
         .pub-title {
             font-size: 15.5px;
             font-weight: 700;
-            color: #1A2028;
+            color: var(--text-dark);
             line-height: 1.45;
             display: block;
             margin-bottom: 7px;
@@ -380,7 +381,7 @@
             transition: color 0.2s;
         }
         a.pub-title:hover {
-            color: var(--navy-dark);
+            color: var(--crimson-dark);
         }
 
         .pub-title.rtl-title {
@@ -389,7 +390,7 @@
             font-family: 'Amiri', serif;
             font-size: 20px;
             line-height: 1.75;
-            color: #161B22;
+            color: #161313;
         }
 
         .pub-meta-line {
@@ -415,24 +416,24 @@
             flex-shrink: 0;
         }
         .badge-scopus {
-            background-color: var(--navy-dark);
+            background-color: var(--crimson-dark);
             color: #ffffff;
-            border: 1px solid var(--navy-dark);
+            border: 1px solid var(--crimson-dark);
         }
         .badge-sinta {
-            background-color: var(--copper-solid);
+            background-color: var(--gold-solid);
             color: #ffffff;
-            border: 1px solid var(--copper-solid);
+            border: 1px solid var(--gold-solid);
         }
         .badge-nasional {
-            background-color: var(--mist-header);
-            color: var(--navy-dark);
-            border: 1px solid #B5C4D6;
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            border: 1px solid #D4C5B0;
         }
 
         .pub-journal-text {
             font-style: italic;
-            color: #465260;
+            color: #4F4744;
         }
 
         .pub-link {
@@ -440,7 +441,7 @@
             margin-left: 2px;
             font-size: 13px;
             font-weight: 700;
-            color: var(--navy-dark);
+            color: var(--crimson-dark);
             text-decoration: none;
             white-space: nowrap;
         }
@@ -450,8 +451,8 @@
 
         /* Loader */
         .loader {
-            border: 3px solid #E7EEF6;
-            border-top: 3px solid var(--navy-dark);
+            border: 3px solid var(--ivory-header);
+            border-top: 3px solid var(--crimson-dark);
             border-radius: 50%;
             width: 20px;
             height: 20px;
@@ -469,7 +470,7 @@
             padding: 24px 0 8px 0;
             margin-top: 28px;
             font-size: 12.5px;
-            color: #6B7888;
+            color: #786F6B;
         }
 
         .bottom-nav {
@@ -480,8 +481,8 @@
             width: 100%;
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(10px);
-            border-top: 1px solid #DCE3EC;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -4px 20px rgba(104, 19, 26, 0.08);
             border-top-left-radius: 22px;
             border-top-right-radius: 22px;
             z-index: 9999;
@@ -494,7 +495,7 @@
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            color: #7A8796;
+            color: #7D736F;
             text-decoration: none;
             font-size: 10px;
             font-weight: 700;
@@ -512,10 +513,10 @@
             justify-content: center;
             border-radius: 50%;
         }
-        .bottom-nav-item:hover, .bottom-nav-item:active { color: var(--navy-dark); }
+        .bottom-nav-item:hover, .bottom-nav-item:active { color: var(--crimson-dark); }
         .bottom-nav-item:hover i, .bottom-nav-item:active i {
-            background-color: var(--mist-header);
-            color: var(--navy-dark);
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
         }
 
         /* RESPONSIVE LAYAR HP & TABLET (KHUSUS SCREEN) */
@@ -561,13 +562,13 @@
                     content: "2026 — Portofolio Akademik Abdul Hakim, S.H., M.A.";
                     font-family: 'Inter', sans-serif;
                     font-size: 8.5pt;
-                    color: #687585;
+                    color: #6E6460;
                 }
                 @bottom-right {
                     content: "Halaman " counter(page) " dari " counter(pages);
                     font-family: 'Inter', sans-serif;
                     font-size: 8.5pt;
-                    color: #687585;
+                    color: #6E6460;
                 }
             }
 
@@ -600,10 +601,11 @@
                 margin: 0 !important;
             }
 
-            /* Header Oxford Navy & Foto Persegi Panjang Tumpul Sudut di Kanan */
+            /* Header Royal Crimson & Foto Persegi Panjang Tumpul Sudut di Kanan */
             .hero-header {
-                background-color: #1B365D !important;
-                border-bottom: 3.5px solid #C0733B !important;
+                background: #68131A !important;
+                background-color: #68131A !important;
+                border-bottom: 3.5px solid #B8863B !important;
                 padding: 20px 24px !important;
                 border-radius: 6px 6px 0 0 !important;
                 gap: 22px !important;
@@ -614,7 +616,7 @@
 
             .hero-tag {
                 font-size: 8.8pt !important;
-                color: #E8A878 !important;
+                color: #E8C788 !important;
                 margin-bottom: 4px !important;
             }
 
@@ -625,19 +627,19 @@
 
             .hero-subtitle {
                 font-size: 11pt !important;
-                color: #D8E4F2 !important;
+                color: #F3E6D3 !important;
                 margin-bottom: 10px !important;
             }
 
             .hero-divider {
-                border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+                border-top: 1px solid rgba(232, 199, 136, 0.35) !important;
                 margin-bottom: 9px !important;
             }
 
             .hero-desc {
                 font-size: 9.2pt !important;
                 line-height: 1.48 !important;
-                color: #EDF2F8 !important;
+                color: #FAF5EE !important;
                 text-align: left !important;
             }
 
@@ -645,8 +647,8 @@
                 width: 98px !important;
                 height: 122px !important;
                 border-radius: 10px !important;
-                border: 2.5px solid #C0733B !important;
-                background-color: #D4DCE6 !important;
+                border: 2.5px solid #B8863B !important;
+                background-color: #E6DDD0 !important;
                 padding: 0 !important;
                 overflow: hidden !important;
                 box-shadow: none !important;
@@ -659,30 +661,30 @@
 
             .cv-section-title {
                 font-size: 13.5pt !important;
-                color: #1B365D !important;
+                color: #68131A !important;
                 margin-bottom: 7px !important;
                 padding-left: 9px !important;
-                border-left: 3.5px solid #C0733B !important;
+                border-left: 3.5px solid #B8863B !important;
                 break-after: avoid !important;
                 page-break-after: avoid !important;
             }
 
             /* Tabel Rapi & Header Berulang Otomatis */
             .cv-table {
-                border-top: 1.5px solid #1B365D !important;
+                border-top: 1.5px solid #68131A !important;
             }
             .cv-table thead {
                 display: table-header-group !important;
             }
             .cv-table thead th {
-                background-color: #E7EEF6 !important;
-                color: #1B365D !important;
+                background-color: #F3ECE2 !important;
+                color: #68131A !important;
                 font-size: 8pt !important;
                 padding: 6px 10px !important;
-                border-bottom: 1px solid #BAC8D8 !important;
+                border-bottom: 1px solid #D8CBB8 !important;
             }
             .cv-table thead th.col-left-head {
-                color: #9E5623 !important;
+                color: #855A18 !important;
                 width: 185px !important;
             }
             .cv-table tbody tr {
@@ -697,12 +699,12 @@
             .td-bio-label {
                 width: 185px !important;
                 font-size: 8.2pt !important;
-                color: #1B365D !important;
+                color: #68131A !important;
             }
             .td-period {
                 width: 185px !important;
                 font-size: 8.5pt !important;
-                color: #9E5623 !important;
+                color: #855A18 !important;
             }
             .td-detail-title {
                 font-size: 9.8pt !important;
@@ -711,15 +713,15 @@
                 font-size: 9pt !important;
             }
             .bio-inline-link {
-                color: #1B365D !important;
+                color: #68131A !important;
                 text-decoration: underline !important;
             }
 
             /* Publikasi Karya Ilmiah: Bar Pill Jumlah Publikasi */
             .pub-summary-bar {
-                background-color: #E7EEF6 !important;
-                border-top: 1.5px solid #1B365D !important;
-                border-bottom: 1px solid #BAC8D8 !important;
+                background-color: #F3ECE2 !important;
+                border-top: 1.5px solid #68131A !important;
+                border-bottom: 1px solid #D8CBB8 !important;
                 padding: 8px 12px !important;
                 display: flex !important;
                 align-items: center !important;
@@ -734,18 +736,18 @@
             .filter-pill {
                 font-size: 8.8pt !important;
                 font-weight: 700 !important;
-                color: #1B365D !important;
+                color: #68131A !important;
                 background-color: #ffffff !important;
-                border: 1px solid #BFCBD9 !important;
+                border: 1px solid #D4C5B0 !important;
                 padding: 4px 12px !important;
                 border-radius: 20px !important;
                 display: inline-block !important;
                 line-height: 1.3 !important;
             }
             .filter-pill.active {
-                background-color: #1B365D !important;
+                background-color: #68131A !important;
                 color: #ffffff !important;
-                border-color: #1B365D !important;
+                border-color: #68131A !important;
             }
 
             .pub-item {
@@ -756,13 +758,13 @@
             }
             .pub-num {
                 font-size: 10pt !important;
-                color: #1B365D !important;
+                color: #68131A !important;
                 min-width: 20px !important;
             }
             .pub-title {
                 font-size: 10.2pt !important;
                 margin-bottom: 4px !important;
-                color: #1A2028 !important;
+                color: #1E1A1A !important;
                 text-decoration: none !important;
             }
             .pub-title.rtl-title {
@@ -778,23 +780,23 @@
                 border-radius: 4px !important;
             }
             .badge-scopus {
-                background-color: #1B365D !important;
+                background-color: #68131A !important;
                 color: #ffffff !important;
-                border: 1px solid #1B365D !important;
+                border: 1px solid #68131A !important;
             }
             .badge-sinta {
-                background-color: #AD531D !important;
+                background-color: #9A6B21 !important;
                 color: #ffffff !important;
-                border: 1px solid #AD531D !important;
+                border: 1px solid #9A6B21 !important;
             }
             .badge-nasional {
-                background-color: #E7EEF6 !important;
-                color: #1B365D !important;
-                border: 1px solid #B5C4D6 !important;
+                background-color: #F3ECE2 !important;
+                color: #68131A !important;
+                border: 1px solid #D4C5B0 !important;
             }
             .pub-link {
                 font-size: 8.8pt !important;
-                color: #1B365D !important;
+                color: #68131A !important;
                 text-decoration: none !important;
             }
         }
@@ -993,7 +995,7 @@
                 <div id="publikasi-container">
                     <div style="padding: 16px 6px;">
                         <span class="loader"></span>
-                        <span class="loading-text">Menyinkronkan data publikasi dengan database Sijillāt...</span>
+                        <span class="loading-text">Menyinkronkan data publikasi dengan database Tajalliyāt...</span>
                     </div>
                 </div>
             </section>

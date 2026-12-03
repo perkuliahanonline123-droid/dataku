@@ -3,19 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Portal Input Nilai Prodi - STAIIS</title>
+    <meta name="theme-color" content="#68131A">
+    <title>Tajalliyāt | Portal Input Nilai Prodi</title>
+    <link rel="icon" type="image/png" href="tajalliyat.png">
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; }
-        body { margin: 0; padding: 0; background-color: #f8fafc; background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px; color: #333; min-height: 100vh; display: flex; flex-direction: column; }
-        .animate-fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --bronze-dark: #734C12;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --gold-text: #855A18;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .font-serif-display { font-family: 'Playfair Display', serif; }
+
+        /* KONTAINER UTAMA FULL LAYAR */
+        .page-container {
+            max-width: 100%;
+            width: 100%;
+            padding: 18px 3.5% 44px 3.5%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER & NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
+        }
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .logo-img {
+            height: 165px;
+            width: auto;
+            max-width: 560px;
+            object-fit: contain;
+            display: block;
+            margin: -18px 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #6E6460;
+            transition: color 0.25s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--crimson-dark); }
+
+        .btn-refresh-server {
+            background-color: #ffffff;
+            color: var(--crimson-dark);
+            border: 1.5px solid var(--gold-accent);
+            padding: 9px 18px;
+            border-radius: 25px;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(104, 19, 26, 0.08);
+        }
+        .btn-refresh-server:hover {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+        }
+        .btn-refresh-server:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* HERO BANNER ROYAL CRIMSON & ANTIQUE GOLD */
+        .hero-banner {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border-bottom: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 32px 38px;
+            color: #ffffff;
+            margin-bottom: 26px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.08);
+        }
+
+        .animate-fade-in-up { animation: fadeInUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(16px); }
         @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
         .delay-100 { animation-delay: 100ms; } .delay-200 { animation-delay: 200ms; }
-        .glass-header { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(226, 232, 240, 0.8); }
         
         #waToast { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease; }
         #waToast.toast-hidden { transform: translate(-50%, -140%); opacity: 0; pointer-events: none; }
@@ -26,166 +140,263 @@
 
         /* Styling sticky kolom nama untuk mobile */
         .sticky-col { position: sticky; left: 0; z-index: 10; }
-        .history-row:hover .sticky-col-body { background-color: #f1f5f9; }
-        tr:hover .sticky-col-input { background-color: #ecfdf5; }
+        .history-row:hover .sticky-col-body { background-color: #F8F4EE; }
+        tr:hover .sticky-col-input { background-color: #F8F4EE; }
 
         /* Custom Styles for Modern Table */
-        .modern-table { border-collapse: collapse; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
-        .modern-table th, .modern-table td { border: 1px solid #e2e8f0; }
-        .bg-danger { background-color: #ff0000 !important; color: white !important; }
+        .modern-table { border-collapse: collapse; border: 1px solid #E2D8C9; border-radius: 8px; overflow: hidden; }
+        .modern-table th, .modern-table td { border: 1px solid #E2D8C9; }
+        .bg-danger { background-color: #dc2626 !important; color: #ffffff !important; }
+
+        /* FOOTER & BOTTOM NAV */
+        .footer {
+            text-align: center;
+            padding: 24px 0 8px 0;
+            margin-top: 36px;
+            font-size: 12.5px;
+            color: #786F6B;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -4px 20px rgba(104, 19, 26, 0.08);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+            z-index: 9999;
+            padding: 10px 5px 18px 5px;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #7D736F;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            flex: 1;
+            padding: 8px 0;
+            transition: all 0.25s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bottom-nav-item i {
+            font-size: 19px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.25s;
+        }
+        .bottom-nav-item:hover, .bottom-nav-item:active {
+            color: var(--crimson-dark);
+        }
+        .bottom-nav-item:hover i, .bottom-nav-item:active i {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+        }
+
+        @media screen and (max-width: 900px) {
+            body { padding-bottom: 86px; }
+            .page-container { padding: 14px 14px 28px 14px; }
+            .bottom-nav { display: flex; }
+            .nav-links { display: none; }
+            .navbar { justify-content: space-between; margin-bottom: 16px; }
+            .logo-img { height: 120px; margin: -14px 0; }
+            .btn-refresh-server { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+            .btn-refresh-server span { display: none; }
+            .hero-banner { padding: 24px 20px; }
+        }
     </style>
 </head>
 <body class="relative overflow-x-hidden">
 
+    <!-- TOAST NOTIFICATION -->
     <div id="waToast" class="fixed top-5 left-1/2 z-[200] toast-hidden max-w-md w-[92%] sm:w-auto">
-        <div id="waToastBox" class="flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-[#045844] text-white shadow-[0_12px_30px_-4px_rgba(4,88,68,0.45)] border border-emerald-400/30 backdrop-blur-md">
-            <div id="waToastIcon" class="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-inner text-lg"><i class="fa-solid fa-check"></i></div>
+        <div id="waToastBox" class="flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-[#68131A] text-white shadow-[0_12px_30px_-4px_rgba(104,19,26,0.45)] border border-[#B8863B]/60 backdrop-blur-md">
+            <div id="waToastIcon" class="w-9 h-9 rounded-full bg-[#B8863B] text-white flex items-center justify-center shrink-0 shadow-inner text-lg"><i class="fa-solid fa-check"></i></div>
             <div class="text-left pr-2">
-                <p id="waToastTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-200 leading-none mb-1">Berhasil</p>
+                <p id="waToastTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-[#E8C788] leading-none mb-1">Berhasil</p>
                 <p id="waToastMessage" class="text-xs sm:text-sm font-bold leading-snug">Semua nilai mahasiswa telah tersimpan ke tab 'Database Nilai'.</p>
             </div>
         </div>
     </div>
 
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none -z-10"></div>
-
-    <header class="glass-header sticky top-0 z-50 w-full px-4 sm:px-6 py-4 flex justify-center">
-        <div class="max-w-5xl w-full flex items-center justify-between gap-3 sm:gap-4">
-            <div class="flex items-center gap-3 sm:gap-4">
-                <img src="https://i.ibb.co.com/fGv3qQ11/logo-staiis.webp" alt="Logo STAIIS" class="w-10 h-10 sm:w-12 sm:h-12 object-contain drop-shadow-sm">
-                <div>
-                    <h1 class="font-extrabold text-[#045844] text-base sm:text-lg leading-tight tracking-tight uppercase">PORTAL INPUT NILAI PRODI</h1>
-                    <p class="text-[9px] sm:text-[10px] font-bold text-emerald-600 uppercase tracking-[0.1em] sm:tracking-[0.2em]">STAI Imam Syafi'i Cianjur</p>
-                </div>
+    <div class="page-container">
+        <!-- HEADER NAVBAR WEB -->
+        <div class="navbar">
+            <a href="index.html" class="logo-area">
+                <img src="tajalliyat.png" alt="Logo Tajalliyat" class="logo-img">
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Beranda</a>
+                <a href="sertifikat.html">Sertifikat</a>
+                <a href="ujian.html">Ujian</a>
+                <a href="pengumuman.html">Pengumuman</a>
+                <a href="spmb.html">INFO SPMB</a>
             </div>
-            <button type="button" id="btnRefreshCache" onclick="refreshServerCache()" class="inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 rounded-xl bg-white hover:bg-emerald-50 text-[#0ba97b] sm:text-slate-700 sm:hover:text-[#045844] border border-slate-200 hover:border-emerald-200 text-xs font-bold shadow-sm transition-all active:scale-95 shrink-0">
-                <i id="iconRefresh" class="fa-solid fa-arrows-rotate text-lg sm:text-sm"></i><span class="hidden sm:inline sm:ml-2">Refresh</span>
+            <button type="button" id="btnRefreshCache" onclick="refreshServerCache()" class="btn-refresh-server" title="Perbarui Data dari Server">
+                <i id="iconRefresh" class="fa-solid fa-arrows-rotate"></i><span>REFRESH DATA</span>
             </button>
         </div>
-    </header>
 
-    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 md:py-14">
-        
-        <!-- Pilih Nama Dosen -->
-        <div id="cardPilihDosen" class="bg-white rounded-3xl p-6 md:p-8 border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] mb-8 animate-fade-in-up delay-100 relative overflow-hidden mt-2">
-            <div class="absolute top-0 right-0 w-40 h-40 bg-[#045844]/5 rounded-full blur-3xl pointer-events-none -mr-10 -mt-10"></div>
-            <div class="flex items-center gap-4 mb-5 relative z-10">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0ba97b] to-[#045844] text-white flex items-center justify-center text-xl shadow-lg shadow-[#045844]/25 shrink-0"><i class="fa-solid fa-user-tie"></i></div>
-                <div>
-                    <label for="selectDosen" class="block text-lg font-extrabold text-slate-800">Dosen Pengampu</label>
-                    <p class="text-xs font-medium text-slate-500">Pilih nama Anda untuk memuat daftar mata kuliah yang diampu</p>
-                </div>
-            </div>
-            <div class="relative z-10">
-                <select id="selectDosen" class="w-full appearance-none px-5 py-4 pr-12 border-2 border-slate-200 rounded-2xl bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#0ba97b] font-bold text-slate-700 text-sm md:text-base transition-all outline-none cursor-pointer">
-                    <option value="">-- Memuat Data Dosen... --</option>
-                </select>
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-5 text-slate-500"><i class="fa-solid fa-chevron-down text-sm"></i></div>
-            </div>
-        </div>
+        <main class="flex-1 w-full max-w-5xl mx-auto">
 
-        <!-- Daftar Mata Kuliah & Kartu Riwayat -->
-        <div id="sectionCourses" class="hidden space-y-6 animate-fade-in-up delay-200">
+            <!-- HERO BANNER -->
+            <div class="hero-banner">
+                <span class="block text-[11.5px] font-bold uppercase tracking-[2.5px] text-[#E8C788] mb-2">Layanan Akademik Prodi</span>
+                <h1 class="font-serif-display text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-3">Portal Input Nilai Prodi</h1>
+                <hr class="border-t border-[#E8C788]/30 mb-3">
+                <p class="text-xs sm:text-sm md:text-[14.5px] text-[#FAF5EE] leading-relaxed">
+                    Pilih nama dosen pengampu untuk menginput nilai keaktifan, tugas, UTS, dan UAS mahasiswa atau memantau riwayat penyimpanan nilai secara langsung.
+                </p>
+            </div>
             
-            <div onclick="fetchAndShowHistory()" class="group w-full bg-gradient-to-r from-[#2563eb] to-[#4338ca] rounded-3xl p-5 sm:p-6 md:p-8 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-1.5 transition-all duration-300 cursor-pointer relative overflow-hidden flex items-center justify-between">
-                <div class="relative z-10 flex items-center gap-4">
-                    <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-white text-xl backdrop-blur-sm border border-white/20"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <!-- Pilih Nama Dosen -->
+            <div id="cardPilihDosen" class="bg-white rounded-2xl p-6 md:p-8 border border-[#E2D8C9] border-t-[3.5px] border-t-[#68131A] shadow-[0_8px_28px_rgba(104,19,26,0.06)] mb-8 animate-fade-in-up delay-100 relative overflow-hidden">
+                <div class="flex items-center gap-4 mb-5 relative z-10">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#821B24] to-[#68131A] border border-[#B8863B] text-[#E8C788] flex items-center justify-center text-xl shadow-md shrink-0"><i class="fa-solid fa-user-tie"></i></div>
                     <div>
-                        <h3 class="text-white font-black text-lg sm:text-xl">Riwayat Input Nilai</h3>
-                        <p class="text-blue-100 text-xs sm:text-sm font-medium">Klik untuk melihat data tersimpan realtime di database</p>
+                        <label for="selectDosen" class="font-serif-display block text-lg sm:text-xl font-bold text-[#68131A]">Dosen Pengampu</label>
+                        <p class="text-xs font-medium text-[#574E4B]">Pilih nama Anda untuk memuat daftar mata kuliah yang diampu</p>
                     </div>
                 </div>
-                <div class="relative z-10 text-white opacity-80 group-hover:opacity-100 group-hover:translate-x-1 transition-all"><i class="fa-solid fa-chevron-right text-xl"></i></div>
-                <div class="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
-            </div>
-
-            <div class="flex items-center justify-between px-2 pt-4">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl bg-[#045844] text-white flex items-center justify-center text-xs font-extrabold shadow-sm"><i class="fa-solid fa-layer-group"></i></span>
-                    <h3 class="text-base md:text-lg font-extrabold text-slate-800">Pilih Mata Kuliah</h3>
+                <div class="relative z-10">
+                    <select id="selectDosen" class="w-full appearance-none px-5 py-4 pr-12 border-[1.5px] border-[#D4C5B0] rounded-xl bg-[#F8F4EE] hover:bg-white focus:bg-white focus:border-[#68131A] font-bold text-[#1E1A1A] text-sm md:text-base transition-all outline-none cursor-pointer">
+                        <option value="">-- Memuat Data Dosen... --</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-5 text-[#855A18]"><i class="fa-solid fa-chevron-down text-sm"></i></div>
                 </div>
             </div>
 
-            <div id="courseCardsList" class="space-y-8"></div>
-        </div>
-
-        <!-- SECTION RIWAYAT NILAI -->
-        <div id="sectionHistory" class="hidden space-y-6 animate-fade-in-up">
-            <div class="bg-white rounded-3xl p-5 sm:p-6 md:p-8 border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-5 relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-44 h-44 bg-blue-50 rounded-full blur-3xl pointer-events-none -mr-12 -mt-12"></div>
-                <div class="flex items-center gap-4 relative z-10">
-                    <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-database"></i></div>
-                    <div>
-                        <h2 class="text-xl md:text-2xl font-black text-slate-800">Database Nilai Realtime</h2>
-                        <p id="historyDosenLabel" class="text-xs md:text-sm font-medium text-slate-500"></p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeHistory()" class="relative z-10 w-full md:w-auto flex justify-center items-center gap-2 text-xs md:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl font-bold transition-all shrink-0">
-                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Menu
-                </button>
-            </div>
-
-            <div id="historyLoader" class="hidden py-16 flex flex-col items-center justify-center space-y-4">
-                <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-600"></i>
-                <p class="text-slate-500 font-bold text-sm">Mensinkronkan dari Database Spreadsheet...</p>
-            </div>
-
-            <div id="historyContainer" class="space-y-8 pb-10"></div>
-        </div>
-
-        <!-- Form Tabel Input Nilai Mahasiswa -->
-        <div id="sectionInputNilai" class="hidden space-y-6 animate-fade-in-up">
-            <div class="bg-white rounded-3xl p-5 sm:p-6 md:p-8 border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] flex flex-col md:flex-row justify-between items-start md:items-center gap-5 relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-44 h-44 bg-emerald-50 rounded-full blur-3xl pointer-events-none -mr-12 -mt-12"></div>
-                <div class="flex items-start gap-4 relative z-10 w-full md:w-auto">
-                    <div id="activeCourseIconBox" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0ba97b] to-[#045844] text-white flex items-center justify-center text-xl sm:text-2xl shadow-lg shrink-0"><i class="fa-solid fa-book-open"></i></div>
-                    <div class="flex-1">
-                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
-                            <span id="activeCourseProdiBadge" class="text-[10px] sm:text-xs font-bold bg-emerald-50 border border-emerald-200 text-[#045844] px-2 sm:px-3 py-0.5 rounded-full"></span>
-                            <span id="activeCourseKodeBadge" class="text-[10px] sm:text-xs font-bold bg-slate-100 text-slate-600 px-2 sm:px-3 py-0.5 rounded-full"></span>
+            <!-- Daftar Mata Kuliah & Kartu Riwayat -->
+            <div id="sectionCourses" class="hidden space-y-6 animate-fade-in-up delay-200">
+                
+                <div onclick="fetchAndShowHistory()" class="group w-full bg-gradient-to-r from-[#5C1016] to-[#75171F] border-b-4 border-[#B8863B] rounded-2xl p-5 sm:p-6 md:p-7 shadow-[0_8px_24px_rgba(104,19,26,0.14)] hover:-translate-y-1 transition-all duration-300 cursor-pointer relative overflow-hidden flex items-center justify-between">
+                    <div class="relative z-10 flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white/15 rounded-2xl flex items-center justify-center text-[#E8C788] text-xl border border-[#B8863B]/60 shrink-0"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <div>
+                            <h3 class="font-serif-display text-white font-bold text-lg sm:text-xl">Riwayat Input Nilai</h3>
+                            <p class="text-[#F3E6D3] text-xs sm:text-sm font-medium">Klik untuk melihat data tersimpan realtime di database</p>
                         </div>
-                        <h2 id="activeCourseTitle" class="text-lg sm:text-xl md:text-2xl font-black text-slate-800 tracking-tight leading-snug"></h2>
-                        <p id="activeCourseMeta" class="text-[11px] sm:text-xs md:text-sm font-medium text-slate-500 mt-1"></p>
+                    </div>
+                    <div class="relative z-10 text-[#E8C788] opacity-90 group-hover:translate-x-1 transition-all"><i class="fa-solid fa-chevron-right text-xl"></i></div>
+                </div>
+
+                <div class="flex items-center justify-between px-1 pt-2">
+                    <div class="flex items-center gap-3 border-l-[4.5px] border-[#B8863B] pl-3">
+                        <h3 class="font-serif-display text-lg md:text-xl font-bold text-[#68131A]">Pilih Mata Kuliah</h3>
                     </div>
                 </div>
-                <button type="button" onclick="resetSelection()" class="relative z-10 w-full md:w-auto flex justify-center items-center gap-2 text-xs md:text-sm bg-slate-100 hover:bg-emerald-50 text-slate-700 px-4 py-2.5 rounded-xl font-bold transition-all shrink-0"><i class="fa-solid fa-arrow-left"></i> Ganti MK</button>
+
+                <div id="courseCardsList" class="space-y-8"></div>
             </div>
 
-            <form id="formBatchNilai" class="bg-white rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] overflow-hidden">
-                <div class="p-5 sm:p-6 md:px-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="text-base md:text-lg font-extrabold text-slate-800">Input Nilai Mahasiswa</h3>
-                        <p class="text-xs text-slate-500 font-medium mt-1">Geser ke kanan untuk mengisi nilai lengkap.</p>
+            <!-- SECTION RIWAYAT NILAI -->
+            <div id="sectionHistory" class="hidden space-y-6 animate-fade-in-up">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 md:p-8 border border-[#E2D8C9] border-t-[3.5px] border-t-[#68131A] shadow-[0_8px_28px_rgba(104,19,26,0.06)] flex flex-col md:flex-row justify-between items-start md:items-center gap-5 relative overflow-hidden">
+                    <div class="flex items-center gap-4 relative z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-[#F3ECE2] border border-[#B8863B] text-[#68131A] flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-database"></i></div>
+                        <div>
+                            <h2 class="font-serif-display text-xl md:text-2xl font-bold text-[#68131A]">Database Nilai Realtime</h2>
+                            <p id="historyDosenLabel" class="text-xs md:text-sm font-medium text-[#574E4B]"></p>
+                        </div>
                     </div>
-                    <span id="studentCountBadge" class="text-[11px] sm:text-xs font-bold bg-blue-50 border border-blue-100 text-blue-700 px-3 py-1.5 rounded-full self-start sm:self-auto"></span>
+                    <button type="button" onclick="closeHistory()" class="relative z-10 w-full md:w-auto flex justify-center items-center gap-2 text-xs md:text-sm bg-[#F3ECE2] hover:bg-[#68131A] text-[#68131A] hover:text-white border border-[#D4C5B0] px-4 py-2.5 rounded-full font-bold transition-all shrink-0">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali ke Menu
+                    </button>
                 </div>
-                <div class="overflow-x-auto pb-4 p-4">
-                    <table class="w-full text-left modern-table">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[10px] sm:text-xs font-extrabold uppercase tracking-wide">
-                                <th class="py-3 px-2 sm:px-4 text-center w-10 sm:w-14">No</th>
-                                <th class="py-3 px-2 sm:px-4 min-w-[140px] sm:min-w-[200px] sticky-col sticky-col-input shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)] bg-slate-50 backdrop-blur-sm">Nama Mahasiswa</th>
-                                <th class="py-3 px-1 sm:px-3 text-center min-w-[70px]">KEAKTIFAN <br><span class="text-[#0ba97b]">(15)</span></th>
-                                <th class="py-3 px-1 sm:px-3 text-center min-w-[70px]">TUGAS <br><span class="text-[#0ba97b]">(35)</span></th>
-                                <th class="py-3 px-1 sm:px-3 text-center min-w-[70px]">UTS <br><span class="text-[#0ba97b]">(15)</span></th>
-                                <th class="py-3 px-1 sm:px-3 text-center min-w-[70px]">UAS <br><span class="text-[#0ba97b]">(35)</span></th>
-                                <th class="py-3 px-2 sm:px-4 text-center min-w-[75px]">NILAI<br>AKHIR</th>
-                            </tr>
-                        </thead>
-                        <tbody id="studentTableBody" class="text-xs sm:text-sm bg-white"></tbody>
-                    </table>
-                </div>
-                <div class="p-5 sm:p-6 md:p-8 bg-slate-50/50 border-t border-slate-100">
-                    <button type="submit" id="btnSubmitAll" class="w-full bg-gradient-to-r from-[#0ba97b] to-[#045844] hover:from-[#045844] hover:to-[#034435] text-white font-extrabold py-3.5 sm:py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2.5 text-sm md:text-base transition-all"><i class="fa-solid fa-cloud-arrow-up text-lg"></i><span>Simpan ke Database</span></button>
-                </div>
-            </form>
-        </div>
 
-    </main>
+                <div id="historyLoader" class="hidden py-16 flex flex-col items-center justify-center space-y-4">
+                    <i class="fa-solid fa-circle-notch fa-spin text-4xl text-[#68131A]"></i>
+                    <p class="text-[#574E4B] font-bold text-sm">Mensinkronkan dari Database Tajalliyāt...</p>
+                </div>
 
-    <footer class="w-full text-center py-6 sm:py-8 mt-auto text-slate-400 font-semibold text-[10px] sm:text-xs tracking-wider">
-        &copy; 2026 Portal Akademik &bull; STAI Imam Syafi'i Cianjur
-    </footer>
+                <div id="historyContainer" class="space-y-8 pb-10"></div>
+            </div>
+
+            <!-- Form Tabel Input Nilai Mahasiswa -->
+            <div id="sectionInputNilai" class="hidden space-y-6 animate-fade-in-up">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 md:p-8 border border-[#E2D8C9] border-t-[3.5px] border-t-[#68131A] shadow-[0_8px_28px_rgba(104,19,26,0.06)] flex flex-col md:flex-row justify-between items-start md:items-center gap-5 relative overflow-hidden">
+                    <div class="flex items-start gap-4 relative z-10 w-full md:w-auto">
+                        <div id="activeCourseIconBox" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#821B24] to-[#68131A] border border-[#B8863B] text-[#E8C788] flex items-center justify-center text-xl sm:text-2xl shadow-md shrink-0"><i class="fa-solid fa-book-open"></i></div>
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5">
+                                <span id="activeCourseProdiBadge" class="text-[10px] sm:text-xs font-bold bg-[#F6E6E7] border border-[#E8B8BC] text-[#68131A] px-2.5 sm:px-3 py-0.5 rounded-full"></span>
+                                <span id="activeCourseKodeBadge" class="text-[10px] sm:text-xs font-bold bg-[#F3ECE2] border border-[#D4C5B0] text-[#855A18] px-2.5 sm:px-3 py-0.5 rounded-full"></span>
+                            </div>
+                            <h2 id="activeCourseTitle" class="font-serif-display text-lg sm:text-xl md:text-2xl font-bold text-[#1E1A1A] leading-snug"></h2>
+                            <p id="activeCourseMeta" class="text-[11px] sm:text-xs md:text-sm font-medium text-[#574E4B] mt-1"></p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="resetSelection()" class="relative z-10 w-full md:w-auto flex justify-center items-center gap-2 text-xs md:text-sm bg-[#F3ECE2] hover:bg-[#68131A] text-[#68131A] hover:text-white border border-[#D4C5B0] px-4 py-2.5 rounded-full font-bold transition-all shrink-0"><i class="fa-solid fa-arrow-left"></i> Ganti MK</button>
+                </div>
+
+                <form id="formBatchNilai" class="bg-white rounded-2xl border border-[#E2D8C9] shadow-[0_8px_28px_rgba(104,19,26,0.06)] overflow-hidden">
+                    <div class="p-5 sm:p-6 md:px-8 bg-[#F8F4EE] border-b border-[#E2D8C9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="border-l-[4.5px] border-[#B8863B] pl-3">
+                            <h3 class="font-serif-display text-base md:text-lg font-bold text-[#68131A]">Input Nilai Mahasiswa</h3>
+                            <p class="text-xs text-[#574E4B] font-medium mt-0.5">Geser ke kanan untuk mengisi nilai lengkap.</p>
+                        </div>
+                        <span id="studentCountBadge" class="text-[11px] sm:text-xs font-bold bg-[#68131A] border border-[#B8863B] text-white px-3.5 py-1.5 rounded-full self-start sm:self-auto"></span>
+                    </div>
+                    <div class="overflow-x-auto pb-4 p-4">
+                        <table class="w-full text-left modern-table">
+                            <thead>
+                                <tr class="bg-[#F3ECE2] border-b border-[#D8CBB8] text-[#68131A] text-[10px] sm:text-xs font-extrabold uppercase tracking-wide">
+                                    <th class="py-3 px-2 sm:px-4 text-center w-10 sm:w-14 text-[#855A18]">No</th>
+                                    <th class="py-3 px-2 sm:px-4 min-w-[140px] sm:min-w-[200px] sticky-col sticky-col-input shadow-[2px_0_5px_-2px_rgba(104,19,26,0.08)] bg-[#F3ECE2]">Nama Mahasiswa</th>
+                                    <th class="py-3 px-1 sm:px-3 text-center min-w-[70px]">KEAKTIFAN <br><span class="text-[#855A18]">(15)</span></th>
+                                    <th class="py-3 px-1 sm:px-3 text-center min-w-[70px]">TUGAS <br><span class="text-[#855A18]">(35)</span></th>
+                                    <th class="py-3 px-1 sm:px-3 text-center min-w-[70px]">UTS <br><span class="text-[#855A18]">(15)</span></th>
+                                    <th class="py-3 px-1 sm:px-3 text-center min-w-[70px]">UAS <br><span class="text-[#855A18]">(35)</span></th>
+                                    <th class="py-3 px-2 sm:px-4 text-center min-w-[75px]">NILAI<br>AKHIR</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody" class="text-xs sm:text-sm bg-white"></tbody>
+                        </table>
+                    </div>
+                    <div class="p-5 sm:p-6 md:p-8 bg-[#F8F4EE] border-t border-[#E2D8C9]">
+                        <button type="submit" id="btnSubmitAll" class="w-full bg-gradient-to-r from-[#821B24] to-[#68131A] hover:from-[#68131A] hover:to-[#4F0D13] border border-[#B8863B] text-white font-extrabold py-3.5 sm:py-4 rounded-xl shadow-lg flex items-center justify-center gap-2.5 text-sm md:text-base transition-all"><i class="fa-solid fa-cloud-arrow-up text-lg text-[#E8C788]"></i><span>Simpan ke Database</span></button>
+                    </div>
+                </form>
+            </div>
+
+        </main>
+
+        <footer class="footer">
+            2026 — Tajalliyāt · Abdul Hakim, S.H., M.A.
+        </footer>
+    </div>
+
+    <!-- MENU BAWAH KHUSUS HP -->
+    <nav class="bottom-nav">
+        <a href="sertifikat.html" class="bottom-nav-item">
+            <i class="fas fa-certificate"></i><span>Sertifikat</span>
+        </a>
+        <a href="ujian.html" class="bottom-nav-item">
+            <i class="fas fa-file-alt"></i><span>Ujian</span>
+        </a>
+        <a href="pengumuman.html" class="bottom-nav-item">
+            <i class="fas fa-bullhorn"></i><span>Pengumuman</span>
+        </a>
+        <a href="spmb.html" class="bottom-nav-item">
+            <i class="fas fa-user-graduate"></i><span>INFO SPMB</span>
+        </a>
+    </nav>
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTozvvshKZGbj27fEg-LBb6FI2c1rWIXtl0qtoHhUO3jlOFblbtWiGSdt6hFZ8cN_t0g/exec";
@@ -209,15 +420,15 @@
             msgEl.textContent = message;
 
             if (isError) {
-                box.className = "flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-rose-700 text-white shadow-[0_12px_30px_-4px_rgba(190,18,60,0.45)] border border-rose-400/30 backdrop-blur-md";
-                icon.className = "w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 shadow-inner text-lg";
+                box.className = "flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-[#991B1B] text-white shadow-[0_12px_30px_-4px_rgba(153,27,27,0.45)] border border-red-300/40 backdrop-blur-md";
+                icon.className = "w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0 shadow-inner text-lg";
                 icon.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
-                titleEl.className = "text-[11px] font-extrabold uppercase tracking-wider text-rose-200 leading-none mb-1";
+                titleEl.className = "text-[11px] font-extrabold uppercase tracking-wider text-red-200 leading-none mb-1";
             } else {
-                box.className = "flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-[#045844] text-white shadow-[0_12px_30px_-4px_rgba(4,88,68,0.45)] border border-emerald-400/30 backdrop-blur-md";
-                icon.className = "w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-inner text-lg";
+                box.className = "flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-[#68131A] text-white shadow-[0_12px_30px_-4px_rgba(104,19,26,0.45)] border border-[#B8863B]/60 backdrop-blur-md";
+                icon.className = "w-9 h-9 rounded-full bg-[#B8863B] text-white flex items-center justify-center shrink-0 shadow-inner text-lg";
                 icon.innerHTML = '<i class="fa-solid fa-check"></i>';
-                titleEl.className = "text-[11px] font-extrabold uppercase tracking-wider text-emerald-200 leading-none mb-1";
+                titleEl.className = "text-[11px] font-extrabold uppercase tracking-wider text-[#E8C788] leading-none mb-1";
             }
 
             toast.classList.remove('toast-hidden');
@@ -293,31 +504,36 @@
 
         function createCourseCardElement(c, displayIndex) {
             const isPba = String(c.prodi).toLowerCase().includes('arab') || String(c.prodi).toLowerCase().includes('pba');
-            const gradientIcon = isPba ? 'from-blue-500 to-indigo-600 shadow-blue-500/30' : 'from-[#0ba97b] to-[#045844] shadow-[#045844]/30';
-            const blurCircle = isPba ? 'bg-blue-50 group-hover:bg-blue-100' : 'bg-emerald-50 group-hover:bg-emerald-100';
-            const badgeProdi = isPba ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-[#045844] border-emerald-200';
-            const actionColor = isPba ? 'text-blue-600 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white' : 'text-[#045844] bg-emerald-50 group-hover:bg-[#0ba97b] group-hover:text-white';
+            const gradientIcon = isPba
+                ? 'from-[#821B24] to-[#68131A] border border-[#B8863B] text-[#E8C788]'
+                : 'from-[#8C5E18] to-[#734C12] border border-[#B8863B] text-[#FAF5EE]';
+            const badgeProdi = isPba
+                ? 'bg-[#F6E6E7] text-[#68131A] border-[#E8B8BC]'
+                : 'bg-[#F3ECE2] text-[#734C12] border-[#D4C5B0]';
+            const actionColor = isPba
+                ? 'text-[#68131A] bg-[#F6E6E7] border border-[#E8B8BC] group-hover:bg-[#68131A] group-hover:text-white'
+                : 'text-[#734C12] bg-[#F3ECE2] border border-[#D4C5B0] group-hover:bg-[#734C12] group-hover:text-white';
+            const borderHover = isPba ? 'hover:border-[#68131A]' : 'hover:border-[#734C12]';
 
             const card = document.createElement('div');
             card.style.animationDelay = `${displayIndex * 60}ms`;
-            card.className = "group block w-full bg-white rounded-3xl p-5 sm:p-6 md:p-8 border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:-translate-y-1.5 transition-all duration-300 animate-fade-in-up relative overflow-hidden cursor-pointer";
+            card.className = `group block w-full bg-white rounded-2xl p-5 sm:p-6 md:p-7 border border-[#E2D8C9] ${borderHover} shadow-[0_4px_20px_rgba(104,19,26,0.04)] hover:-translate-y-1 transition-all duration-300 animate-fade-in-up relative overflow-hidden cursor-pointer`;
             
             card.innerHTML = `
-                <div class="absolute top-0 right-0 w-36 h-36 ${blurCircle} rounded-full blur-3xl transition-colors duration-500 -mr-10 -mt-10 pointer-events-none"></div>
                 <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
                     <div class="flex items-start md:items-center gap-4 sm:gap-5">
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${gradientIcon} text-white flex items-center justify-center text-lg sm:text-xl font-black shadow-lg shrink-0">${displayIndex}</div>
+                        <div class="font-serif-display w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${gradientIcon} flex items-center justify-center text-lg sm:text-xl font-bold shadow-md shrink-0">${displayIndex}</div>
                         <div>
                             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
-                                <span class="text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1 rounded-full border ${badgeProdi}">${c.prodi}</span>
-                                <span class="text-[10px] sm:text-xs font-bold bg-slate-100 text-slate-600 px-2 sm:px-3 py-1 rounded-full">Kode: ${c.kodeMk}</span>
+                                <span class="text-[10px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full border ${badgeProdi}">${c.prodi}</span>
+                                <span class="text-[10px] sm:text-xs font-bold bg-[#F8F4EE] border border-[#E2D8C9] text-[#574E4B] px-2.5 sm:px-3 py-1 rounded-full">Kode: ${c.kodeMk}</span>
                             </div>
-                            <h3 class="text-lg sm:text-xl md:text-2xl font-extrabold text-slate-800 leading-snug">${c.mataKuliah}</h3>
-                            <p class="text-[11px] sm:text-xs md:text-sm text-slate-500 font-medium mt-1">Smt ${c.semester} &bull; ${c.sks} SKS &bull; TA: ${c.ta}</p>
+                            <h3 class="font-serif-display text-lg sm:text-xl md:text-2xl font-bold text-[#1E1A1A] leading-snug">${c.mataKuliah}</h3>
+                            <p class="text-[11px] sm:text-xs md:text-sm text-[#574E4B] font-medium mt-1">Smt ${c.semester} &bull; ${c.sks} SKS &bull; TA: ${c.ta}</p>
                         </div>
                     </div>
-                    <div class="flex items-center justify-end border-t md:border-t-0 pt-3 sm:pt-4 md:pt-0 border-slate-100 shrink-0">
-                        <span class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold ${actionColor} transition-all duration-300 w-full md:w-auto justify-center">
+                    <div class="flex items-center justify-end border-t md:border-t-0 pt-3 sm:pt-4 md:pt-0 border-[#E8DFD3] shrink-0">
+                        <span class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold ${actionColor} transition-all duration-300 w-full md:w-auto justify-center">
                             Input Nilai <i class="fa-solid fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>
                         </span>
                     </div>
@@ -330,9 +546,9 @@
             const wrapper = document.createElement('div');
             wrapper.className = "space-y-4";
             wrapper.innerHTML = `
-                <div class="flex items-center justify-between bg-white/90 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <div class="flex items-center gap-2.5 sm:gap-3"><i class="${iconClass} text-sm sm:text-base"></i><h4 class="text-xs sm:text-sm md:text-base font-extrabold text-slate-800 uppercase tracking-wide">${title}</h4></div>
-                    <span class="text-[10px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full border ${badgeStyle}">(${coursesArray.length} Mata Kuliah)</span>
+                <div class="flex items-center justify-between bg-[#F3ECE2] px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl border-t-2 border-t-[#68131A] border border-[#D8CBB8]">
+                    <div class="flex items-center gap-2.5 sm:gap-3"><i class="${iconClass} text-sm sm:text-base"></i><h4 class="font-serif-display text-sm sm:text-base md:text-lg font-bold text-[#68131A]">${title}</h4></div>
+                    <span class="text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full border ${badgeStyle}">${coursesArray.length} Mata Kuliah</span>
                 </div>`;
             
             const cardsStack = document.createElement('div');
@@ -354,7 +570,7 @@
             const filteredCourses = appData.courses.filter(c => c.dosen === dosenName);
 
             if (filteredCourses.length === 0) {
-                listContainer.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-100 text-slate-500 font-medium shadow-sm">Tidak ada mata kuliah untuk dosen ini.</div>`;
+                listContainer.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-[#E2D8C9] text-[#574E4B] font-medium shadow-sm">Tidak ada mata kuliah untuk dosen ini.</div>`;
             } else {
                 const ganjil = [], genap = [];
                 filteredCourses.forEach(c => {
@@ -364,8 +580,8 @@
                 const sortSem = (a, b) => (parseInt(a.semester, 10) || 0) - (parseInt(b.semester, 10) || 0);
                 ganjil.sort(sortSem); genap.sort(sortSem);
 
-                if (ganjil.length > 0) listContainer.appendChild(createSemesterGroupBlock("Semester Ganjil", "Smt 1,3,5,7", "fa-solid fa-sun text-emerald-600", "bg-emerald-50 text-[#045844] border-emerald-200", ganjil));
-                if (genap.length > 0) listContainer.appendChild(createSemesterGroupBlock("Semester Genap", "Smt 2,4,6,8", "fa-solid fa-moon text-indigo-600", "bg-indigo-50 text-indigo-700 border-indigo-200", genap));
+                if (ganjil.length > 0) listContainer.appendChild(createSemesterGroupBlock("Semester Ganjil", "Smt 1,3,5,7", "fa-solid fa-sun text-[#855A18]", "bg-[#68131A] text-white border-[#68131A]", ganjil));
+                if (genap.length > 0) listContainer.appendChild(createSemesterGroupBlock("Semester Genap", "Smt 2,4,6,8", "fa-solid fa-moon text-[#68131A]", "bg-white text-[#68131A] border-[#D4C5B0]", genap));
             }
             sectionCourses.classList.remove('hidden');
         }
@@ -392,25 +608,25 @@
             else if (semStr.includes('7') || semStr.includes('8')) semGroup = 'sem7';
 
             const studentList = (appData.studentsMap || {})[`${semGroup}_${prefix}`] || [];
-            document.getElementById('studentCountBadge').innerHTML = `<i class="fa-solid fa-users mr-1"></i> ${studentList.length} Mhs`;
+            document.getElementById('studentCountBadge').innerHTML = `<i class="fa-solid fa-users mr-1 text-[#E8C788]"></i> ${studentList.length} Mahasiswa`;
 
             const tbody = document.getElementById('studentTableBody');
             tbody.innerHTML = '';
             
             if (studentList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-500 font-medium">Tidak ada mahasiswa.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-[#574E4B] font-medium">Tidak ada mahasiswa.</td></tr>`;
             } else {
                 studentList.forEach((namaMhs, idx) => {
                     const tr = document.createElement('tr');
-                    tr.className = "hover:bg-slate-50 transition-colors group";
+                    tr.className = "hover:bg-[#F8F4EE] transition-colors group";
                     tr.innerHTML = `
-                        <td class="py-3 px-2 sm:px-4 text-center text-slate-500 font-medium text-[11px] sm:text-xs">${idx + 1}</td>
-                        <td class="py-3 px-2 sm:px-4 font-semibold text-slate-800 student-name sticky-col sticky-col-input text-xs sm:text-sm bg-white">${namaMhs}</td>
-                        <td class="py-2 px-1 sm:px-2"><input type="number" step="0.1" min="0" max="15" class="input-keaktifan w-full min-w-[55px] max-w-[80px] mx-auto py-2 px-2 border border-slate-300 rounded-md text-center font-medium text-slate-700 text-xs sm:text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none block bg-white" placeholder="0-15" oninput="calculateTotal(this)"></td>
-                        <td class="py-2 px-1 sm:px-2"><input type="number" step="0.1" min="0" max="35" class="input-tugas w-full min-w-[55px] max-w-[80px] mx-auto py-2 px-2 border border-slate-300 rounded-md text-center font-medium text-slate-700 text-xs sm:text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none block bg-white" placeholder="0-35" oninput="calculateTotal(this)"></td>
-                        <td class="py-2 px-1 sm:px-2"><input type="number" step="0.1" min="0" max="15" class="input-uts w-full min-w-[55px] max-w-[80px] mx-auto py-2 px-2 border border-slate-300 rounded-md text-center font-medium text-slate-700 text-xs sm:text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none block bg-white" placeholder="0-15" oninput="calculateTotal(this)"></td>
-                        <td class="py-2 px-1 sm:px-2"><input type="number" step="0.1" min="0" max="35" class="input-uas w-full min-w-[55px] max-w-[80px] mx-auto py-2 px-2 border border-slate-300 rounded-md text-center font-medium text-slate-700 text-xs sm:text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none block bg-white" placeholder="0-35" oninput="calculateTotal(this)"></td>
-                        <td class="py-2 px-2 sm:px-3 text-center"><span class="inline-flex justify-center items-center min-w-[3.5rem] py-1.5 px-2 rounded-md bg-slate-100 text-slate-800 font-bold total-score text-xs sm:text-sm">0.0</span></td>
+                        <td class="py-3 px-2 sm:px-4 text-center text-[#855A18] font-bold text-[11px] sm:text-xs">${idx + 1}</td>
+                        <td class="py-3 px-2 sm:px-4 font-semibold text-[#1E1A1A] student-name sticky-col sticky-col-input text-xs sm:text-sm bg-white">${namaMhs}</td>
+                        <td class="py-2 px-1 sm:px-2"><input type="number" step="0.1" min="0" max="15" class="input-keaktifan w-full min-w-[55px] max-w-[80px] mx-auto py-2 px-2 border border-[#D4C5B0] rounded-md text-center font-medium text-[#1E1A1A] text-xs sm:text-sm focus:border-[#68131A] focus:ring-1 focus:ring-[#68131A] outline-none block bg-white" placeholder="0-15" oninput="calculateTotal(this)"></td>
+                        <td class="py-2 px-1 sm:px-2"><input type="number" step="0.1" min="0" max="35" class="input-tugas w-full min-w-[55px] max-w-[80px] mx-auto py-2 px-2 border border-[#D4C5B0] rounded-md text-center font-medium text-[#1E1A1A] text-xs sm:text-sm focus:border-[#68131A] focus:ring-1 focus:ring-[#68131A] outline-none block bg-white" placeholder="0-35" oninput="calculateTotal(this)"></td>
+                        <td class="py-2 px-1 sm:px-2"><input type="number" step="0.1" min="0" max="15" class="input-uts w-full min-w-[55px] max-w-[80px] mx-auto py-2 px-2 border border-[#D4C5B0] rounded-md text-center font-medium text-[#1E1A1A] text-xs sm:text-sm focus:border-[#68131A] focus:ring-1 focus:ring-[#68131A] outline-none block bg-white" placeholder="0-15" oninput="calculateTotal(this)"></td>
+                        <td class="py-2 px-1 sm:px-2"><input type="number" step="0.1" min="0" max="35" class="input-uas w-full min-w-[55px] max-w-[80px] mx-auto py-2 px-2 border border-[#D4C5B0] rounded-md text-center font-medium text-[#1E1A1A] text-xs sm:text-sm focus:border-[#68131A] focus:ring-1 focus:ring-[#68131A] outline-none block bg-white" placeholder="0-35" oninput="calculateTotal(this)"></td>
+                        <td class="py-2 px-2 sm:px-3 text-center"><span class="inline-flex justify-center items-center min-w-[3.5rem] py-1.5 px-2 rounded-md bg-[#F3ECE2] border border-[#D4C5B0] text-[#68131A] font-extrabold total-score text-xs sm:text-sm">0.0</span></td>
                     `;
                     tbody.appendChild(tr);
                 });
@@ -435,7 +651,7 @@
         document.getElementById('formBatchNilai').addEventListener('submit', async function(e) {
             e.preventDefault();
             const btn = document.getElementById('btnSubmitAll');
-            btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-lg"></i> <span>Menyimpan...</span>`;
+            btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-lg text-[#E8C788]"></i> <span>Menyimpan...</span>`;
 
             const gradesData = Array.from(document.querySelectorAll('#studentTableBody tr')).map(row => {
                 const nameEl = row.querySelector('.student-name');
@@ -453,7 +669,7 @@
                 await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 resetSelection(); showWaNotification("Berhasil!", "Data tersimpan ke 'Database Nilai'.");
             } catch (err) { showWaNotification("Gagal Menyimpan", "Periksa koneksi internet.", true); } 
-            finally { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-lg"></i> <span>Simpan ke Database</span>`; }
+            finally { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-lg text-[#E8C788]"></i> <span>Simpan ke Database</span>`; }
         });
 
         /* --- FUNGSI UNTUK RIWAYAT REALTIME --- */
@@ -468,14 +684,13 @@
             document.getElementById('sectionCourses').classList.add('hidden');
             document.getElementById('cardPilihDosen').classList.add('hidden');
             document.getElementById('sectionHistory').classList.remove('hidden');
-            document.getElementById('historyDosenLabel').innerHTML = `<i class="fa-solid fa-user-tie mr-1 text-slate-400"></i> ${dosen}`;
+            document.getElementById('historyDosenLabel').innerHTML = `<i class="fa-solid fa-user-tie mr-1 text-[#855A18]"></i> ${dosen}`;
             
             const container = document.getElementById('historyContainer');
             const loader = document.getElementById('historyLoader');
             container.innerHTML = '';
             loader.classList.remove('hidden'); loader.classList.add('flex');
 
-            // Append timestamp to bypass caching
             fetch(`${SCRIPT_URL}?action=history&dosen=${encodeURIComponent(dosen)}&t=${Date.now()}`)
                 .then(r => r.json())
                 .then(res => {
@@ -484,7 +699,7 @@
                 })
                 .catch(err => {
                     loader.classList.add('hidden'); loader.classList.remove('flex');
-                    container.innerHTML = `<div class="bg-red-50 text-red-600 p-6 rounded-2xl text-center font-bold">Gagal memuat riwayat dari server.</div>`;
+                    container.innerHTML = `<div class="bg-[#FBE9EA] text-[#68131A] border border-[#E8B8BC] p-6 rounded-2xl text-center font-bold">Gagal memuat riwayat dari server.</div>`;
                 });
         }
 
@@ -497,11 +712,10 @@
         function renderHistoryData(data) {
             const container = document.getElementById('historyContainer');
             if (!data || data.length === 0) {
-                container.innerHTML = `<div class="bg-slate-50 text-slate-500 p-10 rounded-3xl text-center border border-slate-200"><i class="fa-solid fa-folder-open text-4xl mb-3 text-slate-300"></i><br><span class="font-bold">Belum ada riwayat input nilai.</span></div>`;
+                container.innerHTML = `<div class="bg-[#F8F4EE] text-[#574E4B] p-10 rounded-2xl text-center border border-[#D4C5B0]"><i class="fa-solid fa-folder-open text-4xl mb-3 text-[#B8863B]"></i><br><span class="font-bold">Belum ada riwayat input nilai.</span></div>`;
                 return;
             }
 
-            // Group by submit time and subject
             const groups = {};
             data.forEach(item => {
                 const key = item.timestampStr + "_" + item.mataKuliah;
@@ -509,14 +723,13 @@
                 groups[key].records.push(item);
             });
 
-            // Membuat tabel dengan layout mengikuti Gambar 2
             Object.values(groups).forEach(group => {
                 const wrapper = document.createElement('div');
-                wrapper.className = "bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden mb-8 animate-fade-in-up";
+                wrapper.className = "bg-white rounded-2xl shadow-[0_6px_22px_rgba(104,19,26,0.05)] border border-[#E2D8C9] overflow-hidden mb-8 animate-fade-in-up";
 
                 const timeHeader = document.createElement('div');
-                timeHeader.className = "bg-slate-50 px-4 py-3 border-b border-slate-200 text-xs font-semibold text-slate-600 flex justify-between items-center";
-                timeHeader.innerHTML = `<span class="flex items-center gap-2"><i class="fa-solid fa-clock text-slate-400"></i> Diinput: ${formatDate(group.time)}</span><span class="bg-slate-200 px-2 py-1 rounded text-[10px]">${group.records.length} Mhs</span>`;
+                timeHeader.className = "bg-[#F8F4EE] px-4 py-3 border-b border-[#E2D8C9] text-xs font-semibold text-[#574E4B] flex justify-between items-center";
+                timeHeader.innerHTML = `<span class="flex items-center gap-2"><i class="fa-solid fa-clock text-[#855A18]"></i> Diinput: ${formatDate(group.time)}</span><span class="bg-[#68131A] text-white px-2.5 py-0.5 rounded-full text-[11px] font-bold">${group.records.length} Mhs</span>`;
                 wrapper.appendChild(timeHeader);
 
                 const tableContainer = document.createElement('div');
@@ -530,37 +743,34 @@
                     const valUas = parseFloat(rec.uas);
                     const valTotal = parseFloat(rec.nilaiAkhir);
 
-                    // LOGIKA WARNA MERAH
-                    // 1. Komponen (Keaktifan, Tugas, UTS, UAS): Merah HANYA jika == 0
-                    const getCompClass = (val) => val === 0 ? 'bg-danger font-bold' : 'text-slate-700';
-                    // 2. Nilai Akhir: Merah jika < 60
-                    const getTotalClass = (val) => val < 60 ? 'bg-danger font-black' : 'font-black text-slate-800';
+                    const getCompClass = (val) => val === 0 ? 'bg-danger font-bold' : 'text-[#1E1A1A]';
+                    const getTotalClass = (val) => val < 60 ? 'bg-danger font-black' : 'font-black text-[#68131A]';
 
                     rowsHtml += `
-                        <tr class="history-row text-xs sm:text-sm hover:bg-slate-50 transition-colors">
-                            <td class="py-2.5 px-3 text-center border border-slate-200 text-slate-500">${idx + 1}</td>
-                            <td class="py-2.5 px-4 border border-slate-200 sticky-col sticky-col-body bg-white min-w-[180px] font-medium text-slate-800 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">${rec.nama}</td>
-                            <td class="py-2.5 px-3 text-center border border-slate-200 ${getCompClass(valKeaktifan)}">${valKeaktifan.toFixed(1).replace('.0', '')}</td>
-                            <td class="py-2.5 px-3 text-center border border-slate-200 ${getCompClass(valTugas)}">${valTugas.toFixed(1).replace('.0', '')}</td>
-                            <td class="py-2.5 px-3 text-center border border-slate-200 ${getCompClass(valUts)}">${valUts.toFixed(1).replace('.0', '')}</td>
-                            <td class="py-2.5 px-3 text-center border border-slate-200 ${getCompClass(valUas)}">${valUas.toFixed(1).replace('.0', '')}</td>
-                            <td class="py-2.5 px-3 text-center border border-slate-200 ${getTotalClass(valTotal)}">${valTotal.toFixed(1).replace('.0', '')}</td>
+                        <tr class="history-row text-xs sm:text-sm hover:bg-[#F8F4EE] transition-colors">
+                            <td class="py-2.5 px-3 text-center border border-[#E2D8C9] text-[#855A18] font-bold">${idx + 1}</td>
+                            <td class="py-2.5 px-4 border border-[#E2D8C9] sticky-col sticky-col-body bg-white min-w-[180px] font-medium text-[#1E1A1A] shadow-[2px_0_5px_-2px_rgba(104,19,26,0.08)]">${rec.nama}</td>
+                            <td class="py-2.5 px-3 text-center border border-[#E2D8C9] ${getCompClass(valKeaktifan)}">${valKeaktifan.toFixed(1).replace('.0', '')}</td>
+                            <td class="py-2.5 px-3 text-center border border-[#E2D8C9] ${getCompClass(valTugas)}">${valTugas.toFixed(1).replace('.0', '')}</td>
+                            <td class="py-2.5 px-3 text-center border border-[#E2D8C9] ${getCompClass(valUts)}">${valUts.toFixed(1).replace('.0', '')}</td>
+                            <td class="py-2.5 px-3 text-center border border-[#E2D8C9] ${getCompClass(valUas)}">${valUas.toFixed(1).replace('.0', '')}</td>
+                            <td class="py-2.5 px-3 text-center border border-[#E2D8C9] ${getTotalClass(valTotal)}">${valTotal.toFixed(1).replace('.0', '')}</td>
                         </tr>`;
                 });
 
                 tableContainer.innerHTML = `
                     <table class="w-full text-left modern-table min-w-[650px] bg-white">
                         <thead>
-                            <tr><th colspan="7" class="bg-[#0ba97b] text-white text-center py-3 text-sm sm:text-base font-bold tracking-wide">${group.mataKuliah}</th></tr>
-                            <tr><th colspan="7" class="bg-[#4472c4] text-white text-center py-2 text-xs sm:text-sm font-semibold">${group.dosen}</th></tr>
-                            <tr class="bg-[#4472c4] text-white text-[10px] sm:text-xs font-semibold text-center">
-                                <th class="py-3 px-3 border border-[#6b91d9] w-12">No.</th>
-                                <th class="py-3 px-4 border border-[#6b91d9] min-w-[180px] sticky-col bg-[#4472c4] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.15)] text-left z-20">Nama Mahasiswa</th>
-                                <th class="py-3 px-3 border border-[#6b91d9] w-20">Keaktifan<br>(15)</th>
-                                <th class="py-3 px-3 border border-[#6b91d9] w-20">Tugas (35)</th>
-                                <th class="py-3 px-3 border border-[#6b91d9] w-20">UTS (15)</th>
-                                <th class="py-3 px-3 border border-[#6b91d9] w-20">UAS (35)</th>
-                                <th class="py-3 px-3 border border-[#6b91d9] w-24">Nilai Akhir<br>(100)</th>
+                            <tr><th colspan="7" class="font-serif-display bg-[#68131A] text-white text-center py-3 text-sm sm:text-base font-bold tracking-wide border-[#821B24]">${group.mataKuliah}</th></tr>
+                            <tr><th colspan="7" class="bg-[#855A18] text-white text-center py-2 text-xs sm:text-sm font-semibold border-[#9A6B21]">${group.dosen}</th></tr>
+                            <tr class="bg-[#F3ECE2] text-[#68131A] text-[10px] sm:text-xs font-extrabold text-center">
+                                <th class="py-3 px-3 border border-[#D8CBB8] w-12 text-[#855A18]">No.</th>
+                                <th class="py-3 px-4 border border-[#D8CBB8] min-w-[180px] sticky-col bg-[#F3ECE2] shadow-[2px_0_5px_-2px_rgba(104,19,26,0.12)] text-left z-20">Nama Mahasiswa</th>
+                                <th class="py-3 px-3 border border-[#D8CBB8] w-20">Keaktifan<br><span class="text-[#855A18]">(15)</span></th>
+                                <th class="py-3 px-3 border border-[#D8CBB8] w-20">Tugas<br><span class="text-[#855A18]">(35)</span></th>
+                                <th class="py-3 px-3 border border-[#D8CBB8] w-20">UTS<br><span class="text-[#855A18]">(15)</span></th>
+                                <th class="py-3 px-3 border border-[#D8CBB8] w-20">UAS<br><span class="text-[#855A18]">(35)</span></th>
+                                <th class="py-3 px-3 border border-[#D8CBB8] w-24">Nilai Akhir<br><span class="text-[#855A18]">(100)</span></th>
                             </tr>
                         </thead>
                         <tbody>${rowsHtml}</tbody>

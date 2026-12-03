@@ -3,93 +3,456 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sijillāt | Portal Sertifikat</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#68131A">
+    <title>Tajalliyāt | Portal Sertifikat</title>
+    <link rel="icon" type="image/png" href="tajalliyat.png">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --gold-text: #855A18;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         html { scroll-behavior: smooth; }
-        body { font-family: 'Inter', sans-serif; background-color: #FAFAF7; color: #333; margin: 0; padding: 0; }
-        .container { max-width: 100%; padding: 20px 3%; box-sizing: border-box; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh; }
-        
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #E5E5E5; margin-bottom: 40px; }
-        .logo-area { display: flex; align-items: center; gap: 10px; font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #4A5D43; text-decoration: none; }
-        .logo-circle { width: 30px; height: 30px; background-color: #4A5D43; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
-        .logo-circle::after { content: ''; width: 12px; height: 12px; background-color: #FAFAF7; display: block; }
-        
-        .nav-links { display: flex; gap: 30px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-        .nav-links a { text-decoration: none; color: #888; transition: color 0.3s; }
-        .nav-links a:hover, .nav-links a.active { color: #556B4E; }
-        .nav-search-btn { border: 1px solid #ccc; padding: 10px 20px; border-radius: 20px; font-size: 12px; font-weight: 600; background: transparent; cursor: pointer; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
 
-        .main-grid { display: grid; grid-template-columns: 3fr 1fr; gap: 40px; flex: 1; }
-
-        .hero-section { background-color: #556B4E; border-radius: 16px; padding: 50px 40px; color: #FAFAF7; margin-bottom: 20px; }
-        .hero-tag { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #D1D8CC; margin-bottom: 15px; display: block; }
-        .hero-title { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.3; margin: 0 0 20px 0; }
-        .hero-desc { font-size: 15px; color: #E0E5DC; margin-bottom: 30px; line-height: 1.6; max-width: 90%; }
+        /* KONTAINER UTAMA FULL LAYAR */
+        .container {
+            max-width: 100%;
+            width: 100%;
+            padding: 18px 3.5% 44px 3.5%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
         
-        .search-container { display: flex; flex-direction: column; gap: 15px; }
-        .filter-box, .search-box { width: 100%; padding: 16px 20px; border: none; border-radius: 8px; font-size: 16px; font-family: 'Inter', sans-serif; box-sizing: border-box; outline: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        .filter-box { cursor: pointer; color: #333; background-color: #FAFAF7; }
+        /* HEADER & NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
+        }
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .logo-img {
+            height: 165px;
+            width: auto;
+            max-width: 560px;
+            object-fit: contain;
+            display: block;
+            margin: -18px 0;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #6E6460;
+            transition: color 0.25s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--crimson-dark); }
+        
+        .nav-search-btn {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1.5px solid var(--gold-accent);
+            padding: 9px 20px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .nav-search-btn:hover { background-color: var(--crimson-mid); }
+        .nav-search-btn:active { transform: scale(0.96); }
 
-        .data-section { background-color: #FFFFFF; border-radius: 16px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid #EBEBEB; }
+        /* GRID UTAMA */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 28px;
+            flex: 1;
+            align-items: start;
+        }
+
+        /* HERO BANNER ROYAL CRIMSON & ANTIQUE GOLD */
+        .hero-section {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border-bottom: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 36px 40px;
+            color: #ffffff;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.08);
+        }
+        .hero-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #E8C788;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.22;
+            margin: 0 0 12px 0;
+            color: #ffffff;
+        }
+        .hero-divider {
+            border: none;
+            border-top: 1px solid rgba(232, 199, 136, 0.32);
+            margin: 0 0 14px 0;
+        }
+        .hero-desc {
+            font-size: 14.5px;
+            color: #FAF5EE;
+            margin: 0 0 24px 0;
+            line-height: 1.65;
+            max-width: 92%;
+        }
+        
+        .search-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .filter-box, .search-box {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid rgba(232, 199, 136, 0.55);
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .filter-box { cursor: pointer; font-weight: 500; }
+        .filter-box:focus, .search-box:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(184, 134, 59, 0.28);
+        }
+
+        /* KARTU DATA SERTIFIKAT */
+        .data-section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.06);
+            border: 1px solid var(--border-light);
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0 0 16px 0;
+            padding-left: 12px;
+            border-left: 4.5px solid var(--gold-accent);
+            line-height: 1.25;
+        }
+
         .table-responsive { width: 100%; overflow-x: auto; }
         .table-responsive::-webkit-scrollbar { height: 6px; }
-        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #D4C5B0; border-radius: 10px; }
         
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; display: none; min-width: 500px; }
-        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #F0F0F0; }
-        th { color: #888; font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
-        tr:hover { background-color: #FAFAF7; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-top: 1.8px solid var(--crimson-dark);
+            font-size: 14px;
+            display: none;
+            min-width: 500px;
+        }
+        thead th {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.7px;
+            text-align: left;
+            padding: 11px 14px;
+            border-bottom: 1.2px solid #D8CBB8;
+        }
+        tbody tr {
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background-color 0.18s ease;
+        }
+        tbody tr:hover { background-color: var(--ivory-tint); }
+        tbody td {
+            padding: 13px 14px;
+            text-align: left;
+            vertical-align: middle;
+            color: var(--text-dark);
+        }
         
-        .btn-download { display: inline-block; padding: 8px 16px; background-color: #FAFAF7; color: #556B4E; border: 1px solid #556B4E; text-decoration: none; border-radius: 4px; font-size: 13px; font-weight: 600; transition: all 0.3s; white-space: nowrap; }
-        .btn-download:hover { background-color: #556B4E; color: #FAFAF7; }
-        .btn-disabled { background-color: #f4f4f4; border: 1px solid #ddd; color: #999; cursor: not-allowed; }
-        #loading { text-align: center; font-style: italic; color: #777; padding: 20px; font-size: 14px; }
-        #emptyState { text-align: center; color: #888; font-size: 14px; margin-top: 10px; display: none; }
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 15px;
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1px solid var(--gold-accent);
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .btn-download:hover {
+            background-color: var(--crimson-mid);
+        }
+        .btn-disabled {
+            background-color: var(--ivory-header);
+            border: 1px solid #D4C5B0;
+            color: #8A7F7B;
+            cursor: not-allowed;
+        }
+        .btn-disabled:hover {
+            background-color: var(--ivory-header);
+        }
 
-        .sidebar { background-color: #F3F1EB; border-radius: 16px; padding: 30px; height: fit-content; }
-        .sidebar-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #666; margin-bottom: 25px; border-bottom: 1px solid #E0DED7; padding-bottom: 15px;}
-        .sidebar-item { margin-bottom: 25px; }
-        .sidebar-item span { font-size: 11px; font-weight: 600; color: #556B4E; display: block; margin-bottom: 5px; }
-        .sidebar-item h4 { font-family: 'Playfair Display', serif; font-size: 18px; color: #333; margin: 0; line-height: 1.4; font-weight: 600; }
+        #loading {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 22px 12px;
+            font-size: 14px;
+        }
+        #emptyState {
+            text-align: center;
+            color: var(--text-muted);
+            background-color: var(--ivory-tint);
+            border: 1px dashed #D4C5B0;
+            border-radius: 8px;
+            padding: 20px 16px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* SIDEBAR INFORMASI */
+        .sidebar {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-top: 3px solid var(--crimson-dark);
+            border-radius: 12px;
+            padding: 26px 24px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.05);
+        }
+        .sidebar-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--crimson-dark);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 12px;
+        }
+        .sidebar-item {
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .sidebar-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .sidebar-item span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--gold-text);
+            display: block;
+            margin-bottom: 5px;
+        }
+        .sidebar-item h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            color: var(--text-dark);
+            margin: 0;
+            line-height: 1.42;
+            font-weight: 700;
+        }
         
-        .newsletter-box { background-color: #556B4E; border-radius: 12px; padding: 25px; color: white; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .newsletter-box div span { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
-        .newsletter-box div h4 { margin: 5px 0 0 0; font-family: 'Inter', sans-serif; font-size: 16px; }
-        .arrow-btn { width: 30px; height: 30px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; justify-content: center; align-items: center; flex-shrink: 0;}
+        .newsletter-box {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border: 1.5px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 22px 24px;
+            color: #ffffff;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(104, 19, 26, 0.12);
+        }
+        .newsletter-box div span {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: #E8C788;
+            display: block;
+        }
+        .newsletter-box div h4 {
+            margin: 5px 0 0 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .arrow-btn {
+            width: 34px;
+            height: 34px;
+            border: 1.5px solid var(--gold-accent);
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #E8C788;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
 
-        .footer { text-align: center; padding: 30px 0 10px 0; margin-top: 40px; font-size: 13px; color: #888; border-top: 1px solid #E5E5E5; }
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 24px 0 8px 0;
+            margin-top: 32px;
+            font-size: 12.5px;
+            color: #786F6B;
+            border-top: 1px solid var(--border-subtle);
+        }
 
-        .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-top: 1px solid #E5E5E5; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); border-top-left-radius: 24px; border-top-right-radius: 24px; z-index: 9999; padding: 10px 5px 20px 5px; justify-content: space-around; align-items: center; }
-        .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #A0AAB2; text-decoration: none; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; flex: 1; padding: 10px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-        .bottom-nav-item i { font-size: 20px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.3s; }
-        .bottom-nav-item.active, .bottom-nav-item:hover, .bottom-nav-item:active { color: #556B4E; transform: translateY(-3px); }
-        .bottom-nav-item.active i, .bottom-nav-item:hover i, .bottom-nav-item:active i { background-color: #E0E5DC; color: #556B4E; box-shadow: 0 4px 10px rgba(85, 107, 78, 0.2); }
+        /* MENU BAWAH KHUSUS HP */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -4px 20px rgba(104, 19, 26, 0.08);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+            z-index: 9999;
+            padding: 10px 5px 18px 5px;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #7D736F;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            flex: 1;
+            padding: 8px 0;
+            transition: all 0.25s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bottom-nav-item i {
+            font-size: 19px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.25s;
+        }
+        .bottom-nav-item.active, .bottom-nav-item:hover, .bottom-nav-item:active {
+            color: var(--crimson-dark);
+        }
+        .bottom-nav-item.active i, .bottom-nav-item:hover i, .bottom-nav-item:active i {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+        }
 
-        @media (max-width: 900px) {
-            body { padding-bottom: 90px; } 
+        /* RESPONSIVE LAYAR HP & TABLET */
+        @media screen and (max-width: 900px) {
+            body { padding-bottom: 86px; }
+            .container { padding: 14px 14px 28px 14px; }
             .bottom-nav { display: flex; }
-            .nav-links { display: none; }
-            .nav-search-btn { display: none; }
-            .main-grid { grid-template-columns: 1fr; gap: 25px; }
-            .navbar { padding: 15px 0; margin-bottom: 20px; justify-content: center;}
-            .hero-section { padding: 30px 20px; }
-            .hero-title { font-size: 32px; }
-            .hero-desc { max-width: 100%; font-size: 14px; }
-            .data-section { padding: 20px 15px; }
-            .sidebar { padding: 20px; }
-            .newsletter-box { gap: 15px; }
-            .footer { padding-bottom: 30px; }
+            .nav-links, .nav-search-btn { display: none; }
+            .navbar { justify-content: center; margin-bottom: 16px; }
+            .logo-img { height: 120px; margin: -14px 0; }
+
+            .main-grid { grid-template-columns: 1fr; gap: 22px; }
+            .hero-section { padding: 26px 20px; }
+            .hero-title { font-size: 26px; }
+            .hero-desc { max-width: 100%; font-size: 13.5px; }
+            .data-section { padding: 20px 16px; }
+            .sidebar { padding: 20px 18px; }
         }
     </style>
 </head>
 <body>
 
     <div class="container">
+        <!-- HEADER NAVBAR WEB -->
         <div class="navbar">
             <a href="index.html" class="logo-area">
-                <div class="logo-circle"></div> Sijillāt
+                <img src="tajalliyat.png" alt="Logo Tajalliyat" class="logo-img">
             </a>
             <div class="nav-links">
                 <a href="index.html">Beranda</a>
@@ -98,7 +461,9 @@
                 <a href="pengumuman.html">Pengumuman</a>
                 <a href="spmb.html">INFO SPMB</a>
             </div>
-            <button class="nav-search-btn">CARI INFORMASI</button>
+            <button class="nav-search-btn" onclick="document.getElementById('searchInput').focus()">
+                <i class="fas fa-search"></i> CARI SERTIFIKAT
+            </button>
         </div>
 
         <div class="main-grid">
@@ -106,7 +471,8 @@
                 <div class="hero-section">
                     <span class="hero-tag">Layanan Akademik</span>
                     <h1 class="hero-title">Portal Unduh Sertifikat</h1>
-                    <p class="hero-desc">Pilih kegiatan terlebih dahulu, lalu masukkan nama lengkap Anda untuk mencari sertifikat.</p>
+                    <hr class="hero-divider">
+                    <p class="hero-desc">Pilih kegiatan terlebih dahulu, lalu masukkan nama lengkap Anda untuk mencari dan mengunduh sertifikat.</p>
                     
                     <div class="search-container">
                         <select id="sheetFilter" class="filter-box" onchange="filterTable()">
@@ -117,6 +483,7 @@
                 </div>
 
                 <div class="data-section" id="areaTabel">
+                    <h2 class="section-title">Hasil Pencarian Sertifikat</h2>
                     <div class="table-responsive">
                         <table id="dataTable">
                             <thead>
@@ -149,18 +516,16 @@
             </div>
         </div>
 
-        <div class="footer">
-            &copy; 2026 Abdul Hakim, S.H., M.A.
-        </div>
+        <footer class="footer">
+            2026 — Tajalliyāt · Abdul Hakim, S.H., M.A.
+        </footer>
     </div>
 
     <!-- MENU BAWAH KHUSUS HP -->
-    <div class="bottom-nav">
-        <!-- Active Tab -->
-        <a href="sertifikat.html" class="bottom-nav-item" style="color: #556B4E; transform: translateY(-3px);">
-            <i class="fas fa-certificate" style="background-color: #E0E5DC; color: #556B4E; box-shadow: 0 4px 10px rgba(85, 107, 78, 0.2);"></i><span>Sertifikat</span>
+    <nav class="bottom-nav">
+        <a href="sertifikat.html" class="bottom-nav-item active">
+            <i class="fas fa-certificate"></i><span>Sertifikat</span>
         </a>
-        
         <a href="ujian.html" class="bottom-nav-item">
             <i class="fas fa-file-alt"></i><span>Ujian</span>
         </a>
@@ -168,29 +533,37 @@
             <i class="fas fa-bullhorn"></i><span>Pengumuman</span>
         </a>
         <a href="spmb.html" class="bottom-nav-item">
-            <i class="fas fa-user-graduate"></i><span>SPMB</span>
+            <i class="fas fa-user-graduate"></i><span>INFO SPMB</span>
         </a>
-    </div>
+    </nav>
 
     <script>
-        // URL API Google Web App Baru Anda
+        // URL API Google Web App Anda
         const API_URL = "https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec";
         let timerPencarian; 
 
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         window.onload = function() {
             document.getElementById("loading").style.display = "block";
-            document.getElementById("loading").innerHTML = "Menyinkronkan daftar kegiatan...";
+            document.getElementById("loading").innerHTML = "Menyinkronkan daftar kegiatan dengan database Tajalliyāt...";
             document.getElementById("emptyState").style.display = "none";
             document.getElementById("dataTable").style.display = "none";
             
-            // Fetch API untuk mengambil Daftar Sheet/Kegiatan
             fetch(`${API_URL}?action=getDaftarSheet`, { method: "GET", redirect: "follow" })
                 .then(response => response.json())
                 .then(result => {
                     if(result.status === "success") {
                         susunDropdown(result.data);
                     } else {
-                        document.getElementById("loading").innerHTML = "Gagal memuat kegiatan. " + result.message;
+                        document.getElementById("loading").innerHTML = "Gagal memuat kegiatan. " + escapeHTML(result.message);
                     }
                 })
                 .catch(error => {
@@ -203,7 +576,8 @@
             let filterElement = document.getElementById("sheetFilter");
             filterElement.innerHTML = '<option value="">-- Pilih Kegiatan --</option>'; 
             daftarSheet.forEach(function(nama) {
-                filterElement.innerHTML += '<option value="' + nama + '">' + nama + '</option>';
+                const safeNama = escapeHTML(nama);
+                filterElement.innerHTML += '<option value="' + safeNama + '">' + safeNama + '</option>';
             });
             document.getElementById("loading").style.display = "none";
             document.getElementById("emptyState").style.display = "block";
@@ -251,7 +625,6 @@
             timerPencarian = setTimeout(function() {
                 loadingText.innerHTML = "Sedang mencari data di pangkalan data...";
                 
-                // Fetch API untuk mengambil Data Sertifikat berdasarkan keyword
                 const fetchUrl = `${API_URL}?action=ambilDataSertifikat&sheet=${encodeURIComponent(namaSheetTarget)}&keyword=${encodeURIComponent(kataKunci)}`;
                 
                 fetch(fetchUrl, { method: "GET", redirect: "follow" })
@@ -260,7 +633,7 @@
                         if(result.status === "success") {
                             susunTabel(result.data);
                         } else {
-                            loadingText.innerHTML = "Gagal memuat data. " + result.message;
+                            loadingText.innerHTML = "Gagal memuat data. " + escapeHTML(result.message);
                         }
                     })
                     .catch(error => {
@@ -288,16 +661,16 @@
             }
 
             dataArray.forEach(function(row) {
-                let nama = row[1] ? row[1].toString() : "-";
-                let link = row[2] ? row[2].toString() : "";
-                let kegiatan = document.getElementById("sheetFilter").value; 
+                let nama = escapeHTML(row[1] ? row[1].toString() : "-");
+                let rawLink = row[2] ? row[2].toString().trim() : "";
+                let kegiatan = escapeHTML(document.getElementById("sheetFilter").value); 
 
                 let baris = "<tr>";
                 baris += "<td><strong>" + nama + "</strong></td>";
                 baris += "<td>" + kegiatan + "</td>";
 
-                if (link !== "") {
-                    baris += "<td><a href='" + link + "' class='btn-download' target='_blank'>Unduh PDF</a></td>";
+                if (rawLink !== "") {
+                    baris += "<td><a href='" + escapeHTML(rawLink) + "' class='btn-download' target='_blank' rel='noopener noreferrer'><i class='fas fa-file-pdf'></i> Unduh PDF</a></td>";
                 } else {
                     baris += "<td><a href='#' class='btn-download btn-disabled' onclick='return false;'>Belum Tersedia</a></td>";
                 }

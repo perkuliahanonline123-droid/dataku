@@ -52,31 +52,15 @@
             margin-bottom: 26px;
         }
         .logo-area {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
-            font-family: 'Playfair Display', serif;
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--navy-dark);
             text-decoration: none;
         }
-        .logo-circle {
-            width: 30px;
-            height: 30px;
-            background-color: var(--navy-dark);
-            border: 2px solid var(--copper-accent);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-sizing: border-box;
-        }
-        .logo-circle::after {
-            content: '';
-            width: 10px;
-            height: 10px;
-            background-color: #ffffff;
+        .logo-img {
+            height: 38px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
             display: block;
         }
         
@@ -541,6 +525,7 @@
             .bottom-nav { display: flex; }
             .nav-links, .nav-search-btn { display: none; }
             .navbar { justify-content: center; margin-bottom: 16px; }
+            .logo-img { height: 34px; }
 
             .cv-sheet { padding: 20px 16px; }
             .hero-header {
@@ -821,7 +806,7 @@
         <!-- HEADER NAVBAR WEB -->
         <div class="navbar">
             <a href="index.html" class="logo-area">
-                <div class="logo-circle"></div> Sijillāt
+                <img src="tajalliyat.png" alt="Logo Tajalliyat" class="logo-img">
             </a>
             <div class="nav-links">
                 <a href="sertifikat.html">Sertifikat</a>

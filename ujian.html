@@ -3,89 +3,349 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sijillāt | Portal Ujian</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#68131A">
+    <title>Tajalliyāt | Portal Ujian</title>
+    <link rel="icon" type="image/png" href="tajalliyat.png">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --bronze-dark: #734C12;
+            --bronze-mid: #8C5E18;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --gold-text: #855A18;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         html { scroll-behavior: smooth; overflow-x: hidden; }
-        body { font-family: 'Inter', sans-serif; background-color: #FAFAF7; color: #333; margin: 0; padding: 0; overflow-x: hidden; width: 100%; }
-        .container { max-width: 100%; padding: 20px 3%; box-sizing: border-box; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh; }
-        
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #E5E5E5; margin-bottom: 40px; }
-        .logo-area { display: flex; align-items: center; gap: 10px; font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #4A5D43; text-decoration: none; }
-        .logo-circle { width: 30px; height: 30px; background-color: #4A5D43; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
-        .logo-circle::after { content: ''; width: 12px; height: 12px; background-color: #FAFAF7; display: block; }
-        
-        .nav-links { display: flex; gap: 30px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
-        .nav-links a { text-decoration: none; color: #888; transition: color 0.3s; }
-        .nav-links a:hover, .nav-links a.active { color: #556B4E; }
-        
-        .nav-actions { display: flex; align-items: center; gap: 10px; }
-        .nav-search-btn { border: 1px solid #ccc; padding: 10px 20px; border-radius: 20px; font-size: 12px; font-weight: 600; background: transparent; cursor: pointer; transition: all 0.2s; }
-        .nav-search-btn:hover { border-color: #556B4E; color: #556B4E; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            width: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* KONTAINER UTAMA FULL LAYAR */
+        .container {
+            max-width: 100%;
+            width: 100%;
+            padding: 18px 3.5% 44px 3.5%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER & NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
+        }
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .logo-img {
+            height: 165px;
+            width: auto;
+            max-width: 560px;
+            object-fit: contain;
+            display: block;
+            margin: -18px 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #6E6460;
+            transition: color 0.25s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--crimson-dark); }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-search-btn {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1.5px solid var(--gold-accent);
+            padding: 9px 20px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .nav-search-btn:hover { background-color: var(--crimson-mid); }
+        .nav-search-btn:active { transform: scale(0.96); }
 
         /* TOMBOL PERBARUI DATA DARI SERVER */
-        .btn-refresh-server { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #D1D8CC; background-color: #FFFFFF; color: #556B4E; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-        .btn-refresh-server:hover { background-color: #556B4E; color: #FFFFFF; border-color: #556B4E; transform: rotate(180deg); }
-        .btn-refresh-server:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-refresh-server {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold-accent);
+            background-color: #ffffff;
+            color: var(--crimson-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(104, 19, 26, 0.08);
+        }
+        .btn-refresh-server:hover {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border-color: var(--crimson-dark);
+            transform: rotate(180deg);
+        }
+        .btn-refresh-server:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
 
         /* TOAST NOTIFICATION */
-        #toast-container { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; width: 90%; max-width: 400px; }
-        .toast-item { background: #FFFFFF; border-radius: 14px; padding: 14px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px; pointer-events: auto; transition: all 0.3s ease; opacity: 0; transform: translateY(-15px); }
+        #toast-container {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            width: 90%;
+            max-width: 400px;
+        }
+        .toast-item {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 14px 18px;
+            box-shadow: 0 10px 30px rgba(104, 19, 26, 0.14);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(-15px);
+        }
         .toast-item.show { opacity: 1; transform: translateY(0); }
-        .toast-icon { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
-        .toast-success { background-color: #ECFDF5; color: #059669; }
-        .toast-error { background-color: #FEF2F2; color: #DC2626; }
-        .toast-text { font-size: 13px; font-weight: 600; color: #334155; line-height: 1.4; flex: 1; }
+        .toast-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
+        }
+        .toast-success { background-color: var(--ivory-header); color: var(--gold-text); border: 1px solid #D4C5B0; }
+        .toast-error { background-color: #FBE9EA; color: var(--crimson-dark); border: 1px solid #E8B8BC; }
+        .toast-text { font-size: 13px; font-weight: 600; color: var(--text-dark); line-height: 1.4; flex: 1; }
 
-        .main-grid { display: grid; grid-template-columns: 3fr 1fr; gap: 40px; flex: 1; }
+        /* GRID UTAMA */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 28px;
+            flex: 1;
+            align-items: start;
+        }
 
-        .hero-section { background-color: #556B4E; border-radius: 16px; padding: 50px 40px; color: #FAFAF7; margin-bottom: 20px; }
-        .hero-tag { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #D1D8CC; margin-bottom: 15px; display: block; }
-        .hero-title { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.3; margin: 0 0 20px 0; }
-        .hero-desc { font-size: 15px; color: #E0E5DC; margin-bottom: 30px; line-height: 1.6; max-width: 90%; }
-        
-        .search-box { width: 100%; padding: 16px 20px; border: none; border-radius: 8px; font-size: 16px; font-family: 'Inter', sans-serif; box-sizing: border-box; outline: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        /* HERO BANNER ROYAL CRIMSON & ANTIQUE GOLD */
+        .hero-section {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border-bottom: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 36px 40px;
+            color: #ffffff;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.08);
+        }
+        .hero-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #E8C788;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.22;
+            margin: 0 0 12px 0;
+            color: #ffffff;
+        }
+        .hero-divider {
+            border: none;
+            border-top: 1px solid rgba(232, 199, 136, 0.32);
+            margin: 0 0 14px 0;
+        }
+        .hero-desc {
+            font-size: 14.5px;
+            color: #FAF5EE;
+            margin: 0 0 24px 0;
+            line-height: 1.65;
+            max-width: 92%;
+        }
 
-        .data-section { background-color: #FFFFFF; border-radius: 16px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid #EBEBEB; box-sizing: border-box; max-width: 100%; }
+        .search-box {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid rgba(232, 199, 136, 0.55);
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-box:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(184, 134, 59, 0.28);
+        }
+
+        /* KARTU DATA UJIAN */
+        .data-section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.06);
+            border: 1px solid var(--border-light);
+            max-width: 100%;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0 0 18px 0;
+            padding-left: 12px;
+            border-left: 4.5px solid var(--gold-accent);
+            line-height: 1.25;
+        }
+
         .table-responsive { width: 100%; overflow-x: auto; }
         .table-responsive::-webkit-scrollbar { height: 6px; }
-        .table-responsive::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        
-        th, td { padding: 18px 15px; text-align: left; border-bottom: 1px solid #F0F0F0; vertical-align: middle; }
-        th { color: #888; font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #D4C5B0; border-radius: 10px; }
+
+        th, td {
+            padding: 15px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+            vertical-align: middle;
+        }
+        th {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.7px;
+            border-bottom: 1.2px solid #D8CBB8;
+        }
         tr:last-child td { border-bottom: none; }
-        tr:hover { background-color: #FAFAF7; }
-        
+        tbody tr:hover { background-color: var(--ivory-tint); }
+
         .btn-wrapper { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn-download { padding: 8px 16px; background-color: #FFFFFF; color: #556B4E; border: 1px solid #556B4E; text-decoration: none; border-radius: 4px; font-size: 12px; font-weight: 600; transition: all 0.3s; white-space: nowrap; text-align: center; }
-        .btn-download:hover { background-color: #556B4E; color: #FFFFFF; }
-        .btn-disabled { background-color: #F8F9FA; border: 1px solid #E5E7EB; color: #9CA3AF; padding: 8px 16px; border-radius: 4px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: not-allowed; text-align: center; }
+        .btn-download {
+            padding: 7px 15px;
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1px solid var(--gold-accent);
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .btn-download:hover {
+            background-color: var(--crimson-mid);
+        }
+        .btn-disabled {
+            background-color: var(--ivory-header);
+            border: 1px solid #D4C5B0;
+            color: #8A7F7B;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: not-allowed;
+            text-align: center;
+        }
 
         /* Meta info khusus tampilan HP (disembunyikan di desktop) */
-        .matkul-name { font-size: 15px; font-weight: 700; color: #222; }
+        .matkul-name { font-size: 15px; font-weight: 700; color: var(--text-dark); }
         .mobile-meta { display: none; }
 
         /* =========================================
            DESAIN KARTU SEMESTER & PRODI TERPISAH
            ========================================= */
         .semester-card {
-            border: 1px solid #EAEAEA;
-            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
             margin-bottom: 16px;
-            background-color: #FFFFFF;
+            background-color: #ffffff;
             overflow: hidden;
             transition: all 0.25s ease;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            box-shadow: 0 2px 8px rgba(104, 19, 26, 0.03);
             max-width: 100%;
-            box-sizing: border-box;
         }
         .semester-card:last-child {
             margin-bottom: 0;
         }
         .semester-header {
-            padding: 16px 24px;
-            background-color: #FFFFFF;
+            padding: 16px 22px;
+            background-color: #ffffff;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
@@ -93,30 +353,29 @@
             gap: 16px;
             user-select: none;
             transition: all 0.25s ease;
-            box-sizing: border-box;
         }
         .semester-left {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             min-width: 0;
         }
         .semester-grad-icon {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 18px;
+            font-size: 17px;
             flex-shrink: 0;
             transition: all 0.25s ease;
         }
         .semester-pill {
             font-family: 'Playfair Display', serif;
-            font-size: 17px;
+            font-size: 16.5px;
             font-weight: 700;
-            padding: 8px 20px;
+            padding: 7px 18px;
             border-radius: 999px;
             line-height: 1.2;
             white-space: nowrap;
@@ -124,16 +383,16 @@
         }
         .semester-divider {
             width: 1.5px;
-            height: 28px;
-            background-color: #C4C9C2;
+            height: 26px;
+            background-color: #D4C5B0;
             flex-shrink: 0;
             transition: background-color 0.25s ease;
         }
         .prodi-title {
             font-family: 'Playfair Display', serif;
-            font-size: 19px;
-            font-weight: 600;
-            color: #1A1A1A;
+            font-size: 18.5px;
+            font-weight: 700;
+            color: var(--text-dark);
             margin: 0;
             line-height: 1.3;
             white-space: nowrap;
@@ -142,115 +401,114 @@
         .semester-right {
             display: flex;
             align-items: center;
-            gap: 18px;
+            gap: 16px;
             flex-shrink: 0;
         }
         .matkul-count-badge {
             font-family: 'Inter', sans-serif;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 16px;
             border-radius: 999px;
             white-space: nowrap;
             transition: all 0.25s ease;
         }
         .semester-icon {
-            font-size: 18px;
+            font-size: 16px;
             transition: transform 0.3s ease, color 0.25s ease;
         }
 
-        /* TEMA 1: PENDIDIKAN BAHASA ARAB (HIJAU SAGE) */
+        /* TEMA 1: PENDIDIKAN BAHASA ARAB (ROYAL CRIMSON) */
         .semester-card.theme-pba:hover {
-            border-color: #556B4E;
-            box-shadow: 0 4px 14px rgba(85, 107, 78, 0.1);
+            border-color: var(--crimson-dark);
+            box-shadow: 0 4px 14px rgba(104, 19, 26, 0.1);
         }
         .semester-card.theme-pba .semester-header:hover {
-            background-color: #F6F9F5;
+            background-color: #FCF7F7;
         }
         .semester-card.theme-pba .semester-grad-icon {
-            background-color: #E6EFE3;
-            color: #385E30;
+            background-color: #F6E6E7;
+            color: var(--crimson-dark);
         }
         .semester-card.theme-pba .semester-pill {
-            background-color: #E6EFE3;
-            color: #1A1A1A;
+            background-color: #F6E6E7;
+            color: var(--crimson-dark);
         }
         .semester-card.theme-pba .matkul-count-badge {
-            background-color: #E6EFE3;
-            color: #2E5727;
+            background-color: #F6E6E7;
+            color: var(--crimson-dark);
         }
         .semester-card.theme-pba .semester-icon {
-            color: #2E5727;
+            color: var(--crimson-dark);
         }
         /* Saat Kartu PBA Diklik (Gelap) */
         .semester-card.theme-pba.active {
-            border-color: #556B4E;
+            border-color: var(--crimson-dark);
         }
         .semester-card.theme-pba.active .semester-header {
-            background-color: #556B4E;
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
         }
 
-        /* TEMA 2: AHWAL AL-SYAKHSHIYYAH (BIRU SLATE TEAL) */
+        /* TEMA 2: AHWAL AL-SYAKHSHIYYAH (ANTIQUE BRONZE GOLD) */
         .semester-card.theme-as:hover {
-            border-color: #2B4C5E;
-            box-shadow: 0 4px 14px rgba(43, 76, 94, 0.1);
+            border-color: var(--bronze-dark);
+            box-shadow: 0 4px 14px rgba(115, 76, 18, 0.12);
         }
         .semester-card.theme-as .semester-header:hover {
-            background-color: #F4F8FA;
+            background-color: #FAF6F0;
         }
         .semester-card.theme-as .semester-grad-icon {
-            background-color: #E3EEF2;
-            color: #1F4354;
+            background-color: var(--ivory-header);
+            color: var(--bronze-dark);
         }
         .semester-card.theme-as .semester-pill {
-            background-color: #E3EEF2;
-            color: #1A1A1A;
+            background-color: var(--ivory-header);
+            color: var(--bronze-dark);
         }
         .semester-card.theme-as .matkul-count-badge {
-            background-color: #E3EEF2;
-            color: #1F4354;
+            background-color: var(--ivory-header);
+            color: var(--bronze-dark);
         }
         .semester-card.theme-as .semester-icon {
-            color: #1F4354;
+            color: var(--bronze-dark);
         }
         /* Saat Kartu AS Diklik (Gelap) */
         .semester-card.theme-as.active {
-            border-color: #2B4C5E;
+            border-color: var(--bronze-dark);
         }
         .semester-card.theme-as.active .semester-header {
-            background-color: #2B4C5E;
+            background: linear-gradient(135deg, #63400E 0%, #825616 100%);
         }
 
         /* ELEMEN HEADER SAAT KARTU AKTIF (DIKLIK) */
         .semester-card.active .semester-grad-icon {
             background-color: rgba(255, 255, 255, 0.18);
-            color: #FFFFFF;
+            color: #E8C788;
         }
         .semester-card.active .semester-pill {
             background-color: rgba(255, 255, 255, 0.18);
-            color: #FFFFFF;
+            color: #ffffff;
         }
         .semester-card.active .semester-divider {
-            background-color: rgba(255, 255, 255, 0.35);
+            background-color: rgba(232, 199, 136, 0.45);
         }
         .semester-card.active .prodi-title {
-            color: #FFFFFF;
+            color: #ffffff;
         }
         .semester-card.active .matkul-count-badge {
             background-color: rgba(255, 255, 255, 0.18);
-            color: #FFFFFF;
+            color: #FAF5EE;
         }
         .semester-card.active .semester-icon {
-            color: #FFFFFF;
+            color: #E8C788;
             transform: rotate(180deg);
         }
 
         .semester-body {
             display: none;
-            padding: 4px 24px 18px 24px;
-            background-color: #FFFFFF;
-            border-top: 1px solid #EAEAEA;
-            box-sizing: border-box;
+            padding: 8px 22px 18px 22px;
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-subtle);
         }
         .semester-card.active .semester-body {
             display: block;
@@ -258,82 +516,351 @@
         .semester-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 6px;
+            border-top: 1.5px solid var(--crimson-dark);
+            margin-top: 8px;
             font-size: 14px;
             min-width: 650px;
         }
-        
-        #loading { text-align: center; font-style: italic; color: #777; padding: 20px; font-size: 14px; }
-        #emptyState { text-align: center; color: #888; font-size: 14px; margin-top: 10px; display: none; }
 
-        .sidebar { background-color: #F3F1EB; border-radius: 16px; padding: 30px; height: fit-content; }
-        .sidebar-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #666; margin-bottom: 25px; border-bottom: 1px solid #E0DED7; padding-bottom: 15px;}
-        .sidebar-item { margin-bottom: 25px; }
-        .sidebar-item span { font-size: 11px; font-weight: 600; color: #556B4E; display: block; margin-bottom: 5px; }
-        .sidebar-item h4 { font-family: 'Playfair Display', serif; font-size: 18px; color: #333; margin: 0; line-height: 1.4; font-weight: 600; }
-        
-        .newsletter-box { background-color: #556B4E; border-radius: 12px; padding: 25px; color: white; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; }
-        .newsletter-box div span { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
-        .newsletter-box div h4 { margin: 5px 0 0 0; font-family: 'Inter', sans-serif; font-size: 16px; }
-        .arrow-btn { width: 30px; height: 30px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; display: flex; justify-content: center; align-items: center; flex-shrink: 0;}
+        #loading {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 22px 12px;
+            font-size: 14px;
+        }
+        #emptyState {
+            text-align: center;
+            color: var(--text-muted);
+            background-color: var(--ivory-tint);
+            border: 1px dashed #D4C5B0;
+            border-radius: 8px;
+            padding: 20px 16px;
+            font-size: 14px;
+            display: none;
+        }
 
-        .footer { text-align: center; padding: 30px 0 10px 0; margin-top: 40px; font-size: 13px; color: #888; border-top: 1px solid #E5E5E5; }
+        /* SIDEBAR INFORMASI */
+        .sidebar {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-top: 3px solid var(--crimson-dark);
+            border-radius: 12px;
+            padding: 26px 24px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.05);
+        }
+        .sidebar-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--crimson-dark);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 12px;
+        }
+        .sidebar-item {
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .sidebar-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .sidebar-item span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--gold-text);
+            display: block;
+            margin-bottom: 5px;
+        }
+        .sidebar-item h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            color: var(--text-dark);
+            margin: 0;
+            line-height: 1.42;
+            font-weight: 700;
+        }
 
-        /* KODE CSS MENU BAWAH */
-        .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-top: 1px solid #E5E5E5; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); border-top-left-radius: 24px; border-top-right-radius: 24px; z-index: 9999; padding: 10px 5px 20px 5px; justify-content: space-around; align-items: center; }
-        .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #A0AAB2; text-decoration: none; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s; flex: 1; padding: 10px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-        .bottom-nav-item i { font-size: 20px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.3s; }
+        .newsletter-box {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border: 1.5px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 22px 24px;
+            color: #ffffff;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(104, 19, 26, 0.12);
+        }
+        .newsletter-box div span {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: #E8C788;
+            display: block;
+        }
+        .newsletter-box div h4 {
+            margin: 5px 0 0 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .arrow-btn {
+            width: 34px;
+            height: 34px;
+            border: 1.5px solid var(--gold-accent);
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #E8C788;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
 
-        /* KODE CSS TIMER GAYA BARU */
-        #timerSection { display: flex; justify-content: center; align-items: center; padding: 40px 20px; flex: 1; margin-bottom: 20px; }
-        .timer-card { background-color: #FFFFFF; border-radius: 24px; padding: 50px 40px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.08); border: 1px solid #F3F4F6; max-width: 550px; width: 100%; }
-        
-        .lock-icon-container { width: 80px; height: 80px; background-color: #FEF2F2; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 25px auto; color: #EF4444; font-size: 32px; }
-        
-        .timer-title { font-family: 'Inter', sans-serif; font-size: 26px; font-weight: 900; color: #1E293B; margin: 0 0 10px 0; letter-spacing: -0.5px; }
-        .timer-subtitle { font-size: 16px; color: #475569; font-weight: 500; line-height: 1.6; margin: 0 0 25px 0; }
-        .timer-subtitle strong { color: #1E293B; font-weight: 700; }
-        
-        .countdown-wrapper { display: flex; justify-content: center; align-items: flex-start; gap: 15px; margin-top: 25px; }
-        .cd-box { display: flex; flex-direction: column; align-items: center; }
-        .cd-value { background-color: #FEF2F2; color: #DC2626; font-size: 28px; font-weight: 900; width: 64px; height: 64px; display: flex; justify-content: center; align-items: center; border-radius: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); border: 1px solid #FEE2E2; }
-        .cd-label { font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; margin-top: 8px; letter-spacing: 1.5px; }
-        .cd-colon { font-size: 28px; color: #CBD5E1; font-weight: 900; padding-top: 10px; margin: 0 -5px; }
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 24px 0 8px 0;
+            margin-top: 32px;
+            font-size: 12.5px;
+            color: #786F6B;
+            border-top: 1px solid var(--border-subtle);
+        }
 
-        .btn-reload { background-color: #045844; color: #FFFFFF; padding: 14px 28px; border-radius: 12px; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(4, 88, 68, 0.2); width: 100%; margin-top: 30px; }
-        .btn-reload:hover { background-color: #034233; transform: translateY(-2px); }
+        /* MENU BAWAH KHUSUS HP */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -4px 20px rgba(104, 19, 26, 0.08);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+            z-index: 9999;
+            padding: 10px 5px 18px 5px;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #7D736F;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            flex: 1;
+            padding: 8px 0;
+            transition: all 0.25s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bottom-nav-item i {
+            font-size: 19px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.25s;
+        }
+        .bottom-nav-item.active, .bottom-nav-item:hover, .bottom-nav-item:active {
+            color: var(--crimson-dark);
+        }
+        .bottom-nav-item.active i, .bottom-nav-item:hover i, .bottom-nav-item:active i {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+        }
 
-        .badge-closed { background-color: #F1F5F9; color: #64748B; padding: 8px 24px; border-radius: 999px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; }
+        /* =========================================
+           TIMER / LOCK SCREEN GAYA TAJALLIYAT
+           ========================================= */
+        #timerSection {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 32px 16px;
+            flex: 1;
+            margin-bottom: 20px;
+        }
+        .timer-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 44px 36px;
+            text-align: center;
+            box-shadow: 0 10px 36px rgba(104, 19, 26, 0.08);
+            border: 1px solid var(--border-light);
+            border-top: 4px solid var(--crimson-dark);
+            max-width: 540px;
+            width: 100%;
+        }
 
-        #pageLoadingIndicator { text-align: center; padding: 100px 20px; font-size: 16px; color: #6B7280; flex: 1; }
+        .lock-icon-container {
+            width: 78px;
+            height: 78px;
+            background-color: #FBE9EA;
+            border: 2px solid var(--gold-accent);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 22px auto;
+            color: var(--crimson-dark);
+            font-size: 30px;
+        }
+
+        .timer-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0 0 10px 0;
+        }
+        .timer-subtitle {
+            font-size: 15px;
+            color: var(--text-muted);
+            font-weight: 500;
+            line-height: 1.65;
+            margin: 0 0 22px 0;
+        }
+        .timer-subtitle strong {
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .countdown-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 14px;
+            margin-top: 22px;
+        }
+        .cd-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .cd-value {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(104, 19, 26, 0.06);
+            border: 1.5px solid var(--gold-accent);
+        }
+        .cd-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--gold-text);
+            text-transform: uppercase;
+            margin-top: 8px;
+            letter-spacing: 1.5px;
+        }
+        .cd-colon {
+            font-size: 26px;
+            color: var(--gold-accent);
+            font-weight: 900;
+            padding-top: 12px;
+            margin: 0 -4px;
+        }
+
+        .btn-reload {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            padding: 13px 26px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1.5px solid var(--gold-accent);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(104, 19, 26, 0.18);
+            width: 100%;
+            margin-top: 26px;
+        }
+        .btn-reload:hover {
+            background-color: var(--crimson-mid);
+            transform: translateY(-2px);
+        }
+
+        .badge-closed {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            border: 1px solid #D4C5B0;
+            padding: 9px 24px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        #pageLoadingIndicator {
+            text-align: center;
+            padding: 90px 20px;
+            font-size: 15px;
+            color: var(--text-muted);
+            flex: 1;
+        }
 
         /* =========================================
            RESPONSIVE TABLET & HP
            ========================================= */
-        @media (max-width: 900px) {
-            body { padding-bottom: 90px; } 
+        @media screen and (max-width: 900px) {
+            body { padding-bottom: 86px; }
+            .container { padding: 14px 14px 28px 14px; }
             .bottom-nav { display: flex; }
-            .nav-links { display: none; }
-            .nav-search-btn { display: none; }
-            .main-grid { grid-template-columns: 1fr; gap: 25px; }
-            .navbar { padding: 15px 0; margin-bottom: 20px; justify-content: space-between; }
-            .hero-section { padding: 30px 20px; }
-            .hero-title { font-size: 32px; }
-            .hero-desc { max-width: 100%; font-size: 14px; }
-            .data-section { padding: 16px 14px; }
-            .sidebar { padding: 20px; }
-            .newsletter-box { gap: 15px; }
-            .footer { padding-bottom: 30px; }
-            
-            .timer-card { padding: 35px 20px; }
+            .nav-links, .nav-search-btn { display: none; }
+            .navbar { justify-content: space-between; margin-bottom: 16px; }
+            .logo-img { height: 120px; margin: -14px 0; }
+
+            .main-grid { grid-template-columns: 1fr; gap: 22px; }
+            .hero-section { padding: 26px 20px; }
+            .hero-title { font-size: 26px; }
+            .hero-desc { max-width: 100%; font-size: 13.5px; }
+            .data-section { padding: 20px 16px; }
+            .sidebar { padding: 20px 18px; }
+
+            .timer-card { padding: 32px 20px; }
             .countdown-wrapper { gap: 10px; }
             .cd-value { font-size: 24px; width: 56px; height: 56px; }
             .cd-colon { font-size: 24px; }
         }
 
-        /* TAMPILAN KHUSUS HP (GAMBAR 1 & GAMBAR 2) */
-        @media (max-width: 768px) {
-            /* --- GAMBAR 1: Header Kartu (Kiri: Semester di atas Prodi 1 baris, Kanan: Jumlah Matkul) --- */
+        /* TAMPILAN KHUSUS HP UNTUK KARTU SEMESTER & TABEL */
+        @media screen and (max-width: 768px) {
             .semester-header {
                 padding: 14px 16px;
                 gap: 10px;
@@ -372,9 +899,8 @@
                 font-size: 15px;
             }
 
-            /* --- GAMBAR 2: Isi Kartu Dikunci Lebarnya (Kiri: Matkul, Prodi, Dosen | Kanan: UTS & UAS) --- */
             .semester-body {
-                padding: 2px 14px 10px 14px;
+                padding: 4px 14px 10px 14px;
             }
             .table-responsive {
                 overflow-x: hidden;
@@ -385,6 +911,7 @@
                 width: 100% !important;
                 display: block;
                 margin-top: 0;
+                border-top: none;
             }
             .semester-table thead {
                 display: none;
@@ -399,9 +926,8 @@
                 align-items: center;
                 gap: 12px;
                 padding: 14px 0;
-                border-bottom: 1px solid #F0F0F0;
+                border-bottom: 1px solid var(--border-subtle);
                 width: 100%;
-                box-sizing: border-box;
             }
             .semester-table tr:last-child {
                 border-bottom: none;
@@ -419,14 +945,13 @@
             }
             .semester-table td.col-aksi {
                 flex-shrink: 0;
-                width: 112px;
+                width: 114px;
             }
 
-            /* Kiri: Bahasa Indonesia (agak besar & gelap), Prodi & Dosen (kecil & kurang gelap) */
             .matkul-name {
-                font-size: 15px;
+                font-size: 14.5px;
                 font-weight: 700;
-                color: #1E293B;
+                color: var(--text-dark);
                 line-height: 1.35;
                 word-wrap: break-word;
             }
@@ -436,19 +961,18 @@
             }
             .mobile-prodi {
                 font-size: 12px;
-                font-weight: 500;
-                color: #64748B;
+                font-weight: 600;
+                color: var(--gold-text);
                 line-height: 1.35;
             }
             .mobile-dosen {
                 font-size: 12px;
                 font-weight: 400;
-                color: #64748B;
+                color: var(--text-muted);
                 line-height: 1.35;
                 margin-top: 1px;
             }
 
-            /* Kanan: Tombol Soal UTS di atas & Soal UAS di bawah */
             .semester-table td.col-aksi .btn-wrapper {
                 display: flex;
                 flex-direction: column;
@@ -459,7 +983,6 @@
             .semester-table td.col-aksi .btn-disabled {
                 display: block;
                 width: 100%;
-                box-sizing: border-box;
                 padding: 7px 8px;
                 font-size: 11.5px;
             }
@@ -472,9 +995,10 @@
     <div id="toast-container"></div>
 
     <div class="container">
+        <!-- HEADER NAVBAR WEB -->
         <div class="navbar">
             <a href="index.html" class="logo-area">
-                <div class="logo-circle"></div> Sijillāt
+                <img src="tajalliyat.png" alt="Logo Tajalliyat" class="logo-img">
             </a>
             <div class="nav-links">
                 <a href="index.html">Beranda</a>
@@ -487,14 +1011,16 @@
                 <button id="btnRefresh" onclick="refreshData()" class="btn-refresh-server" title="Perbarui Data dari Server (Berlaku untuk Semua Perangkat)">
                     <i class="fas fa-sync-alt"></i>
                 </button>
-                <button class="nav-search-btn">CARI INFORMASI</button>
+                <button class="nav-search-btn" onclick="document.getElementById('searchInput').focus()">
+                    <i class="fas fa-search"></i> CARI UJIAN
+                </button>
             </div>
         </div>
 
         <!-- Indikator Loading Awal -->
         <div id="pageLoadingIndicator">
-            <i class="fas fa-circle-notch fa-spin fa-2x" style="color: #4A5D43; margin-bottom: 15px; display: block;"></i>
-            Memeriksa jadwal akses portal...
+            <i class="fas fa-circle-notch fa-spin fa-2x" style="color: #68131A; margin-bottom: 15px; display: block;"></i>
+            Memeriksa jadwal akses portal Tajalliyāt...
         </div>
 
         <!-- SECTION TIMER / LOCK SCREEN -->
@@ -517,15 +1043,17 @@
                 <div class="hero-section">
                     <span class="hero-tag">Layanan Akademik</span>
                     <h1 class="hero-title">Portal Tautan Ujian</h1>
+                    <hr class="hero-divider">
                     <p class="hero-desc">Pilih kartu semester dan program studi di bawah ini untuk melihat daftar mata kuliah dan tautan ujian, atau gunakan kolom pencarian untuk mempersempit berdasarkan Mata Kuliah atau Dosen.</p>
                     
                     <input type="text" id="searchInput" class="search-box" placeholder="Ketik Mata Kuliah, Dosen, atau Program Studi..." oninput="filterTableClient()">
                 </div>
 
                 <div class="data-section" id="areaTabel">
+                    <h2 class="section-title">Daftar Semester &amp; Program Studi</h2>
                     <!-- Wadah Kartu per Semester & Program Studi -->
                     <div id="semesterContainer"></div>
-                    <div id="loading"><i class="fas fa-spinner fa-spin"></i> Memuat jadwal ujian...</div>
+                    <div id="loading"><i class="fas fa-spinner fa-spin"></i> Memuat jadwal ujian dari database Tajalliyāt...</div>
                     <div id="emptyState">Jadwal ujian saat ini belum tersedia.</div>
                 </div>
             </div>
@@ -544,30 +1072,26 @@
             </div>
         </div>
 
-        <div class="footer">
-            &copy; 2026 Abdul Hakim, S.H., M.A.
-        </div>
+        <footer class="footer">
+            2026 — Tajalliyāt · Abdul Hakim, S.H., M.A.
+        </footer>
     </div>
 
     <!-- MENU BAWAH KHUSUS HP -->
-    <div class="bottom-nav">
+    <nav class="bottom-nav">
         <a href="sertifikat.html" class="bottom-nav-item">
-            <i class="fas fa-certificate"></i>
-            <span>Sertifikat</span>
+            <i class="fas fa-certificate"></i><span>Sertifikat</span>
         </a>
-        <a href="ujian.html" class="bottom-nav-item" style="color: #556B4E; transform: translateY(-3px);">
-            <i class="fas fa-file-alt" style="background-color: #E0E5DC; color: #556B4E; box-shadow: 0 4px 10px rgba(85, 107, 78, 0.2);"></i>
-            <span>Ujian</span>
+        <a href="ujian.html" class="bottom-nav-item active">
+            <i class="fas fa-file-alt"></i><span>Ujian</span>
         </a>
         <a href="pengumuman.html" class="bottom-nav-item">
-            <i class="fas fa-bullhorn"></i>
-            <span>Pengumuman</span>
+            <i class="fas fa-bullhorn"></i><span>Pengumuman</span>
         </a>
         <a href="spmb.html" class="bottom-nav-item">
-            <i class="fas fa-user-graduate"></i>
-            <span>SPMB</span>
+            <i class="fas fa-user-graduate"></i><span>INFO SPMB</span>
         </a>
-    </div>
+    </nav>
 
     <script>
         // URL API Google Web App Anda
@@ -584,6 +1108,15 @@
         const KEY_EXAM_CACHE = "sijillat_exam_data_cache";
         const KEY_GLOBAL_VERSION = "sijillat_global_cache_version";
 
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function showToast(type, message) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -595,7 +1128,7 @@
                 <div class="toast-icon ${statusClass}">
                     <i class="fas ${iconClass}"></i>
                 </div>
-                <div class="toast-text">${message}</div>
+                <div class="toast-text">${escapeHTML(message)}</div>
             `;
             container.appendChild(toast);
 
@@ -791,7 +1324,7 @@
                     .catch(error => {
                         document.getElementById('pageLoadingIndicator').style.display = 'none';
                         document.getElementById('timerSection').style.display = 'flex';
-                        document.getElementById('timerMessage').innerHTML = `<span style="color:#EF4444;">Gagal menghubungi server. Periksa koneksi Anda.</span>`;
+                        document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Gagal menghubungi server. Periksa koneksi Anda.</span>`;
                     });
             }
         }
@@ -809,7 +1342,7 @@
                     
                     if (isNaN(bukaDate.getTime()) || isNaN(tutupDate.getTime())) {
                         document.getElementById('timerSection').style.display = 'flex';
-                        document.getElementById('timerMessage').innerHTML = `<span style="color:#EF4444;">Format tanggal tidak dikenali.</span>`;
+                        document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Format tanggal tidak dikenali.</span>`;
                         return;
                     }
 
@@ -820,7 +1353,7 @@
                 }
             } else {
                 document.getElementById('timerSection').style.display = 'flex';
-                document.getElementById('timerMessage').innerHTML = `<span style="color:#EF4444;">Error API: Pastikan Script di-Deploy Ulang.</span>`;
+                document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Error API: Pastikan Script di-Deploy Ulang.</span>`;
             }
         }
 
@@ -831,6 +1364,8 @@
             const container = document.getElementById('countdownContainer');
             const targetTime = bukaDate.getTime();
             const endTime = tutupDate.getTime();
+            const safeBuka = escapeHTML(bukaStr);
+            const safeTutup = escapeHTML(tutupStr);
 
             function update() {
                 const now = new Date().getTime();
@@ -839,7 +1374,7 @@
                     document.getElementById('timerSection').style.display = 'flex';
                     document.getElementById('mainGridArea').style.display = 'none';
                     
-                    document.getElementById('timerMessage').innerHTML = `Portal ujian belum dibuka.<br>Jadwal akses: <strong>${bukaStr}</strong> s.d. <strong>${tutupStr}</strong>.`;
+                    document.getElementById('timerMessage').innerHTML = `Portal ujian belum dibuka.<br>Jadwal akses: <strong>${safeBuka}</strong> s.d. <strong>${safeTutup}</strong>.`;
                     
                     const distance = targetTime - now;
                     
@@ -883,7 +1418,7 @@
                     document.getElementById('timerSection').style.display = 'flex';
                     document.getElementById('mainGridArea').style.display = 'none';
                     
-                    document.getElementById('timerMessage').innerHTML = `Mohon maaf, portal telah ditutup.<br>Periode akses: <strong>${bukaStr}</strong> s.d. <strong>${tutupStr}</strong>.`;
+                    document.getElementById('timerMessage').innerHTML = `Mohon maaf, portal telah ditutup.<br>Periode akses: <strong>${safeBuka}</strong> s.d. <strong>${safeTutup}</strong>.`;
                     
                     container.innerHTML = `
                         <div class="badge-closed">
@@ -1048,18 +1583,22 @@
                 // Bedakan tema warna antara Ahwal Al-Syakhshiyyah (theme-as) dan Pendidikan Bahasa Arab (theme-pba)
                 let isAhwal = grup.prodi.toLowerCase().includes("ahwal");
                 let themeClass = isAhwal ? "theme-as" : "theme-pba";
-                let prodiColor = isAhwal ? "#2B4C5E" : "#556B4E";
+                let prodiColor = isAhwal ? "#734C12" : "#68131A";
 
                 let rowsHTML = "";
                 daftarMatkul.forEach(function(row) {
-                    let matkul = row[2] ? row[2].toString() : "-";
-                    let dosen = row[5] ? row[5].toString() : "-";
-                    let prodi = row[7] ? row[7].toString() : "-";
+                    let matkul = escapeHTML(row[2] ? row[2].toString() : "-");
+                    let dosen = escapeHTML(row[5] ? row[5].toString() : "-");
+                    let prodi = escapeHTML(row[7] ? row[7].toString() : "-");
                     let linkUTS = row[9] ? row[9].toString().trim() : "";
                     let linkUAS = row[10] ? row[10].toString().trim() : "";
 
-                    let btnUTS = (linkUTS !== "" && linkUTS !== "#N/A") ? `<a href="${linkUTS}" class="btn-download" target="_blank">Soal UTS</a>` : `<span class="btn-disabled">UTS Belum Ada</span>`;
-                    let btnUAS = (linkUAS !== "" && linkUAS !== "#N/A") ? `<a href="${linkUAS}" class="btn-download" target="_blank">Soal UAS</a>` : `<span class="btn-disabled">UAS Belum Ada</span>`;
+                    let btnUTS = (linkUTS !== "" && linkUTS !== "#N/A")
+                        ? `<a href="${escapeHTML(linkUTS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UTS</a>`
+                        : `<span class="btn-disabled">UTS Belum Ada</span>`;
+                    let btnUAS = (linkUAS !== "" && linkUAS !== "#N/A")
+                        ? `<a href="${escapeHTML(linkUAS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UAS</a>`
+                        : `<span class="btn-disabled">UAS Belum Ada</span>`;
 
                     rowsHTML += `
                         <tr>
@@ -1072,7 +1611,7 @@
                             </td>
                             <td class="col-prodi-dosen">
                                 <span style="color:${prodiColor}; font-size:13px; font-weight:700;">${prodi}</span><br>
-                                <span style="font-size:13px; color:#888; display: inline-block; margin-top: 2px;">${dosen}</span>
+                                <span style="font-size:13px; color:#574E4B; display: inline-block; margin-top: 2px;">${dosen}</span>
                             </td>
                             <td class="col-aksi">
                                 <div class="btn-wrapper">${btnUTS} ${btnUAS}</div>
@@ -1088,9 +1627,9 @@
                                 <div class="semester-grad-icon">
                                     <i class="fas fa-graduation-cap"></i>
                                 </div>
-                                <span class="semester-pill">${grup.semester}</span>
+                                <span class="semester-pill">${escapeHTML(grup.semester)}</span>
                                 <span class="semester-divider"></span>
-                                <h3 class="prodi-title">${grup.prodi}</h3>
+                                <h3 class="prodi-title">${escapeHTML(grup.prodi)}</h3>
                             </div>
                             <div class="semester-right">
                                 <span class="matkul-count-badge">${daftarMatkul.length} Mata Kuliah</span>
@@ -1103,7 +1642,7 @@
                                     <thead>
                                         <tr>
                                             <th>Mata Kuliah</th>
-                                            <th>Program Studi & Dosen</th>
+                                            <th>Program Studi &amp; Dosen</th>
                                             <th>Link Pengerjaan</th>
                                         </tr>
                                     </thead>

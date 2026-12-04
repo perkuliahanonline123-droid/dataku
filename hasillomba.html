@@ -501,7 +501,7 @@
                 size: A4 landscape;
                 margin: 12mm 14mm 14mm 14mm;
                 @bottom-left {
-                    content: "2026 — Tajalliyāt · Pengumuman Hasil Lomba";
+                    content: "2026 — Dataku · Pengumuman Hasil Lomba";
                     font-family: 'Inter', sans-serif;
                     font-size: 8.5pt;
                     color: #6E6460;
@@ -670,7 +670,7 @@
 
                 <div id="loading" class="loading-container">
                     <div class="spinner"></div>
-                    <div class="loading-text">Menyinkronkan data peringkat dengan database Tajalliyāt...</div>
+                    <div class="loading-text">Menyinkronkan data peringkat dengan database Dataku...</div>
                 </div>
 
                 <!-- WRAPPER KONTEN UTAMA -->
@@ -716,7 +716,7 @@
         </main>
 
         <footer class="footer">
-            2026 — Tajalliyāt · Abdul Hakim, S.H., M.A.
+            2026 — Dataku · Abdul Hakim, S.H., M.A.
         </footer>
     </div>
 
@@ -758,7 +758,7 @@
                     const judulEl = document.getElementById("judulLomba");
                     if (result.nama_lomba) {
                         judulEl.innerText = result.nama_lomba;
-                        document.title = `Tajalliyāt | ${result.nama_lomba}`;
+                        document.title = `Dataku | ${result.nama_lomba}`;
                     } else {
                         judulEl.innerText = "Peringkat & Hasil Lomba";
                     }

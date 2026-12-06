@@ -271,7 +271,7 @@
 </div>
 
 <script>
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbxJUSKkzN6Fxmcop515yaIY5kBTUK_NukMFNbWldDigGG_LAPZifOntHEunKaaGV2jwfQ/exec';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbwjwVOXCIGn_d4I1ZxmjoJQY9i48hvs7BRYCSyB4f9Y9GtnCUUrEa4q4YFlr6a2lxkw/exec';
 
   const inputKamera = document.getElementById('inputKamera');
   const inputUpload = document.getElementById('inputUpload');

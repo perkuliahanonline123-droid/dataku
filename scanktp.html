@@ -341,7 +341,7 @@
       const sharpDataUrl = await compressFast(file, 1400, 0.85);
       const sharpBase64 = sharpDataUrl.split(',')[1];
 
-      setStatus('loading', '⏳ Membaca data KTP...', true);
+      setStatus('loading', '⏳ Mohon tunggu sebentar...', true);
 
       const res = await fetchWithTimeout(GAS_URL, {
         method: 'POST',

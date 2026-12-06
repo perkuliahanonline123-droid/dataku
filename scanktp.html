@@ -103,12 +103,6 @@
       color: #854d0e;
       border: 1px solid #fde047;
     }
-    .status-success {
-      display: block;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
     .status-error {
       display: block;
       background: #fee2e2;
@@ -271,7 +265,7 @@
 </div>
 
 <script>
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbwjwVOXCIGn_d4I1ZxmjoJQY9i48hvs7BRYCSyB4f9Y9GtnCUUrEa4q4YFlr6a2lxkw/exec';
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbxJUSKkzN6Fxmcop515yaIY5kBTUK_NukMFNbWldDigGG_LAPZifOntHEunKaaGV2jwfQ/exec';
 
   const inputKamera = document.getElementById('inputKamera');
   const inputUpload = document.getElementById('inputUpload');
@@ -296,8 +290,16 @@
     }
   }
 
+  function hideStatus() {
+    stopTimer();
+    statusBox.style.display = 'none';
+    statusBox.className = 'status-box';
+    statusBox.textContent = '';
+  }
+
   function setStatus(type, msg, withTimer = false) {
     stopTimer();
+    statusBox.style.display = 'block';
     statusBox.className = 'status-box status-' + type;
     if (withTimer) {
       let sec = 1;
@@ -339,7 +341,7 @@
       const sharpDataUrl = await compressFast(file, 1400, 0.85);
       const sharpBase64 = sharpDataUrl.split(',')[1];
 
-      setStatus('loading', '⏳ Membaca KTP & memproses arsip otomatis...', true);
+      setStatus('loading', '⏳ Membaca data KTP...', true);
 
       const res = await fetchWithTimeout(GAS_URL, {
         method: 'POST',
@@ -353,26 +355,21 @@
 
       const result = await res.json();
 
-      if (result.data) {
-        fields.forEach(key => {
-          const el = document.getElementById(key);
-          if (el && result.data[key] !== undefined) {
-            el.value = result.data[key];
-          }
-        });
-      }
-
       if (result.status === 'success') {
-        setStatus('success', '✅ ' + result.message);
+        hideStatus();
+        if (result.data) {
+          fields.forEach(key => {
+            const el = document.getElementById(key);
+            if (el && result.data[key] !== undefined) {
+              el.value = result.data[key];
+            }
+          });
+        }
       } else {
-        setStatus('error', '❌ ' + result.message);
+        setStatus('error', '❌ Gagal membaca KTP. Silakan coba lagi.');
       }
     } catch (err) {
-      if (err.name === 'AbortError') {
-        setStatus('error', '❌ Waktu proses habis. Silakan periksa koneksi internet dan ulangi.');
-      } else {
-        setStatus('error', '❌ Gagal terhubung ke server: ' + err.message);
-      }
+      setStatus('error', '❌ Terjadi kesalahan saat memproses KTP. Silakan coba lagi.');
     } finally {
       e.target.value = '';
     }
@@ -382,11 +379,10 @@
   inputUpload.addEventListener('change', handleFileSelect);
 
   btnReset.addEventListener('click', () => {
-    stopTimer();
+    hideStatus();
     formKTP.reset();
     previewImg.src = '';
     previewWrap.style.display = 'none';
-    statusBox.style.display = 'none';
   });
 
   function compressFast(file, maxWidth, quality) {

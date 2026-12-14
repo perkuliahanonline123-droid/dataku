@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#68131A">
+    <meta name="robots" content="noindex">
+    <title>Halaman tidak ditemukan | Dataku</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --ivory-tint: #F8F4EE;
+            --gold-accent: #B8863B;
+            --border-light: #E2D8C9;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .card {
+            width: 100%;
+            max-width: 560px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            box-shadow: 0 18px 48px rgba(104, 19, 26, 0.08);
+            padding: 38px 30px 34px;
+            text-align: center;
+        }
+        .logo {
+            display: block;
+            height: 96px;
+            width: auto;
+            margin: 0 auto 6px;
+        }
+        .code {
+            font-family: 'Playfair Display', serif;
+            font-size: 74px;
+            line-height: 1;
+            color: var(--crimson-dark);
+            letter-spacing: 2px;
+            margin: 10px 0 4px;
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: var(--crimson-dark);
+            margin: 0 0 10px;
+        }
+        p {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.65;
+            margin: 0 auto 26px;
+            max-width: 42ch;
+        }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        a.btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        a.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(104,19,26,.16); }
+        a.primary {
+            background: var(--crimson-dark);
+            color: #FFFFFF;
+        }
+        a.secondary {
+            background: var(--ivory-tint);
+            color: var(--crimson-dark);
+            border: 1px solid var(--border-light);
+        }
+        .divider {
+            width: 56px;
+            height: 3px;
+            background: var(--gold-accent);
+            border-radius: 2px;
+            margin: 0 auto 22px;
+        }
+        footer {
+            margin-top: 26px;
+            font-size: 12px;
+            color: #8A807C;
+            text-align: center;
+        }
+        @media (max-width: 480px) {
+            .card { padding: 30px 20px 26px; }
+            .logo { height: 74px; }
+            .code { font-size: 58px; }
+            h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <img src="logo.webp" alt="Logo Dataku" class="logo" width="465" height="330">
+        <div class="code">404</div>
+        <div class="divider"></div>
+        <h1>Halaman tidak ditemukan</h1>
+        <p>Alamat yang Anda buka tidak tersedia, sudah dipindahkan, atau salah ketik. Silakan kembali ke beranda untuk melanjutkan.</p>
+        <div class="actions">
+            <a href="index.html" class="btn primary">Kembali ke Beranda</a>
+            <a href="pengumuman.html" class="btn secondary">Lihat Pengumuman</a>
+        </div>
+    </main>
+    <footer>Dataku &middot; Abdul Hakim, S.H., M.A.</footer>
+</body>
+</html>

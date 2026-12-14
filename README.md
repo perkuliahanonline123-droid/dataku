@@ -1,0 +1,67 @@
+# Dataku
+
+Situs statis pribadi Abdul Hakim, S.H., M.A. — profil (CV), pengumuman, sertifikat, hasil lomba, dan portal akademik (SPMB, ujian, input nilai).
+
+Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, dilayani langsung oleh Vercel.
+
+## Struktur
+
+| File | Isi |
+|---|---|
+| `index.html` | Profil / CV |
+| `pengumuman.html` | Pengumuman & jurnal |
+| `spmb.html` | Cek kelulusan SPMB berdasarkan ID pendaftar |
+| `sertifikat.html` | Daftar sertifikat |
+| `hasillomba.html` | Pengumuman hasil lomba |
+| `ujian.html` | Portal ujian |
+| `inputnilai.html` | Input nilai per mata kuliah |
+| `scanktp.html` | Scan & arsip KTP (OCR) |
+| `404.html` | Halaman error kustom |
+| `manifest.json` | Metadata PWA (nama, ikon, warna) |
+| `robots.txt` | Aturan crawler |
+| `sitemap.xml` | Daftar URL untuk mesin pencari |
+
+Aset gambar: `logo.webp`, `fotoprofil.webp`, `favicon.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.
+
+## Sumber data
+
+Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Google Apps Script, yang membaca/menulis Google Sheets.
+
+| Halaman | Endpoint (Apps Script) | Action |
+|---|---|---|
+| `spmb.html` | `AKfycbzX…` | `ambilDataSPMB` |
+| `ujian.html` | `AKfycbzX…` | `ambilDataTimer`, `ambilSemuaDataUjian`, `cek_versi` |
+| `pengumuman.html` | `AKfycbzX…` | `ambilSemuaDataPengumuman` |
+| `sertifikat.html` | `AKfycbzX…` | `ambilDataSertifikat` |
+| `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
+| `hasillomba.html` | `AKfycbwx…` | data hasil lomba |
+| `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
+
+URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
+
+## Menambah pengumuman
+
+1. Buka spreadsheet sumber yang dibaca endpoint `ambilSemuaDataPengumuman`.
+2. Tambahkan satu baris baru dengan urutan kolom yang sama seperti baris sebelumnya.
+3. Simpan. Halaman akan menampilkan data baru saat dibuka ulang (tidak perlu deploy).
+
+## Deploy
+
+- Hosting: **Vercel**, terhubung ke repo ini. Setiap push ke `main` otomatis ter-deploy ke produksi; branch lain menghasilkan preview URL.
+- Domain produksi: <https://dataku.vercel.app>
+- Rollback: buka dashboard Vercel → Deployments → pilih deploy sebelumnya → *Promote to Production*, atau `git revert` lalu push.
+
+## Preview lokal
+
+```bash
+python3 -m http.server 4321
+# lalu buka http://127.0.0.1:4321/
+```
+
+Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
+
+## Catatan keamanan
+
+- Endpoint Apps Script dapat dipanggil siapa pun yang tahu URL-nya. Endpoint yang menulis data (simpan nilai, `scan_and_save`) **belum memiliki autentikasi** dan perlu ditambahkan token sebelum dipakai lebih luas.
+- `inputnilai.html` dan `scanktp.html` sengaja diblokir dari mesin pencari lewat `robots.txt`, tetapi itu bukan pengamanan akses.
+- Data pribadi di halaman profil (nomor telepon, alamat, NUPTK) memang ditampilkan atas permintaan pemilik situs; repo ini bersifat publik.

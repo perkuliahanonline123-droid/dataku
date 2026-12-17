@@ -64,7 +64,8 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 
 ## Aplikasi Insya'
 
-- Halaman: `insya.html` — form NIM, Nama, Kelas/Prodi + kotak tulis Arab (RTL).
+- Halaman: `insya.html` — form NIM (opsional), Nama, Semester + kotak tulis Arab (RTL).
+- Draf tersimpan otomatis di `localStorage` perangkat (teks, identitas, dan metrik ketikan) sehingga pengerjaan bisa dicicil meski HP mati atau internet putus; draf dihapus setelah berhasil dikirim.
 - Minimal kata dihitung di browser (penunjuk kekurangan kata) **dan** dihitung ulang di server saat submit.
 - Copy-paste, drag-lepas, klik kanan diblokir di kotak tulis; setiap percobaan dicatat dan dikirim sebagai `meta.jumlahPaste`.
 - Deteksi AI/Google Translate bersifat heuristik (skor kecurigaan + catatan) untuk ditinjau admin, bukan penolakan otomatis.

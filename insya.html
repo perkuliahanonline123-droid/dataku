@@ -224,6 +224,8 @@
         .counter-num.ok { color: #14633F; }
         .copy-note { display: inline-flex; align-items: center; gap: 7px; }
         .copy-note i { color: var(--gold-solid); }
+        .draft-note { display: inline-flex; align-items: center; gap: 7px; color: #14633F; font-weight: 600; }
+        .draft-note i { color: #1E7A4E; }
 
         /* ALERT */
         .alert {
@@ -394,16 +396,16 @@
             <div class="body">
                 <div class="identity">
                     <div class="field">
-                        <label for="inpNim">NIM</label>
-                        <input id="inpNim" type="text" inputmode="numeric" autocomplete="off" placeholder="Nomor Induk Mahasiswa" maxlength="40">
+                        <label for="inpNim">NIM <span style="text-transform:none;letter-spacing:0;font-weight:600;color:#8A807C">(opsional)</span></label>
+                        <input id="inpNim" type="text" inputmode="numeric" autocomplete="off" placeholder="Nomor Induk Mahasiswa — boleh kosong" maxlength="40">
                     </div>
                     <div class="field">
                         <label for="inpNama">Nama Lengkap</label>
                         <input id="inpNama" type="text" autocomplete="off" placeholder="Nama lengkap" maxlength="120">
                     </div>
                     <div class="field">
-                        <label for="inpKelas">Kelas / Prodi</label>
-                        <input id="inpKelas" type="text" autocomplete="off" placeholder="Contoh: PAI 3A" maxlength="120">
+                        <label for="inpSemester">Semester</label>
+                        <input id="inpSemester" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 3" maxlength="20">
                     </div>
                 </div>
 
@@ -421,14 +423,16 @@
                 <div class="editor-foot">
                     <span>Jumlah kata: <span class="counter-num" id="wordCount">0</span> / <span id="minWords">700</span></span>
                     <span class="copy-note"><i class="fa-solid fa-ban"></i> Copy-paste dilarang — tulisan harus diketik sendiri</span>
+                    <span class="draft-note"><i class="fa-solid fa-cloud-arrow-up"></i> <span id="draftStatusText">Draf tersimpan otomatis di perangkat ini</span></span>
                 </div>
 
                 <div class="alert" id="alertBox" role="alert"></div>
 
                 <div class="submit-row">
                     <div class="hint">
-                        Tombol kirim aktif setelah jumlah kata memenuhi batas minimal dan identitas terisi.
-                        Satu NIM hanya dapat mengirim satu kali.
+                        Tombol kirim aktif setelah jumlah kata memenuhi batas minimal, Nama, dan Semester terisi.
+                        NIM opsional; bila diisi, satu NIM hanya dapat mengirim satu kali. Tulisan Anda tersimpan
+                        otomatis sebagai draf di perangkat ini, jadi bisa dicicil meski HP mati atau internet putus.
                     </div>
                     <button class="primary" id="btnSubmit" type="button" disabled>
                         <i class="fa-solid fa-paper-plane"></i> <span id="btnSubmitText">Kirim Insya'</span>
@@ -471,6 +475,9 @@
     let sedangKirim = false;
     let timerCountdown = null;
     let batasLewat = false;
+    const DRAFT_KEY = 'dataku_insya_draft_v1';
+    let timerDraft = null;
+    let draftSudahDicek = false;
 
     const $ = function (id) { return document.getElementById(id); };
     const el = {
@@ -480,7 +487,8 @@
         closedTitle: $('closedTitle'), closedText: $('closedText'),
         taskTitle: $('taskTitle'),
         badgeDeadline: $('badgeDeadline'), badgeMin: $('badgeMin'), badgeCountdown: $('badgeCountdown'),
-        inpNim: $('inpNim'), inpNama: $('inpNama'), inpKelas: $('inpKelas'),
+        inpNim: $('inpNim'), inpNama: $('inpNama'), inpSemester: $('inpSemester'),
+        draftStatusText: $('draftStatusText'),
         teks: $('teksInsya'), wordStatus: $('wordStatus'), wordStatusText: $('wordStatusText'),
         progressFill: $('progressFill'), wordCount: $('wordCount'), minWords: $('minWords'),
         alertBox: $('alertBox'), btnSubmit: $('btnSubmit'), btnSubmitText: $('btnSubmitText'),
@@ -543,7 +551,7 @@
 
     // ====== STATUS FORM ======
     function identitasLengkap() {
-        return el.inpNim.value.trim() !== '' && el.inpNama.value.trim() !== '' && el.inpKelas.value.trim() !== '';
+        return el.inpNama.value.trim() !== '' && el.inpSemester.value.trim() !== '';
     }
 
     function perbaruiKata() {
@@ -636,17 +644,96 @@
     el.teks.addEventListener('input', function () {
         catatKetukan(el.teks.value);
         perbaruiKata();
+        jadwalSimpanDraft();
     });
 
-    [el.inpNim, el.inpNama, el.inpKelas].forEach(function (inp) {
-        inp.addEventListener('input', perbaruiTombol);
+    [el.inpNim, el.inpNama, el.inpSemester].forEach(function (inp) {
+        inp.addEventListener('input', function () { perbaruiTombol(); jadwalSimpanDraft(); });
     });
 
-    window.addEventListener('beforeunload', function (ev) {
-        if (!dikirim && el.teks.value.trim().length > 20) {
-            ev.preventDefault();
-            ev.returnValue = '';
+    // ====== DRAF OTOMATIS (localStorage) ======
+    function ambilDraft() {
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+    }
+
+    function hapusDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* abaikan */ }
+    }
+
+    function tampilStatusDraft(ts) {
+        if (!el.draftStatusText) return;
+        if (!ts) { el.draftStatusText.textContent = 'Draf tersimpan otomatis di perangkat ini'; return; }
+        const d = new Date(ts);
+        const p = function (n) { return ('0' + n).slice(-2); };
+        el.draftStatusText.textContent = 'Draf tersimpan ' + p(d.getHours()) + '.' + p(d.getMinutes()) + '.' + p(d.getSeconds());
+    }
+
+    function simpanDraft() {
+        if (!cfg || dikirim) return;
+        const data = {
+            judul: cfg.judul,
+            teks: el.teks.value,
+            nim: el.inpNim.value,
+            nama: el.inpNama.value,
+            semester: el.inpSemester.value,
+            jumlahPaste: jumlahPaste,
+            jumlahKetukan: jumlahKetukan,
+            charSebelumnya: charSebelumnya,
+            waktuMulai: waktuMulai,
+            waktuTerakhir: waktuTerakhir,
+            durasiAktifMs: durasiAktifMs,
+            tersimpan: Date.now()
+        };
+        try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+            tampilStatusDraft(data.tersimpan);
+        } catch (e) { /* penyimpanan penuh / diblokir */ }
+    }
+
+    function jadwalSimpanDraft() {
+        if (timerDraft) clearTimeout(timerDraft);
+        timerDraft = setTimeout(function () { timerDraft = null; simpanDraft(); }, 400);
+    }
+
+    function terapkanDraft(d) {
+        el.teks.value = d.teks || '';
+        el.inpNim.value = d.nim || '';
+        el.inpNama.value = d.nama || '';
+        el.inpSemester.value = d.semester || '';
+        jumlahPaste = Math.max(0, Number(d.jumlahPaste) || 0);
+        jumlahKetukan = Math.max(0, Number(d.jumlahKetukan) || 0);
+        charSebelumnya = Number(d.charSebelumnya);
+        if (!(charSebelumnya >= 0)) charSebelumnya = (d.teks || '').length;
+        waktuMulai = Number(d.waktuMulai) || 0;
+        waktuTerakhir = Number(d.waktuTerakhir) || 0;
+        durasiAktifMs = Math.max(0, Number(d.durasiAktifMs) || 0);
+        perbaruiKata();
+        tampilStatusDraft(d.tersimpan);
+    }
+
+    function pulihkanDraft() {
+        if (draftSudahDicek) return;
+        draftSudahDicek = true;
+        const d = ambilDraft();
+        if (!d) { tampilStatusDraft(null); return; }
+        const adaIsi = (d.teks && String(d.teks).trim() !== '') || d.nim || d.nama || d.semester;
+        if (!adaIsi) { hapusDraft(); tampilStatusDraft(null); return; }
+        if (d.judul && cfg.judul && d.judul !== cfg.judul) {
+            const muat = window.confirm('Ada draf dari tugas sebelumnya dengan judul berbeda.\n\nOK = muat draf lama, Cancel = mulai baru.');
+            if (!muat) { hapusDraft(); tampilStatusDraft(null); return; }
         }
+        terapkanDraft(d);
+        tampilAlert('Draf tersimpan ditemukan dan dilanjutkan otomatis. Anda dapat melanjutkan tulisan tanpa mengulang dari awal.', 'info');
+        setTimeout(sembunyiAlert, 7000);
+    }
+
+    window.addEventListener('beforeunload', function () { simpanDraft(); });
+    window.addEventListener('pagehide', function () { simpanDraft(); });
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') simpanDraft();
     });
 
     // ====== MUAT INFO ======
@@ -695,6 +782,7 @@
 
         if (pertama) {
             tampilkan('form');
+            pulihkanDraft();
             perbaruiKata();
             if (timerCountdown) clearInterval(timerCountdown);
             perbaruiCountdown();
@@ -710,7 +798,7 @@
         if (sedangKirim || dikirim || !cfg) return;
         const nim = el.inpNim.value.trim();
         const nama = el.inpNama.value.trim();
-        const kelas = el.inpKelas.value.trim();
+        const semester = el.inpSemester.value.trim();
         const teks = el.teks.value;
 
         const kata = hitungKata(teks);
@@ -718,8 +806,8 @@
             tampilAlert('Insya belum memenuhi batas minimal. Kurang ' + (cfg.minimalKata - kata) + ' kata lagi.', 'error');
             return;
         }
-        if (!nim || !nama || !kelas) {
-            tampilAlert('Lengkapi NIM, Nama Lengkap, dan Kelas/Prodi terlebih dahulu.', 'error');
+        if (!nama || !semester) {
+            tampilAlert('Lengkapi Nama Lengkap dan Semester terlebih dahulu (NIM boleh kosong).', 'error');
             return;
         }
         sembunyiAlert();
@@ -728,7 +816,8 @@
 
         const payload = {
             action: 'submit',
-            nim: nim, nama: nama, kelas: kelas, teks: teks,
+            nim: nim, nama: nama, semester: semester, kelas: semester, /* kelas: kompatibilitas versi lama */
+            teks: teks,
             meta: metaSaatIni()
         };
 
@@ -764,13 +853,15 @@
 
     function tampilkanSukses(res) {
         if (timerCountdown) clearInterval(timerCountdown);
+        hapusDraft();
         tampilkan('success');
         el.successText.textContent = 'Terima kasih, ' + el.inpNama.value.trim() + '. Insya\' Anda telah tersimpan.';
         el.successMeta.innerHTML = '';
-        const items = [
-            'NIM: ' + el.inpNim.value.trim(),
-            'Jumlah kata: ' + (res.jumlahKata || jumlahKata)
-        ];
+        const items = [];
+        if (el.inpNim.value.trim()) items.push('NIM: ' + el.inpNim.value.trim());
+        items.push('Nama: ' + el.inpNama.value.trim());
+        items.push('Semester: ' + el.inpSemester.value.trim());
+        items.push('Jumlah kata: ' + (res.jumlahKata || jumlahKata));
         items.forEach(function (t) {
             const s = document.createElement('span');
             s.textContent = t;

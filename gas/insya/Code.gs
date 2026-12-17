@@ -35,7 +35,7 @@ const PENGATURAN_AWAL = [
 ];
 
 const HEADER_JAWABAN = [
-  'Waktu Kirim', 'NIM', 'Nama', 'Kelas/Prodi', 'Judul Tugas', 'Jumlah Kata',
+  'Waktu Kirim', 'NIM', 'Nama', 'Semester', 'Judul Tugas', 'Jumlah Kata',
   'Durasi Total (detik)', 'Durasi Aktif (detik)', 'Jumlah Ketukan', 'Jumlah Paste',
   'Skor Kecurigaan', 'Catatan Deteksi', 'Status Tinjau', 'Info Perangkat', 'Teks Insya'
 ];
@@ -89,6 +89,8 @@ function pastikanStruktur_() {
     shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
     shJ.setFrozenRows(1);
     shJ.setColumnWidth(15, 600);
+  } else if (String(shJ.getRange(1, 4).getValue()).trim() === 'Kelas/Prodi') {
+    shJ.getRange(1, 4).setValue('Semester');
   }
   return { shP: shP, shJ: shJ };
 }
@@ -238,14 +240,13 @@ function prosesKirim_(body) {
     return { status: 'error', code: 'TUTUP', message: cfg.alasan || 'Pengiriman sedang ditutup.' };
   }
 
-  const nama  = bersihkan_(body.nama, 120);
-  const nim   = bersihkan_(body.nim, 40);
-  const kelas = bersihkan_(body.kelas, 120);
-  const teks  = normalTeks_(body.teks);
+  const nama     = bersihkan_(body.nama, 120);
+  const nim      = bersihkan_(body.nim, 40);          // opsional
+  const semester = bersihkan_(body.semester !== undefined ? body.semester : body.kelas, 60);
+  const teks     = normalTeks_(body.teks);
 
-  if (nim === '')  return { status: 'error', code: 'VALIDASI', message: 'NIM wajib diisi.' };
-  if (nama === '') return { status: 'error', code: 'VALIDASI', message: 'Nama wajib diisi.' };
-  if (kelas === '') return { status: 'error', code: 'VALIDASI', message: 'Kelas/Prodi wajib diisi.' };
+  if (nama === '')     return { status: 'error', code: 'VALIDASI', message: 'Nama wajib diisi.' };
+  if (semester === '') return { status: 'error', code: 'VALIDASI', message: 'Semester wajib diisi.' };
   if (teks.length > MAKS_KARAKTER) return { status: 'error', code: 'VALIDASI', message: 'Teks terlalu panjang.' };
 
   const jumlahKata = hitungKata_(teks);
@@ -259,8 +260,8 @@ function prosesKirim_(body) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    // Satu NIM satu kiriman (admin dapat menghapus baris bila ingin mengizinkan kirim ulang)
-    if (shJ.getLastRow() > 1) {
+    // Satu NIM satu kiriman bila NIM diisi (NIM kosong tidak dicek ganda)
+    if (nim !== '' && shJ.getLastRow() > 1) {
       const daftarNim = shJ.getRange(2, 2, shJ.getLastRow() - 1, 1).getValues();
       for (let i = 0; i < daftarNim.length; i++) {
         if (String(daftarNim[i][0]).trim().toLowerCase() === nim.toLowerCase()) {
@@ -273,7 +274,7 @@ function prosesKirim_(body) {
     const analisis = analisisKecurigaan_(teks, body.meta, jumlahKata);
     const baris = [
       Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'),
-      nim, nama, kelas, cfg.judul, jumlahKata,
+      nim || '-', nama, semester, cfg.judul, jumlahKata,
       Math.round(Number(body.meta && body.meta.durasiDetik) || 0),
       Math.round(Number(body.meta && body.meta.durasiAktifDetik) || 0),
       Math.max(0, Math.round(Number(body.meta && body.meta.jumlahKetukan) || 0)),

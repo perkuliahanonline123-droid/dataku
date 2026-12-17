@@ -16,6 +16,7 @@ Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, 
 | `ujian.html` | Portal ujian |
 | `inputnilai.html` | Input nilai per mata kuliah |
 | `scanktp.html` | Scan & arsip KTP (OCR) |
+| `insya.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |
 | `404.html` | Halaman error kustom |
 | `manifest.json` | Metadata PWA (nama, ikon, warna) |
 | `robots.txt` | Aturan crawler |
@@ -36,6 +37,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
 | `hasillomba.html` | `AKfycbwx…` | data hasil lomba |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
+| `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminUpdate`, `adminDaftar`, `adminDetail` |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 
@@ -59,6 +61,15 @@ python3 -m http.server 4321
 ```
 
 Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
+
+## Aplikasi Insya'
+
+- Halaman: `insya.html` — form NIM, Nama, Kelas/Prodi + kotak tulis Arab (RTL).
+- Minimal kata dihitung di browser (penunjuk kekurangan kata) **dan** dihitung ulang di server saat submit.
+- Copy-paste, drag-lepas, klik kanan diblokir di kotak tulis; setiap percobaan dicatat dan dikirim sebagai `meta.jumlahPaste`.
+- Deteksi AI/Google Translate bersifat heuristik (skor kecurigaan + catatan) untuk ditinjau admin, bukan penolakan otomatis.
+- Sumber Apps Script ada di `gas/insya/Code.gs`. Sheet `Pengaturan` dan `Jawaban` dibuat otomatis.
+- Admin mengubah `Judul`, `Status` (BUKA/TUTUP), `Deadline`, `MinimalKata` langsung di sheet `Pengaturan`, atau lewat endpoint `adminUpdate` dengan token dari fungsi `siapkanAdmin()`.
 
 ## Catatan keamanan
 

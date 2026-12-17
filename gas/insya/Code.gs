@@ -1,0 +1,400 @@
+/**
+ * ============================================================
+ *  INSYA' — Aplikasi Menulis Insya' Bahasa Arab
+ *  Google Apps Script (standalone, di-deploy sebagai Web App)
+ *
+ *  Spreadsheet : https://docs.google.com/spreadsheets/d/1SV_Ym53q-2gAGZyKYTDxjSOX5PKUle9QkJS-3M8yUVw/edit
+ *  Sheet dibuat otomatis saat pertama kali dijalankan:
+ *    - "Pengaturan" : Judul, Status (BUKA/TUTUP), Deadline, MinimalKata
+ *    - "Jawaban"    : hasil kiriman peserta + data deteksi
+ *
+ *  Endpoint (JSON):
+ *    GET  ?action=getInfo
+ *    POST {action:"submit", nama, nim, kelas, teks, meta}
+ *    POST {action:"adminUpdate", token, judul?, status?, deadline?, minimalKata?}
+ *    POST {action:"adminDaftar", token}
+ *    POST {action:"adminDetail", token, nim}
+ *
+ *  Catatan: deteksi AI / Google Translate di sini bersifat HEURISTIK
+ *  (sinyal untuk ditinjau admin), bukan penentu otomatis.
+ * ============================================================
+ */
+
+const SPREADSHEET_ID    = '1SV_Ym53q-2gAGZyKYTDxjSOX5PKUle9QkJS-3M8yUVw';
+const SHEET_PENGATURAN  = 'Pengaturan';
+const SHEET_JAWABAN     = 'Jawaban';
+const TZ                = 'Asia/Jakarta';
+const TOKEN_PROP        = 'ADMIN_TOKEN';
+const MAKS_KARAKTER     = 40000;
+
+const PENGATURAN_AWAL = [
+  ['Judul',       "Menulis Insya' Bahasa Arab", 'Judul tugas yang tampil di halaman peserta'],
+  ['Status',      'BUKA',                        'BUKA atau TUTUP (admin bisa menutup kapan saja)'],
+  ['Deadline',    '2026-12-20 23:59',            'Batas akhir pengumpulan, waktu WIB (format: YYYY-MM-DD HH:mm)'],
+  ['MinimalKata', '700',                         'Jumlah kata minimal agar bisa dikirim'],
+];
+
+const HEADER_JAWABAN = [
+  'Waktu Kirim', 'NIM', 'Nama', 'Kelas/Prodi', 'Judul Tugas', 'Jumlah Kata',
+  'Durasi Total (detik)', 'Durasi Aktif (detik)', 'Jumlah Ketukan', 'Jumlah Paste',
+  'Skor Kecurigaan', 'Catatan Deteksi', 'Status Tinjau', 'Info Perangkat', 'Teks Insya'
+];
+
+/* ============================ ROUTING ============================ */
+
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) || 'getInfo';
+    if (action === 'getInfo') return json_(infoPublik_());
+    return json_({ status: 'error', message: 'Aksi tidak dikenal: ' + action });
+  } catch (err) {
+    return json_({ status: 'error', message: String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    let body = {};
+    try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
+    catch (_) { return json_({ status: 'error', message: 'Format data tidak valid (harus JSON).' }); }
+
+    const action = String(body.action || '');
+    if (action === 'submit')      return json_(prosesKirim_(body));
+    if (action === 'adminUpdate') return json_(adminUpdate_(body));
+    if (action === 'adminDaftar') return json_(adminDaftar_(body));
+    if (action === 'adminDetail') return json_(adminDetail_(body));
+    return json_({ status: 'error', message: 'Aksi tidak dikenal: ' + action });
+  } catch (err) {
+    return json_({ status: 'error', message: String(err) });
+  }
+}
+
+/* ============================ PENGATURAN ============================ */
+
+function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
+
+function pastikanStruktur_() {
+  const ss = ss_();
+  let shP = ss.getSheetByName(SHEET_PENGATURAN);
+  if (!shP) {
+    shP = ss.insertSheet(SHEET_PENGATURAN);
+    shP.getRange(1, 1, 1, 3).setValues([['Kunci', 'Nilai', 'Keterangan']]).setFontWeight('bold');
+    shP.getRange(2, 1, PENGATURAN_AWAL.length, 3).setValues(PENGATURAN_AWAL);
+    shP.setColumnWidth(1, 150); shP.setColumnWidth(2, 300); shP.setColumnWidth(3, 420);
+    shP.setFrozenRows(1);
+  }
+  let shJ = ss.getSheetByName(SHEET_JAWABAN);
+  if (!shJ) {
+    shJ = ss.insertSheet(SHEET_JAWABAN);
+    shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
+    shJ.setFrozenRows(1);
+    shJ.setColumnWidth(15, 600);
+  }
+  return { shP: shP, shJ: shJ };
+}
+
+function bacaPengaturan_() {
+  const { shP } = pastikanStruktur_();
+  const nilai = shP.getRange(2, 1, Math.max(shP.getLastRow() - 1, 0), 2).getValues();
+  const peta = {};
+  nilai.forEach(function (r) { if (r[0]) peta[String(r[0]).trim()] = r[1]; });
+
+  const judul       = String(peta['Judul'] || "Menulis Insya' Bahasa Arab").trim();
+  const statusSheet = String(peta['Status'] || 'BUKA').trim().toUpperCase();
+  const minimalKata = Math.max(1, Number(peta['MinimalKata']) || 700);
+  const deadline    = parseWaktu_(peta['Deadline']) || parseWaktu_('2026-12-20 23:59');
+  const sekarang    = new Date();
+
+  let bolehKirim = true, alasan = '';
+  if (statusSheet === 'TUTUP') { bolehKirim = false; alasan = 'Tugas sudah ditutup oleh admin.'; }
+  else if (sekarang.getTime() > deadline.getTime()) { bolehKirim = false; alasan = 'Waktu pengerjaan sudah berakhir.'; }
+
+  return {
+    judul: judul,
+    status: statusSheet,
+    minimalKata: minimalKata,
+    deadline: deadline,
+    deadlineTeks: formatTanggalIndo_(deadline) + ' WIB',
+    bolehKirim: bolehKirim,
+    alasan: alasan,
+  };
+}
+
+function infoPublik_() {
+  const c = bacaPengaturan_();
+  return {
+    status: 'success',
+    judul: c.judul,
+    statusTugas: c.status,
+    minimalKata: c.minimalKata,
+    deadline: c.deadline.toISOString(),
+    deadlineTeks: c.deadlineTeks,
+    bolehKirim: c.bolehKirim,
+    alasan: c.alasan,
+    waktuServer: new Date().toISOString(),
+  };
+}
+
+function parseWaktu_(nilai) {
+  if (!nilai) return null;
+  if (nilai instanceof Date) return nilai;
+  const s = String(nilai).trim().replace('T', ' ');
+  const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ ](\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const rapi = m[1] + '-' + pad2_(m[2]) + '-' + pad2_(m[3]) + ' ' + pad2_(m[4]) + ':' + m[5];
+  try { return Utilities.parseDate(rapi, TZ, 'yyyy-MM-dd HH:mm'); } catch (_) { return null; }
+}
+
+function pad2_(n) { return ('0' + n).slice(-2); }
+
+/* ============================ HITUNG KATA ARAB ============================ */
+
+/**
+ * Menghitung kata bahasa Arab:
+ *  - harakat (fathah, kasrah, dhammah, sukun, tasydid, dll.) diabaikan
+ *  - hanya deretan huruf Arab yang dihitung (tanda baca & angka tidak)
+ */
+function hitungKata_(teks) {
+  if (!teks) return 0;
+  const bersih = String(teks)
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')   // harakat & tanda waqaf kecil
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' '); // karakter tak terlihat
+  const kata = bersih.match(/[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]+/g);
+  return kata ? kata.length : 0;
+}
+
+/* ============================ DETEKSI (HEURISTIK) ============================ */
+
+function analisisKecurigaan_(teks, meta, jumlahKata) {
+  const catatan = [];
+  let skor = 0;
+  const m = meta || {};
+
+  const jumlahPaste   = Math.max(0, Number(m.jumlahPaste) || 0);
+  const jumlahKetukan = Math.max(0, Number(m.jumlahKetukan) || 0);
+  const durasiTotal   = Math.max(0, Number(m.durasiDetik) || 0);
+  const durasiAktif   = Math.max(0, Number(m.durasiAktifDetik) || 0);
+  const karakter      = String(teks).replace(/\s/g, '').length;
+
+  // 1. Percobaan tempel (paste) — frontend memblokir, tapi tetap dilaporkan
+  if (jumlahPaste > 0) {
+    skor += 60;
+    catatan.push('Terdeteksi percobaan tempel (paste) ' + jumlahPaste + '×');
+  }
+
+  // 2. Jumlah ketukan jauh lebih sedikit dari jumlah karakter → teks muncul tanpa diketik
+  if (karakter > 0 && jumlahKetukan < karakter * 0.5) {
+    skor += 40;
+    catatan.push('Jumlah ketukan (' + jumlahKetukan + ') jauh lebih sedikit daripada karakter (' + karakter + ')');
+  }
+
+  // 3. Kecepatan mengetik tidak wajar (> 60 kata/menit)
+  const menitAktif = durasiAktif / 60;
+  if (menitAktif > 0.1 && jumlahKata / menitAktif > 60) {
+    skor += 25;
+    catatan.push('Kecepatan mengetik sangat tinggi: ' + Math.round(jumlahKata / menitAktif) + ' kata/menit');
+  }
+
+  // 4. Selesai terlalu cepat
+  if (durasiTotal > 0 && durasiTotal < 180) {
+    skor += 20;
+    catatan.push('Durasi pengerjaan kurang dari 3 menit');
+  }
+
+  // 5. Karakter tak terlihat (zero-width) — sering muncul pada teks hasil salin
+  const takTerlihat = (String(teks).match(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g) || []).length;
+  if (takTerlihat > 0) {
+    skor += 20;
+    catatan.push('Terdapat ' + takTerlihat + ' karakter tak terlihat (zero-width)');
+  }
+
+  // 6. Banyak huruf Latin padahal tugas berbahasa Arab
+  const latin = (String(teks).match(/[A-Za-z]/g) || []).length;
+  if (karakter > 0 && latin > karakter * 0.05) {
+    skor += 10;
+    catatan.push('Memuat cukup banyak huruf Latin (' + latin + ' karakter)');
+  }
+
+  // 7. Keragaman kosakata sangat tinggi (indikasi teks jadi, bukan tulisan sendiri)
+  const pecahan = String(teks).split(/\s+/).filter(Boolean);
+  const unik = new Set(pecahan.map(function (w) { return w.replace(/[\u064B-\u065F]/g, ''); })).size;
+  if (jumlahKata >= 300 && unik / jumlahKata > 0.75) {
+    skor += 10;
+    catatan.push('Keragaman kosakata sangat tinggi (' + Math.round(unik / jumlahKata * 100) + '%)');
+  }
+
+  skor = Math.min(100, skor);
+  const statusTinjau = skor >= 60 ? 'PERLU DITINJAU' : (skor >= 30 ? 'PERHATIKAN' : 'WAJAR');
+  if (!catatan.length) catatan.push('Tidak ada sinyal mencurigakan');
+
+  return { skor: skor, statusTinjau: statusTinjau, catatan: catatan.join('; ') };
+}
+
+/* ============================ KIRIM JAWABAN ============================ */
+
+function prosesKirim_(body) {
+  const cfg = bacaPengaturan_();
+  if (!cfg.bolehKirim) {
+    return { status: 'error', code: 'TUTUP', message: cfg.alasan || 'Pengiriman sedang ditutup.' };
+  }
+
+  const nama  = bersihkan_(body.nama, 120);
+  const nim   = bersihkan_(body.nim, 40);
+  const kelas = bersihkan_(body.kelas, 120);
+  const teks  = normalTeks_(body.teks);
+
+  if (nim === '')  return { status: 'error', code: 'VALIDASI', message: 'NIM wajib diisi.' };
+  if (nama === '') return { status: 'error', code: 'VALIDASI', message: 'Nama wajib diisi.' };
+  if (kelas === '') return { status: 'error', code: 'VALIDASI', message: 'Kelas/Prodi wajib diisi.' };
+  if (teks.length > MAKS_KARAKTER) return { status: 'error', code: 'VALIDASI', message: 'Teks terlalu panjang.' };
+
+  const jumlahKata = hitungKata_(teks);
+  if (jumlahKata < cfg.minimalKata) {
+    const kurang = cfg.minimalKata - jumlahKata;
+    return { status: 'error', code: 'KURANG_KATA', jumlahKata: jumlahKata,
+             message: 'Insya belum memenuhi batas minimal. Kurang ' + kurang + ' kata lagi (' + jumlahKata + '/' + cfg.minimalKata + ').' };
+  }
+
+  const { shJ } = pastikanStruktur_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    // Satu NIM satu kiriman (admin dapat menghapus baris bila ingin mengizinkan kirim ulang)
+    if (shJ.getLastRow() > 1) {
+      const daftarNim = shJ.getRange(2, 2, shJ.getLastRow() - 1, 1).getValues();
+      for (let i = 0; i < daftarNim.length; i++) {
+        if (String(daftarNim[i][0]).trim().toLowerCase() === nim.toLowerCase()) {
+          return { status: 'error', code: 'SUDAH_ADA',
+                   message: 'NIM ' + nim + ' sudah pernah mengirim jawaban. Hubungi admin bila perlu mengirim ulang.' };
+        }
+      }
+    }
+
+    const analisis = analisisKecurigaan_(teks, body.meta, jumlahKata);
+    const baris = [
+      Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'),
+      nim, nama, kelas, cfg.judul, jumlahKata,
+      Math.round(Number(body.meta && body.meta.durasiDetik) || 0),
+      Math.round(Number(body.meta && body.meta.durasiAktifDetik) || 0),
+      Math.max(0, Math.round(Number(body.meta && body.meta.jumlahKetukan) || 0)),
+      Math.max(0, Math.round(Number(body.meta && body.meta.jumlahPaste) || 0)),
+      analisis.skor, analisis.catatan, analisis.statusTinjau,
+      bersihkan_(body.meta && body.meta.perangkat, 200) || '-',
+      teks,
+    ];
+    shJ.appendRow(baris);
+
+    return { status: 'success', message: 'Insya berhasil dikirim.', jumlahKata: jumlahKata, skor: analisis.skor };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ============================ ADMIN ============================ */
+
+/** Jalankan sekali dari editor untuk membuat token admin. Lihat Log hasilnya. */
+function siapkanAdmin() {
+  const props = PropertiesService.getScriptProperties();
+  let token = props.getProperty(TOKEN_PROP);
+  if (!token) {
+    token = Utilities.getUuid().replace(/-/g, '').slice(0, 10).toUpperCase();
+    props.setProperty(TOKEN_PROP, token);
+  }
+  Logger.log('Token admin INSYA: ' + token);
+  return token;
+}
+
+function tokenValid_(body) {
+  const asli = PropertiesService.getScriptProperties().getProperty(TOKEN_PROP) || '';
+  return asli !== '' && String((body && body.token) || '') === asli;
+}
+
+function adminUpdate_(body) {
+  if (!tokenValid_(body)) return { status: 'error', code: 'AKSES', message: 'Token admin salah.' };
+  const { shP } = pastikanStruktur_();
+  const data = shP.getRange(2, 1, Math.max(shP.getLastRow() - 1, 0), 2).getValues();
+
+  function set(kunci, nilai) {
+    for (let i = 0; i < data.length; i++) {
+      if (String(data[i][0]).trim() === kunci) {
+        shP.getRange(i + 2, 2).setValue(nilai);
+        return true;
+      }
+    }
+    shP.appendRow([kunci, nilai, '']);
+    return true;
+  }
+
+  if (body.judul !== undefined)       set('Judul', String(body.judul).trim());
+  if (body.status !== undefined)      set('Status', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
+  if (body.minimalKata !== undefined) set('MinimalKata', Math.max(1, Number(body.minimalKata) || 700));
+  if (body.deadline !== undefined) {
+    const dt = parseWaktu_(body.deadline);
+    if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format deadline harus YYYY-MM-DD HH:mm (WIB).' };
+    set('Deadline', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+  }
+  return infoPublik_();
+}
+
+function adminDaftar_(body) {
+  if (!tokenValid_(body)) return { status: 'error', code: 'AKSES', message: 'Token admin salah.' };
+  const { shJ } = pastikanStruktur_();
+  if (shJ.getLastRow() <= 1) return { status: 'success', data: [] };
+  const nilai = shJ.getRange(2, 1, shJ.getLastRow() - 1, 14).getValues();
+  const data = nilai.map(function (r) {
+    return {
+      waktu: String(r[0] || ''), nim: r[1], nama: r[2], kelas: r[3], judul: r[4],
+      jumlahKata: r[5], durasiDetik: r[6], durasiAktifDetik: r[7], jumlahKetukan: r[8],
+      jumlahPaste: r[9], skor: r[10], catatan: r[11], statusTinjau: r[12], perangkat: r[13],
+    };
+  });
+  return { status: 'success', data: data };
+}
+
+function adminDetail_(body) {
+  if (!tokenValid_(body)) return { status: 'error', code: 'AKSES', message: 'Token admin salah.' };
+  const { shJ } = pastikanStruktur_();
+  if (shJ.getLastRow() <= 1) return { status: 'error', message: 'Belum ada jawaban.' };
+  const nilai = shJ.getRange(2, 1, shJ.getLastRow() - 1, 15).getValues();
+  const cari = String((body && body.nim) || '').trim().toLowerCase();
+  for (let i = 0; i < nilai.length; i++) {
+    if (String(nilai[i][1]).trim().toLowerCase() === cari) {
+      const r = nilai[i];
+      return { status: 'success', data: {
+        waktu: String(r[0] || ''), nim: r[1], nama: r[2], kelas: r[3], judul: r[4],
+        jumlahKata: r[5], durasiDetik: r[6], durasiAktifDetik: r[7], jumlahKetukan: r[8],
+        jumlahPaste: r[9], skor: r[10], catatan: r[11], statusTinjau: r[12],
+        perangkat: r[13], teks: r[14],
+      } };
+    }
+  }
+  return { status: 'error', message: 'NIM tidak ditemukan.' };
+}
+
+/* ============================ UTILITAS ============================ */
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function bersihkan_(nilai, maks) {
+  const s = String(nilai === undefined || nilai === null ? '' : nilai)
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim();
+  return maks ? s.slice(0, maks) : s;
+}
+
+function normalTeks_(nilai) {
+  return String(nilai === undefined || nilai === null ? '' : nilai)
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .replace(/\n{4,}/g, '\n\n\n')
+    .trim();
+}
+
+function formatTanggalIndo_(tgl) {
+  const hari  = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const p = function (f) { return Utilities.formatDate(tgl, TZ, f); };
+  return hari[Number(p('u')) % 7] + ', ' + Number(p('d')) + ' ' + bulan[Number(p('M')) - 1] + ' ' + p('yyyy') + ' pukul ' + p('HH.mm');
+}

@@ -4,5 +4,6 @@ Allow: /
 # Portal internal: jangan diindeks mesin pencari
 Disallow: /inputnilai.html
 Disallow: /scanktp.html
+Disallow: /insya.html
 
 Sitemap: https://dataku.vercel.app/sitemap.xml

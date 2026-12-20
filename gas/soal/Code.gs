@@ -9,14 +9,14 @@
  *  Sheet:
  *   - "Soal"        : No. | Teks | Pertanyaan | Opsi A..D | Kunci Jawaban | Poin
  *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, JudulInsya
- *   - "Peserta Tes" : No. | ID Pendaftaran | الاسم الكامل | Nama Lengkap  (daftar peserta SPMB)
+ *   - "Peserta Tes" : No. | No. Pendaftaran | الاسم الكامل | Nama Lengkap  (daftar peserta SPMB)
  *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta (PG lalu Insya)
  *
  *  Endpoint:
  *    GET  ?action=getInfo
  *    GET  ?action=ambilSoal
  *    GET  ?action=cariPeserta&q=...   (minimal 3 kata; untuk saran nama otomatis)
- *    POST { action:"kirimPg", nama, idPendaftar, jawaban:{ "<no>":"A" }, meta }
+ *    POST { action:"kirimPg", nama, noPendaftaran, jawaban:{ "<no>":"A" }, meta }
  *    POST { action:"kirimInsya", token, teks, meta }
  *    POST { action:"adminUpdate", sandi, status?, namaUjian?, judulInsya? }
  *
@@ -41,7 +41,7 @@ const ADMIN_AWAL = [
 ];
 
 const HEADER_JAWABAN = [
-  'Waktu', 'ID Pendaftaran', 'الاسم الكامل', 'Nama Lengkap', 'Token',
+  'Waktu', 'No. Pendaftaran', 'الاسم الكامل', 'Nama Lengkap', 'Token',
   'Jumlah Benar', 'Jumlah Soal', 'Nilai', 'Nilai Maksimal',
   'Jawaban PG', 'Rincian PG', 'Durasi PG (detik)',
   'Teks Insya', 'Durasi Insya (detik)', 'Durasi Aktif Insya (detik)',
@@ -49,7 +49,7 @@ const HEADER_JAWABAN = [
   'Status Tinjau', 'Info Perangkat', 'Status Insya'
 ];
 
-const HEADER_PESERTA = ['No.', 'ID Pendaftaran', 'الاسم الكامل', 'Nama Lengkap'];
+const HEADER_PESERTA = ['No.', 'No. Pendaftaran', 'الاسم الكامل', 'Nama Lengkap'];
 
 /* ============================ ROUTING ============================ */
 
@@ -112,16 +112,23 @@ function pastikanStruktur_() {
     shP.getRange(1, 1, 1, 4).setValues([HEADER_PESERTA]).setFontWeight('bold');
     shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 160); shP.setColumnWidth(3, 280); shP.setColumnWidth(4, 280);
     shP.setFrozenRows(1);
-  } else if (String(shP.getRange(1, 2).getDisplayValue()).trim() !== 'ID Pendaftaran') {
-    // Samakan dengan susunan: No. | ID Pendaftaran | الاسم الكامل | Nama Lengkap
-    const terakhirP = shP.getLastRow();
-    const lamaP = terakhirP > 1 ? shP.getRange(2, 1, terakhirP - 1, 3).getDisplayValues() : [];
-    const baruP = lamaP.map(function (r) { return [r[0], r[2], '', r[1]]; }); // layout lama (No, Nama, ID)
-    shP.clear();
-    shP.getRange(1, 1, 1, 4).setValues([HEADER_PESERTA]).setFontWeight('bold');
-    if (baruP.length) shP.getRange(2, 1, baruP.length, 4).setValues(baruP);
-    shP.setFrozenRows(1);
-    shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 160); shP.setColumnWidth(3, 280); shP.setColumnWidth(4, 280);
+  } else {
+    const hP = shP.getRange(1, 1, 1, 4).getDisplayValues()[0].map(function (x) { return String(x).trim(); });
+    const hP2 = hP[1];
+    if (hP2 === 'ID Pendaftaran') {
+      // hanya ganti nama kolom
+      shP.getRange(1, 1, 1, 4).setValues([HEADER_PESERTA]).setFontWeight('bold');
+    } else if (hP2 !== 'No. Pendaftaran') {
+      // layout lama 3 kolom (No, Nama Lengkap, ID) → susunan baru
+      const terakhirP = shP.getLastRow();
+      const lamaP = terakhirP > 1 ? shP.getRange(2, 1, terakhirP - 1, 3).getDisplayValues() : [];
+      const baruP = lamaP.map(function (r) { return [r[0], r[2], '', r[1]]; });
+      shP.clear();
+      shP.getRange(1, 1, 1, 4).setValues([HEADER_PESERTA]).setFontWeight('bold');
+      if (baruP.length) shP.getRange(2, 1, baruP.length, 4).setValues(baruP);
+      shP.setFrozenRows(1);
+      shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 160); shP.setColumnWidth(3, 280); shP.setColumnWidth(4, 280);
+    }
   }
 
   let shJ = ss.getSheetByName(SHEET_JAWABAN);
@@ -150,6 +157,9 @@ function pastikanStruktur_() {
       if (baru.length) shJ.getRange(2, 1, baru.length, HEADER_JAWABAN.length).setValues(baru);
       shJ.setFrozenRows(1);
       shJ.setColumnWidth(13, 600);
+    } else if (hB === 'ID Pendaftaran') {
+      // hanya ganti nama kolom
+      shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
     }
   }
 
@@ -165,7 +175,7 @@ function normalNama_(s) {
     .replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-/** Daftar peserta dari sheet "Peserta Tes": No. | ID Pendaftaran | الاسم الكامل | Nama Lengkap */
+/** Daftar peserta dari sheet "Peserta Tes": No. | No. Pendaftaran | الاسم الكامل | Nama Lengkap */
 function bacaPeserta_() {
   const { shP } = pastikanStruktur_();
   const terakhir = shP.getLastRow();
@@ -281,24 +291,25 @@ function prosesKirimPg_(body) {
   if (!admin.buka) return { status: 'error', code: 'TUTUP', message: 'الاختبار مغلق حالياً.' };
 
   const nama = bersihkan_(body.nama, 200).replace(/\s+/g, ' ');
-  const idMentah = body.idPendaftar !== undefined ? body.idPendaftar : body.idPendaftaran;
-  const idPendaftar = bersihkan_(idMentah, 60);
+  const idMentah = body.noPendaftaran !== undefined ? body.noPendaftaran
+    : (body.idPendaftar !== undefined ? body.idPendaftar : body.idPendaftaran);
+  const noPendaftaran = bersihkan_(idMentah, 60);
 
-  if (nama === '')        return { status: 'error', code: 'VALIDASI', message: 'الاسم الكامل مطلوب.' };
-  if (idPendaftar === '') return { status: 'error', code: 'VALIDASI', message: 'معرّف المتقدم مطلوب.' };
+  if (nama === '')          return { status: 'error', code: 'VALIDASI', message: 'الاسم الكامل مطلوب.' };
+  if (noPendaftaran === '') return { status: 'error', code: 'VALIDASI', message: 'رقم التسجيل مطلوب.' };
 
-  // Pasangan Nama (Arab atau Latin) + ID Pendaftaran harus ada di sheet "Peserta Tes"
+  // Pasangan Nama (Arab atau Latin) + No. Pendaftaran harus ada di sheet "Peserta Tes"
   const peserta = bacaPeserta_();
   let pesertaCocok = null;
   for (let i = 0; i < peserta.length; i++) {
     const p = peserta[i];
-    if (p.id.trim().toLowerCase() !== idPendaftar.toLowerCase()) continue;
+    if (p.id.trim().toLowerCase() !== noPendaftaran.toLowerCase()) continue;
     if (normalNama_(p.arab) === normalNama_(nama) || normalNama_(p.latin) === normalNama_(nama)) {
       pesertaCocok = p; break;
     }
   }
   if (!pesertaCocok) {
-    return { status: 'error', code: 'PESERTA', message: 'الاسم أو معرّف المتقدم غير صحيح.' };
+    return { status: 'error', code: 'PESERTA', message: 'الاسم أو رقم التسجيل غير صحيح.' };
   }
 
   const soal = bacaSoal_();
@@ -321,12 +332,12 @@ function prosesKirimPg_(body) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    // Satu ID Pendaftar hanya boleh satu kali
+    // Satu No. Pendaftaran hanya boleh satu kali
     if (shJ.getLastRow() > 1) {
       const daftarId = shJ.getRange(2, 2, shJ.getLastRow() - 1, 1).getDisplayValues();
       for (let i = 0; i < daftarId.length; i++) {
-        if (String(daftarId[i][0]).trim().toLowerCase() === idPendaftar.toLowerCase()) {
-          return { status: 'error', code: 'SUDAH_ADA', message: 'معرّف المتقدم هذا قد شارك في الاختبار من قبل.' };
+        if (String(daftarId[i][0]).trim().toLowerCase() === noPendaftaran.toLowerCase()) {
+          return { status: 'error', code: 'SUDAH_ADA', message: 'رقم التسجيل هذا قد شارك في الاختبار من قبل.' };
         }
       }
     }

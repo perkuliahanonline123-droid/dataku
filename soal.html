@@ -416,7 +416,7 @@
                         </div>
                     </div>
                     <div class="field">
-                        <label for="inpId">معرّف المتقدم</label>
+                        <label for="inpId">رقم التسجيل</label>
                         <input id="inpId" type="text" readonly aria-readonly="true" placeholder="سيظهر تلقائياً بعد اختيار الاسم">
                     </div>
                 </div>
@@ -721,7 +721,7 @@
     });
 
     el.inpNama.addEventListener('input', function () {
-        // Nama diubah manual → kosongkan ID Pendaftar sampai memilih dari saran lagi
+        // Nama diubah manual → kosongkan رقم التسجيل sampai memilih dari saran lagi
         el.inpId.value = '';
         sembunyiAlert(el.mcAlert);
         perbaruiMc();
@@ -757,7 +757,7 @@
     function kirimPg() {
         if (sedangKirimPg || terkirimPg || !cfg) return;
         if (!identitasMcLengkap()) {
-            tampilAlert(el.mcAlert, 'الاسم الكامل ومعرّف المتقدم مطلوبان.', 'error');
+            tampilAlert(el.mcAlert, 'الاسم الكامل ورقم التسجيل مطلوبان.', 'error');
             return;
         }
         let belum = [];
@@ -775,7 +775,7 @@
         const payload = {
             action: 'kirimPg',
             nama: el.inpNama.value.trim(),
-            idPendaftar: el.inpId.value.trim(),
+            noPendaftaran: el.inpId.value.trim(),
             jawaban: jawaban,
             meta: { durasiDetik: Math.round((Date.now() - mcMulai) / 1000) }
         };
@@ -920,7 +920,7 @@
         el.successText.textContent = 'شكراً لك، ' + el.inpNama.value.trim() + '. لقد تم حفظ إجابات الاختبار والإنشاء.';
         el.successMeta.innerHTML = '';
         const items = [];
-        items.push('معرّف المتقدم: ' + el.inpId.value.trim());
+        items.push('رقم التسجيل: ' + el.inpId.value.trim());
         items.push('الاسم: ' + el.inpNama.value.trim());
         items.push('عدد كلمات الإنشاء: ' + (res.jumlahKata || jumlahKata));
         items.forEach(function (t) {

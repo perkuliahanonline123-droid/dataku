@@ -995,6 +995,22 @@
         });
     }
 
+    // Waktu kirim selalu ditampilkan dalam WIB (Asia/Jakarta), tidak bergantung zona perangkat
+    function formatWaktuTampil(nilai) {
+        if (!nilai) return '-';
+        const teks = String(nilai).trim();
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(teks)) return /WIB$/.test(teks) ? teks : teks + ' WIB';
+        const d = new Date(teks);
+        if (isNaN(d.getTime())) return teks;
+        try {
+            const f = new Intl.DateTimeFormat('sv-SE', {
+                timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            }).format(d);
+            return f + ' WIB';
+        } catch (e) { return teks; }
+    }
+
     function adminPost(action, extra) {
         const payload = Object.assign({ action: action, sandi: adminSandi }, extra || {});
         return fetch(API_URL, {
@@ -1118,7 +1134,7 @@
                     '<div class="sub-name">' + esc(d.nama) + '</div>' +
                     '<div class="sub-meta">NIM: ' + esc(d.nim || '-') +
                         ' · Semester: ' + esc(d.semester || '-') +
-                        ' · ' + esc(d.jumlahKata) + ' kata · ' + esc(d.waktu) + '</div>' +
+                        ' · ' + esc(d.jumlahKata) + ' kata · ' + esc(formatWaktuTampil(d.waktu)) + '</div>' +
                 '</div>' +
                 '<div class="sub-right">' +
                     '<span class="pill ' + kelasPill(d.statusTinjau) + '">' + esc(d.statusTinjau) + ' (' + esc(d.skor) + ')</span>' +
@@ -1149,7 +1165,7 @@
             adm.detail.innerHTML =
                 '<h3 style="margin:14px 0 4px;font-family:\'Playfair Display\',serif;color:var(--crimson-dark);font-size:21px">' + esc(d.nama) + '</h3>' +
                 '<p class="admin-muted" style="margin:0 0 8px">NIM: ' + esc(d.nim || '-') + ' · Semester: ' + esc(d.semester || '-') +
-                    ' · Dikirim: ' + esc(d.waktu) + '</p>' +
+                    ' · Dikirim: ' + esc(formatWaktuTampil(d.waktu)) + '</p>' +
                 '<div class="detail-grid">' +
                     kotakDetail('Jumlah Kata', d.jumlahKata) +
                     kotakDetail('Skor Kecurigaan', d.skor + ' — ' + d.statusTinjau) +

@@ -274,7 +274,7 @@ function prosesKirim_(body) {
 
     const analisis = analisisKecurigaan_(teks, body.meta, jumlahKata);
     const baris = [
-      Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'),
+      Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss') + ' WIB',
       nim || '-', nama, semester, cfg.judul, jumlahKata,
       Math.round(Number(body.meta && body.meta.durasiDetik) || 0),
       Math.round(Number(body.meta && body.meta.durasiAktifDetik) || 0),
@@ -348,7 +348,7 @@ function adminDaftar_(body) {
   const data = nilai.map(function (r, i) {
     return {
       baris: i + 2,
-      waktu: String(r[0] || ''), nim: r[1], nama: r[2], semester: r[3], kelas: r[3], judul: r[4],
+      waktu: formatWaktu_(r[0]), nim: r[1], nama: r[2], semester: r[3], kelas: r[3], judul: r[4],
       jumlahKata: r[5], durasiDetik: r[6], durasiAktifDetik: r[7], jumlahKetukan: r[8],
       jumlahPaste: r[9], skor: r[10], catatan: r[11], statusTinjau: r[12], perangkat: r[13],
     };
@@ -376,7 +376,7 @@ function adminDetail_(body) {
   const r = shJ.getRange(baris, 1, 1, 15).getValues()[0];
   return { status: 'success', data: {
     baris: baris,
-    waktu: String(r[0] || ''), nim: r[1], nama: r[2], semester: r[3], kelas: r[3], judul: r[4],
+    waktu: formatWaktu_(r[0]), nim: r[1], nama: r[2], semester: r[3], kelas: r[3], judul: r[4],
     jumlahKata: r[5], durasiDetik: r[6], durasiAktifDetik: r[7], jumlahKetukan: r[8],
     jumlahPaste: r[9], skor: r[10], catatan: r[11], statusTinjau: r[12],
     perangkat: r[13], teks: r[14],
@@ -384,6 +384,18 @@ function adminDetail_(body) {
 }
 
 /* ============================ UTILITAS ============================ */
+
+/**
+ * Waktu kirim di sheet bisa berupa Date (baris lama, diubah otomatis oleh Sheets)
+ * atau teks "yyyy-MM-dd HH:mm:ss WIB" (baris baru). Selalu keluarkan dalam WIB.
+ */
+function formatWaktu_(nilai) {
+  if (nilai instanceof Date) return Utilities.formatDate(nilai, TZ, 'yyyy-MM-dd HH:mm:ss') + ' WIB';
+  const teks = String(nilai === undefined || nilai === null ? '' : nilai).trim();
+  if (teks === '') return '';
+  return /WIB$/.test(teks) ? teks : teks + ' WIB';
+}
+
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);

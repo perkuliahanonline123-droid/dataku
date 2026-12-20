@@ -75,7 +75,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 
 ## Penghitung pengunjung
 
-- `pengunjung.js` dipasang di semua halaman (`<script src="/pengunjung.js" defer></script>`) dan menampilkan badge kecil "N pengunjung" di kanan bawah.
+- `pengunjung.js` dipasang di semua halaman (`<script src="/pengunjung.js" defer></script>`) dan menampilkan "👁 N pengunjung" secara inline di dalam footer (halaman tanpa footer: blok kecil di akhir konten). Disembunyikan otomatis saat dicetak / disimpan PDF lewat `@media print`.
 - Setiap halaman dibuka = 1 kunjungan; pengunjung unik dikenali dari penanda di `localStorage` browser (`dataku_pengunjung_v1`).
 - Sumber data: Apps Script `gas/pengunjung/Code.gs` (tanpa spreadsheet, memakai Script Properties + LockService). Reset angka dengan menjalankan `resetPenghitung()` di editor.
 

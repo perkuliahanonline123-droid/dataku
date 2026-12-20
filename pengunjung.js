@@ -2,7 +2,8 @@
  * Penghitung pengunjung Dataku
  * Dipasang di semua halaman lewat <script src="/pengunjung.js" defer></script>.
  * Mengirim 1 kunjungan ke Apps Script (gas/pengunjung/Code.gs) lalu menampilkan
- * badge kecil "N pengunjung" di kanan bawah.
+ * "N pengunjung" secara inline di bagian footer (tidak melayang di atas konten,
+ * dan disembunyikan saat dicetak / disimpan sebagai PDF).
  */
 (function () {
     'use strict';
@@ -26,58 +27,76 @@
         try { return Number(n).toLocaleString('id-ID'); } catch (e) { return String(n); }
     }
 
-    function buatBadge() {
-        var el = document.createElement('div');
+    function pastikanStyleCetak() {
+        if (document.getElementById('datakuVisitorStyle')) return;
+        var st = document.createElement('style');
+        st.id = 'datakuVisitorStyle';
+        st.textContent = '@media print{#datakuVisitorBadge{display:none !important}}';
+        document.head.appendChild(st);
+    }
+
+    function ikonMata() {
+        return '<svg aria-hidden="true" width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">' +
+            '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>' +
+            '<circle cx="12" cy="12" r="3"></circle></svg>';
+    }
+
+    function buatElemen() {
+        pastikanStyleCetak();
+        var el = document.createElement('span');
         el.id = 'datakuVisitorBadge';
         el.setAttribute('role', 'status');
         el.setAttribute('aria-live', 'polite');
-        el.style.cssText = [
-            'position:fixed', 'right:14px', 'z-index:55',
-            'display:inline-flex', 'align-items:center', 'gap:7px',
-            'padding:7px 12px', 'border-radius:999px',
-            'background:#FFFFFF', 'color:#68131A',
-            'border:1px solid #E2D8C9',
-            'box-shadow:0 6px 18px rgba(104,19,26,.10)',
-            'font:600 12px/1.2 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
-            'letter-spacing:.01em', 'opacity:0', 'transition:opacity .3s ease',
-            'pointer-events:auto', 'user-select:none', '-webkit-user-select:none'
-        ].join(';');
+        el.innerHTML = ikonMata() + ' <span data-visitor-text>… pengunjung</span>';
+        var teks = el.querySelector('[data-visitor-text]');
+        // spasi antara ikon dan teks
+        teks.style.marginLeft = '0.35em';
 
-        // Hindari menutupi bottom-nav di halaman yang punya navigasi bawah
-        var adaBottomNav = !!document.querySelector('.bottom-nav');
-        el.style.bottom = (adaBottomNav ? '86px' : '14px');
-
-        el.innerHTML =
-            '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A6B21" ' +
-            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">' +
-            '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>' +
-            '<circle cx="12" cy="12" r="3"></circle></svg>' +
-            '<span data-visitor-text>… pengunjung</span>';
-
-        document.body.appendChild(el);
-        return el;
+        var footer = document.querySelector('footer');
+        if (footer) {
+            // Inline di dalam footer yang sudah ada
+            el.style.cssText = 'display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;';
+            var pemisah = document.createElement('span');
+            pemisah.setAttribute('aria-hidden', 'true');
+            pemisah.textContent = '·';
+            pemisah.style.cssText = 'margin:0 6px;opacity:.55;';
+            footer.appendChild(pemisah);
+            footer.appendChild(el);
+        } else {
+            // Halaman tanpa footer (scanktp): blok kecil di akhir konten
+            el.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:2px;' +
+                'padding:18px 12px 24px;color:#8a807c;' +
+                'font:500 12.5px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;';
+            document.body.appendChild(el);
+        }
+        return { el: el, teks: teks };
     }
 
     function mulai() {
         if (!document.body) return;
-        var badge = buatBadge();
-        var teks = badge.querySelector('[data-visitor-text]');
+        var b = buatElemen();
 
         var url = API + '?action=catat&baru=' + (baru ? '1' : '0') + '&t=' + Date.now();
         fetch(url, { cache: 'no-store', redirect: 'follow' })
             .then(function (r) { return r.json(); })
             .then(function (res) {
                 if (res && res.status === 'success') {
-                    teks.textContent = formatAngka(res.pengunjung) + ' pengunjung';
-                    badge.title = 'Total kunjungan: ' + formatAngka(res.kunjungan);
-                    badge.style.opacity = '0.95';
+                    b.teks.textContent = formatAngka(res.pengunjung) + ' pengunjung';
+                    b.el.title = 'Total kunjungan: ' + formatAngka(res.kunjungan);
                 } else {
-                    badge.remove();
+                    hapus();
                 }
             })
             .catch(function () {
-                badge.remove();
+                hapus();
             });
+
+        function hapus() {
+            var pemisah = b.el.previousElementSibling;
+            if (pemisah && pemisah.getAttribute('aria-hidden') === 'true') pemisah.remove();
+            b.el.remove();
+        }
     }
 
     if (document.readyState === 'loading') {

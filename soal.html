@@ -349,6 +349,7 @@
             font-family: 'Amiri', 'Playfair Display', serif;
             color: var(--crimson-dark); font-size: 28px; margin: 0 0 8px;
         }
+        .center-state h2:last-child { margin-bottom: 0; }
         .center-state p { color: var(--text-muted); font-size: 15.5px; line-height: 1.8; margin: 0 auto 18px; max-width: 48ch; }
         .spinner {
             width: 34px; height: 34px; border-radius: 50%;
@@ -425,7 +426,6 @@
         <section id="stateClosed" class="center-state hidden">
             <div class="icon-wrap"><i class="fa-solid fa-lock"></i></div>
             <h2>الاختبار مغلق حالياً</h2>
-            <p id="closedText">الاختبار مغلق حالياً.</p>
         </section>
 
         <!-- TAHAP 1: PILIHAN GANDA -->
@@ -556,7 +556,6 @@
         loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
         mc: $('stateMc'), insya: $('stateInsya'), success: $('stateSuccess'),
         errorText: $('errorText'), btnReload: $('btnReload'),
-        closedText: $('closedText'),
         mJudul: $('mJudul'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
         inpNama: $('inpNama'), inpId: $('inpId'), saran: $('saranPeserta'),
         areaSoal: $('areaSoal'), mcHint: $('mcHint'),
@@ -623,8 +622,7 @@
         box.innerHTML = '';
     }
 
-    function keTutup(pesan) {
-        el.closedText.textContent = pesan || 'الاختبار مغلق حالياً.';
+    function keTutup() {
         tampilkan('closed');
     }
 

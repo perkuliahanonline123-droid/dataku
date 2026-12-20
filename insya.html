@@ -393,6 +393,19 @@
             white-space: pre-wrap; max-height: 55vh; overflow-y: auto;
         }
         .detail-note { font-size: 13px; color: var(--text-muted); background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.6; }
+        .detail-judul {
+            background: #FFFDFB; border: 1px solid var(--border-light); border-radius: 12px;
+            padding: 12px 16px 14px; margin: 14px 0 2px; break-inside: avoid;
+        }
+        .detail-judul .k {
+            font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+            color: var(--gold-solid); font-weight: 700; margin-bottom: 4px;
+        }
+        .detail-judul .v {
+            font-family: 'Amiri', 'Playfair Display', serif; font-size: 23px; line-height: 1.65;
+            color: var(--crimson-dark); font-weight: 700;
+        }
+        .detail-judul .v.rtl { direction: rtl; text-align: right; }
         @media print {
             body.mode-cetak-admin { background: #FFFFFF !important; }
             body.mode-cetak-admin .wrap { max-width: none !important; margin: 0 !important; padding: 0 !important; }
@@ -1224,6 +1237,10 @@
                 '<h3 style="margin:14px 0 4px;font-family:\'Playfair Display\',serif;color:var(--crimson-dark);font-size:21px">' + esc(d.nama) + '</h3>' +
                 '<p class="admin-muted" style="margin:0 0 8px">NIM: ' + esc(d.nim || '-') + ' · Semester: ' + esc(d.semester || '-') +
                     ' · Dikirim: ' + esc(formatWaktuTampil(d.waktu)) + '</p>' +
+                (d.judul ? '<div class="detail-judul"><div class="k">Judul Insya\'</div>' +
+                    '<div class="v' + (/[\u0600-\u06FF]/.test(d.judul) ? ' rtl' : '') + '"' +
+                    (/[\u0600-\u06FF]/.test(d.judul) ? ' lang="ar" dir="rtl"' : '') + '>' +
+                    esc(d.judul) + '</div></div>' : '') +
                 '<div class="detail-grid">' +
                     kotakDetail('Jumlah Kata', d.jumlahKata) +
                     kotakDetail('Skor Kecurigaan', d.skor + ' — ' + d.statusTinjau) +

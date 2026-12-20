@@ -1021,6 +1021,8 @@
     };
     let adminSandi = '';
     let adminData = [];
+    let adminDetailAktif = null;      // data kiriman yang sedang dibuka (untuk nama file cetak)
+    let judulAsliSebelumCetak = '';
 
     function esc(teks) {
         return String(teks === undefined || teks === null ? '' : teks).replace(/[&<>"']/g, function (c) {
@@ -1182,10 +1184,31 @@
         return '<div class="detail-box"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
     }
 
+    // Nama dokumen PDF: "<nama mahasiswa> - <tanggal submit>" contoh: "mahiroh faiqoh - 2026-12-20"
+    function namaFileCetak(d) {
+        const bersih = function (s) {
+            return String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        };
+        const nama = bersih(d && d.nama) || 'Mahasiswa';
+        let tanggal = '';
+        const wt = String((d && d.waktu) || '').trim();
+        const m = wt.match(/^(\d{4}-\d{2}-\d{2})/);
+        if (m) {
+            tanggal = m[1];
+        } else {
+            const t = new Date(wt);
+            if (!isNaN(t.getTime())) {
+                try { tanggal = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(t); } catch (e) { tanggal = ''; }
+            }
+        }
+        return tanggal ? (nama + ' - ' + tanggal) : nama;
+    }
+
     function bukaDetailAdmin(baris) {
         adm.listWrap.classList.add('hidden');
         adm.detailWrap.classList.remove('hidden');
         adm.print.disabled = true;
+        adminDetailAktif = null;
         adm.detail.innerHTML = '<p class="admin-muted" style="margin-top:14px">Memuat…</p>';
         adminPost('adminDetail', { baris: baris }).then(function (res) {
             if (!res || res.status !== 'success') {
@@ -1194,6 +1217,7 @@
                 return;
             }
             const d = res.data;
+            adminDetailAktif = d;
             const menitTotal = Math.round((Number(d.durasiDetik) || 0) / 60);
             const menitAktif = Math.round((Number(d.durasiAktifDetik) || 0) / 60);
             adm.detail.innerHTML =
@@ -1234,12 +1258,23 @@
         adm.print.disabled = true;
     });
     adm.print.addEventListener('click', function () {
-        if (adm.print.disabled || !adm.detail.querySelector('.essay-text')) return;
+        if (adm.print.disabled || !adm.detail.querySelector('.essay-text') || !adminDetailAktif) return;
         document.body.classList.add('mode-cetak-admin');
+        // Judul halaman dipakai browser sebagai nama file PDF default
+        judulAsliSebelumCetak = document.title;
+        document.title = namaFileCetak(adminDetailAktif);
         window.print();
+        // Sebagian browser tidak memicu afterprint: pulihkan judul setelah dialog ditutup
+        if (judulAsliSebelumCetak) {
+            setTimeout(function () {
+                if (document.title !== judulAsliSebelumCetak) document.title = judulAsliSebelumCetak;
+                judulAsliSebelumCetak = '';
+            }, 500);
+        }
     });
     window.addEventListener('afterprint', function () {
         document.body.classList.remove('mode-cetak-admin');
+        if (judulAsliSebelumCetak) { document.title = judulAsliSebelumCetak; judulAsliSebelumCetak = ''; }
     });
     adm.search.addEventListener('input', renderDaftarAdmin);
     adm.filter.addEventListener('change', renderDaftarAdmin);

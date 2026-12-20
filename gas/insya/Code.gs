@@ -25,6 +25,7 @@ const SHEET_PENGATURAN  = 'Pengaturan';
 const SHEET_JAWABAN     = 'Jawaban';
 const TZ                = 'Asia/Jakarta';
 const TOKEN_PROP        = 'ADMIN_TOKEN';
+const SANDI_ADMIN       = 'hakim.92'; // dipakai panel admin di insya.html
 const MAKS_KARAKTER     = 40000;
 
 const PENGATURAN_AWAL = [
@@ -305,13 +306,15 @@ function siapkanAdmin() {
   return token;
 }
 
-function tokenValid_(body) {
+function aksesAdminValid_(body) {
+  const b = body || {};
+  if (String(b.sandi || '') === SANDI_ADMIN) return true;
   const asli = PropertiesService.getScriptProperties().getProperty(TOKEN_PROP) || '';
-  return asli !== '' && String((body && body.token) || '') === asli;
+  return asli !== '' && String(b.token || '') === asli;
 }
 
 function adminUpdate_(body) {
-  if (!tokenValid_(body)) return { status: 'error', code: 'AKSES', message: 'Token admin salah.' };
+  if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
   const { shP } = pastikanStruktur_();
   const data = shP.getRange(2, 1, Math.max(shP.getLastRow() - 1, 0), 2).getValues();
 
@@ -338,13 +341,14 @@ function adminUpdate_(body) {
 }
 
 function adminDaftar_(body) {
-  if (!tokenValid_(body)) return { status: 'error', code: 'AKSES', message: 'Token admin salah.' };
+  if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
   const { shJ } = pastikanStruktur_();
   if (shJ.getLastRow() <= 1) return { status: 'success', data: [] };
   const nilai = shJ.getRange(2, 1, shJ.getLastRow() - 1, 14).getValues();
-  const data = nilai.map(function (r) {
+  const data = nilai.map(function (r, i) {
     return {
-      waktu: String(r[0] || ''), nim: r[1], nama: r[2], kelas: r[3], judul: r[4],
+      baris: i + 2,
+      waktu: String(r[0] || ''), nim: r[1], nama: r[2], semester: r[3], kelas: r[3], judul: r[4],
       jumlahKata: r[5], durasiDetik: r[6], durasiAktifDetik: r[7], jumlahKetukan: r[8],
       jumlahPaste: r[9], skor: r[10], catatan: r[11], statusTinjau: r[12], perangkat: r[13],
     };
@@ -353,23 +357,30 @@ function adminDaftar_(body) {
 }
 
 function adminDetail_(body) {
-  if (!tokenValid_(body)) return { status: 'error', code: 'AKSES', message: 'Token admin salah.' };
+  if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
   const { shJ } = pastikanStruktur_();
-  if (shJ.getLastRow() <= 1) return { status: 'error', message: 'Belum ada jawaban.' };
-  const nilai = shJ.getRange(2, 1, shJ.getLastRow() - 1, 15).getValues();
-  const cari = String((body && body.nim) || '').trim().toLowerCase();
-  for (let i = 0; i < nilai.length; i++) {
-    if (String(nilai[i][1]).trim().toLowerCase() === cari) {
-      const r = nilai[i];
-      return { status: 'success', data: {
-        waktu: String(r[0] || ''), nim: r[1], nama: r[2], kelas: r[3], judul: r[4],
-        jumlahKata: r[5], durasiDetik: r[6], durasiAktifDetik: r[7], jumlahKetukan: r[8],
-        jumlahPaste: r[9], skor: r[10], catatan: r[11], statusTinjau: r[12],
-        perangkat: r[13], teks: r[14],
-      } };
+  const terakhir = shJ.getLastRow();
+  if (terakhir <= 1) return { status: 'error', message: 'Belum ada jawaban.' };
+
+  let baris = Number(body && body.baris);
+  if (!(baris >= 2 && baris <= terakhir)) {
+    baris = 0;
+    const cari = String((body && body.nim) || '').trim().toLowerCase();
+    const nilai = shJ.getRange(2, 2, terakhir - 1, 1).getValues();
+    for (let i = 0; i < nilai.length; i++) {
+      if (cari !== '' && String(nilai[i][0]).trim().toLowerCase() === cari) { baris = i + 2; break; }
     }
+    if (!baris) return { status: 'error', message: 'Data tidak ditemukan.' };
   }
-  return { status: 'error', message: 'NIM tidak ditemukan.' };
+
+  const r = shJ.getRange(baris, 1, 1, 15).getValues()[0];
+  return { status: 'success', data: {
+    baris: baris,
+    waktu: String(r[0] || ''), nim: r[1], nama: r[2], semester: r[3], kelas: r[3], judul: r[4],
+    jumlahKata: r[5], durasiDetik: r[6], durasiAktifDetik: r[7], jumlahKetukan: r[8],
+    jumlahPaste: r[9], skor: r[10], catatan: r[11], statusTinjau: r[12],
+    perangkat: r[13], teks: r[14],
+  } };
 }
 
 /* ============================ UTILITAS ============================ */

@@ -424,20 +424,27 @@
                     </div>
                 </div>
 
-                <p class="instruction">
-                    اختر الإجابة الصحيحة لكل سؤال من الأسئلة الآتية. يجب الإجابة على جميع الأسئلة قبل الإرسال،
-                    وبعد الإرسال ستنتقل تلقائياً إلى قسم الإنشاء.
+                <p class="instruction" id="mcHint">
+                    اكتب اسمك الكامل (ثلاثة أحرف على الأقل) ثم اختر اسمك من القائمة المقترحة،
+                    ليظهر رقم التسجيل ثم تظهر الأسئلة.
                 </p>
 
-                <div id="soalList"></div>
+                <div id="areaSoal" class="hidden">
+                    <p class="instruction">
+                        اختر الإجابة الصحيحة لكل سؤال من الأسئلة الآتية. يجب الإجابة على جميع الأسئلة قبل الإرسال،
+                        وبعد الإرسال ستنتقل تلقائياً إلى قسم الإنشاء.
+                    </p>
 
-                <div class="alert" id="mcAlert" role="alert"></div>
+                    <div id="soalList"></div>
 
-                <div class="mc-bar">
-                    <span class="mc-count" id="mcCountText">تمت الإجابة على 0 من 0</span>
-                    <button class="primary" id="btnKirimPg" type="button" disabled>
-                        <i class="fa-solid fa-paper-plane"></i> <span id="btnKirimPgText">إرسال الإجابات</span>
-                    </button>
+                    <div class="alert" id="mcAlert" role="alert"></div>
+
+                    <div class="mc-bar">
+                        <span class="mc-count" id="mcCountText">تمت الإجابة على 0 من 0</span>
+                        <button class="primary" id="btnKirimPg" type="button" disabled>
+                            <i class="fa-solid fa-paper-plane"></i> <span id="btnKirimPgText">إرسال الإجابات</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -512,6 +519,7 @@
         closedText: $('closedText'),
         mJudul: $('mJudul'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
         inpNama: $('inpNama'), inpId: $('inpId'), saran: $('saranPeserta'),
+        areaSoal: $('areaSoal'), mcHint: $('mcHint'),
         soalList: $('soalList'), mcAlert: $('mcAlert'), mcCountText: $('mcCountText'),
         btnKirimPg: $('btnKirimPg'), btnKirimPgText: $('btnKirimPgText'),
         iJudul: $('iJudul'), iTransition: $('iTransition'), teks: $('teksInsya'),
@@ -652,6 +660,20 @@
             html += '</div></article>';
         });
         el.soalList.innerHTML = html;
+        perbaruiTampilanSoal(false);
+    }
+
+    // Soal hanya tampil setelah رقم التسجيل muncul (terisi otomatis dari pilihan nama)
+    function perbaruiTampilanSoal(gulir) {
+        const adaId = el.inpId.value.trim() !== '';
+        const sebelumnyaTampil = !el.areaSoal.classList.contains('hidden');
+        el.areaSoal.classList.toggle('hidden', !adaId);
+        el.mcHint.classList.toggle('hidden', adaId);
+        if (adaId && !sebelumnyaTampil && gulir) {
+            setTimeout(function () {
+                el.areaSoal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 80);
+        }
     }
 
     el.soalList.addEventListener('change', function (ev) {
@@ -685,6 +707,7 @@
         el.inpId.value = id;
         tutupSaran();
         sembunyiAlert(el.mcAlert);
+        perbaruiTampilanSoal(true);
         perbaruiMc();
     }
 
@@ -750,13 +773,14 @@
         // Nama diubah manual → kosongkan رقم التسجيل sampai memilih dari saran lagi
         el.inpId.value = '';
         sembunyiAlert(el.mcAlert);
+        perbaruiTampilanSoal(false);
         perbaruiMc();
         jadwalkanCariPeserta();
     });
     el.inpNama.addEventListener('blur', function () {
         setTimeout(tutupSaran, 180);
     });
-    el.inpId.addEventListener('input', function () { sembunyiAlert(el.mcAlert); perbaruiMc(); });
+    el.inpId.addEventListener('input', function () { sembunyiAlert(el.mcAlert); perbaruiTampilanSoal(false); perbaruiMc(); });
 
     function jumlahTerjawab() {
         let n = 0;

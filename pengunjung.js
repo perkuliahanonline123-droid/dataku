@@ -37,11 +37,16 @@
         var st = document.createElement('style');
         st.id = 'datakuVisitorStyle';
         st.textContent =
-            'footer.dataku-footer-visitor{display:flex !important;flex-wrap:nowrap !important;' +
-            'align-items:center !important;justify-content:center !important;white-space:nowrap !important;gap:0 !important}' +
-            'footer.dataku-footer-visitor .dataku-visitor-sep{margin:0 6px;opacity:.55}' +
-            '@media (max-width:480px){footer.dataku-footer-visitor{font-size:11px !important}}' +
-            '@media print{#datakuVisitorBadge,footer.dataku-footer-visitor .dataku-visitor-sep{display:none !important}}';
+            // Aturan tata letak footer HANYA untuk layar; jangan sampai mengalahkan aturan cetak
+            '@media screen{' +
+                'footer.dataku-footer-visitor{display:flex !important;flex-wrap:nowrap !important;' +
+                'align-items:center !important;justify-content:center !important;white-space:nowrap !important;gap:0 !important}' +
+                'footer.dataku-footer-visitor .dataku-visitor-sep{margin:0 6px;opacity:.55}' +
+            '}' +
+            '@media screen and (max-width:480px){footer.dataku-footer-visitor{font-size:11px !important}}' +
+            '@media print{' +
+                '#datakuVisitorBadge,footer.dataku-footer-visitor,footer.dataku-footer-visitor .dataku-visitor-sep{display:none !important}' +
+            '}';
         document.head.appendChild(st);
     }
 

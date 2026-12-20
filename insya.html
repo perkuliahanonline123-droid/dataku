@@ -395,7 +395,10 @@
         .detail-note { font-size: 13px; color: var(--text-muted); background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.6; }
         @media print {
             body.mode-cetak-admin { background: #FFFFFF !important; }
-            body.mode-cetak-admin .wrap { display: none !important; }
+            body.mode-cetak-admin .wrap { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+            body.mode-cetak-admin .wrap > header,
+            body.mode-cetak-admin .wrap > main,
+            body.mode-cetak-admin .wrap > footer { display: none !important; }
             body.mode-cetak-admin .admin-overlay {
                 position: static !important; inset: auto !important; display: block !important;
                 background: none !important; padding: 0 !important; overflow: visible !important;

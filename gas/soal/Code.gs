@@ -8,15 +8,16 @@
  *
  *  Sheet:
  *   - "Soal"        : No. | Teks | Pertanyaan | Opsi A..D | Kunci Jawaban | Poin
- *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, JudulInsya
+ *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, JudulInsya, Sandi
  *   - "Peserta Tes" : No. | No. Pendaftaran | الاسم الكامل | Nama Lengkap  (daftar peserta SPMB)
  *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta (PG lalu Insya)
  *
  *  Endpoint:
  *    GET  ?action=getInfo
- *    GET  ?action=ambilSoal
- *    GET  ?action=cariPeserta&q=...   (minimal 3 huruf; untuk saran nama otomatis)
- *    POST { action:"kirimPg", nama, noPendaftaran, jawaban:{ "<no>":"A" }, meta }
+ *    GET  ?action=ambilSoal&sandi=...  (perlu sandi; untuk uji manual)
+ *    GET  ?action=cariPeserta&q=...    (minimal 3 huruf; untuk saran nama otomatis)
+ *    POST { action:"bukaSoal", sandi } → { tiket, soal:[...] }  (sandi dari sheet Admin)
+ *    POST { action:"kirimPg", nama, noPendaftaran, tiket, jawaban:{ "<no>":"A" }, meta }
  *    POST { action:"kirimInsya", token, teks, meta }
  *    POST { action:"adminUpdate", sandi, status?, namaUjian?, judulInsya? }
  *
@@ -31,6 +32,7 @@ const SHEET_PESERTA  = 'Peserta Tes';
 const SHEET_JAWABAN  = 'Jawaban';
 const TZ             = 'Asia/Jakarta';
 const SANDI_ADMIN    = 'hakim.92';
+const SANDI_SOAL_AWAL = 'spmb2026';   // sandi bawaan untuk membuka soal (ubah di sheet Admin)
 const MAKS_KARAKTER  = 40000;
 const OPSI_SAH       = ['A', 'B', 'C', 'D'];
 
@@ -38,6 +40,7 @@ const ADMIN_AWAL = [
   ['Status',     'BUKA', 'BUKA atau TUTUP — tutup untuk menghentikan pengerjaan soal'],
   ['NamaUjian',  'اختبار اللغة العربية', 'Judul ujian yang tampil di halaman (bahasa Arab)'],
   ['JudulInsya', 'الوجبات المغذية المجانية بين الأثر الاجتماعي والتحديات الاقتصادية', 'Judul/topik soal insya (bahasa Arab)'],
+  ['Sandi',      'spmb2026', 'Sandi untuk membuka soal — bisa diubah kapan saja di sini'],
 ];
 
 const HEADER_JAWABAN = [
@@ -57,7 +60,7 @@ function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) || 'getInfo';
     if (action === 'getInfo')   return json_(infoPublik_());
-    if (action === 'ambilSoal') return json_(ambilSoalPublik_());
+    if (action === 'ambilSoal') return json_(ambilSoalPublik_(String((e.parameter && e.parameter.sandi) || '')));
     if (action === 'cariPeserta') return json_(cariPesertaPublik_((e && e.parameter && e.parameter.q) || ''));
     return json_({ status: 'error', message: 'إجراء غير معروف' });
   } catch (err) {
@@ -73,6 +76,7 @@ function doPost(e) {
     catch (_) { return json_({ status: 'error', message: 'صيغة البيانات غير صحيحة' }); }
 
     const action = String(body.action || '');
+    if (action === 'bukaSoal')    return json_(bukaSoal_(body));
     if (action === 'kirimPg')     return json_(prosesKirimPg_(body));
     if (action === 'kirimInsya')  return json_(prosesKirimInsya_(body));
     if (action === 'adminUpdate') return json_(adminUpdate_(body));
@@ -234,12 +238,19 @@ function bacaAdmin_() {
       if (r[0]) peta[String(r[0]).trim()] = r[1];
     });
   }
+  // Baris Sandi ditambahkan otomatis bila sheet Admin lama belum memilikinya
+  if (peta['Sandi'] === undefined) {
+    shA.appendRow(['Sandi', SANDI_SOAL_AWAL, 'Sandi untuk membuka soal — bisa diubah kapan saja di sini']);
+    peta['Sandi'] = SANDI_SOAL_AWAL;
+  }
   const status = String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA';
+  const sandiMentah = String(peta['Sandi'] === null || peta['Sandi'] === undefined ? '' : peta['Sandi']).trim();
   return {
     status: status,
     buka: status === 'BUKA',
     namaUjian: String(peta['NamaUjian'] || 'اختبار اللغة العربية').trim(),
     judulInsya: String(peta['JudulInsya'] || '').trim(),
+    sandi: sandiMentah !== '' ? sandiMentah : SANDI_SOAL_AWAL,
   };
 }
 
@@ -282,13 +293,18 @@ function infoPublik_() {
     statusUjian: admin.status,
     bolehMulai: admin.buka && soal.length > 0,
     jumlahSoal: soal.length,
+    totalPoin: soal.reduce(function (a, s) { return a + s.poin; }, 0),
+    butuhSandi: true,
     alasan: admin.status === 'TUTUP' ? 'الاختبار مغلق حالياً.' : (soal.length === 0 ? 'لا توجد أسئلة.' : ''),
     waktuServer: new Date().toISOString(),
   };
 }
 
-function ambilSoalPublik_() {
+function ambilSoalPublik_(sandi) {
   const admin = bacaAdmin_();
+  if (String(sandi || '') !== admin.sandi) {
+    return { status: 'error', code: 'SANDI', message: 'كلمة السر غير صحيحة.' };
+  }
   if (!admin.buka) return { status: 'error', code: 'TUTUP', message: 'الاختبار مغلق حالياً.' };
   const soal = bacaSoal_();
   return {
@@ -302,11 +318,31 @@ function ambilSoalPublik_() {
   };
 }
 
+/** Buka soal dengan sandi (dari sheet Admin). Bila benar → terbitkan tiket sesi 6 jam untuk kirimPg. */
+function bukaSoal_(body) {
+  const hasil = ambilSoalPublik_(body && body.sandi);
+  if (hasil.status !== 'success') return hasil;
+  const tiket = Utilities.getUuid().replace(/-/g, '').slice(0, 16).toUpperCase();
+  try { CacheService.getScriptCache().put('TIKET_SOAL_' + tiket, '1', 21600); } catch (e) { /* abaikan */ }
+  return { status: 'success', tiket: tiket, jumlahSoal: hasil.jumlahSoal, soal: hasil.soal };
+}
+
+function tiketValid_(tiket) {
+  const t = String(tiket || '').trim().toUpperCase();
+  if (t === '') return false;
+  try { return CacheService.getScriptCache().get('TIKET_SOAL_' + t) === '1'; } catch (e) { return false; }
+}
+
 /* ============================ KIRIM PILIHAN GANDA ============================ */
 
 function prosesKirimPg_(body) {
   const admin = bacaAdmin_();
   if (!admin.buka) return { status: 'error', code: 'TUTUP', message: 'الاختبار مغلق حالياً.' };
+
+  const aksesSah = tiketValid_(body.tiket) || (body.sandi !== undefined && String(body.sandi) === admin.sandi);
+  if (!aksesSah) {
+    return { status: 'error', code: 'SANDI', message: 'انتهت الجلسة، يرجى إدخال كلمة السر مرة أخرى.' };
+  }
 
   const nama = bersihkan_(body.nama, 200).replace(/\s+/g, ' ');
   const idMentah = body.noPendaftaran !== undefined ? body.noPendaftaran
@@ -471,6 +507,7 @@ function adminUpdate_(body) {
   if (body.status !== undefined)      set('Status', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
   if (body.namaUjian !== undefined)   set('NamaUjian', String(body.namaUjian).trim());
   if (body.judulInsya !== undefined)  set('JudulInsya', String(body.judulInsya).trim());
+  if (body.sandiSoal !== undefined && String(body.sandiSoal).trim() !== '') set('Sandi', String(body.sandiSoal).trim());
   return infoPublik_();
 }
 

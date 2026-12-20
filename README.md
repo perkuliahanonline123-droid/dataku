@@ -39,7 +39,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | `hasillomba.html` | `AKfycbwx…` | data hasil lomba |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
 | `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminUpdate`, `adminDaftar`, `adminDetail` |
-| `soal.html` | `AKfycbzj…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `kirimPg`, `kirimInsya`, `adminUpdate` |
+| `soal.html` | `AKfycbzj…` (kode di `gas/soal/Code.gs`) | `getInfo`, `cariPeserta`, `bukaSoal`, `kirimPg`, `kirimInsya`, `adminUpdate` (GET `ambilSoal` perlu `sandi`) |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 
@@ -88,7 +88,8 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Daftar peserta ada di sheet **`Peserta Tes`** (dibuat otomatis): kolom `No.` | `No. Pendaftaran` | `الاسم الكامل` (nama Arab) | `Nama Lengkap` (nama Latin).
 - Peserta mengetik minimal **3 huruf** di kolom nama → muncul saran (cocok ke `Nama Lengkap` maupun `الاسم الكامل`, maks. 12 hasil, aksi `cariPeserta`; daftar peserta di-cache 5 menit di server, hasil kueri di-cache di browser) → memilih salah satu otomatis mengisi **Nama Arab** di field الاسم الكامل dan **No. Pendaftaran** di field رقم التسجيل (readonly). Saat kirim, server memvalidasi pasangan Nama + No. Pendaftaran ada di `Peserta Tes`.
 - Soal pilihan ganda dibaca dari sheet `Soal` (`No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`). Kunci tidak dikirim ke browser; penilaian di server.
-- Sheet `Admin`: `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `JudulInsya`.
+- Sheet `Admin`: `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `JudulInsya`, `Sandi` (sandi untuk membuka soal; bawaan `spmb2026`, bisa diubah kapan saja di sel Nilai).
+- Soal baru dikirim ke browser setelah peserta memilih nama (رقم التسجيل terisi) **dan** memasukkan sandi yang benar (`action: bukaSoal` → membalas `tiket` sesi 6 jam + daftar soal; `kirimPg` mewajibkan tiket tersebut).
 - Sheet `Jawaban`: satu baris per peserta — Waktu, No. Pendaftaran, الاسم الكامل, Nama Lengkap, Token, skor PG, rincian, lalu teks insya + metrik deteksi. Satu No. Pendaftaran hanya bisa sekali.
 - Alur: identitas + soal PG → `kirimPg` (server menilai, membalas token) → otomatis pindah ke tahap insya' (kotak tulis Arab RTL, tanpa batas kata, copy-paste diblokir) → `kirimInsya` dengan token → sukses. Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti arah halaman lain.
 - Sumber Apps Script: `gas/soal/Code.gs`.

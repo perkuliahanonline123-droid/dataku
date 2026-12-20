@@ -152,6 +152,27 @@
             background: var(--ivory-tint); border: 1px solid var(--border-light);
             border-radius: 12px; padding: 12px 16px; margin: 0 0 18px;
         }
+        .sandi-card {
+            margin: 6px 0 14px; padding: 22px 20px 18px; text-align: center;
+            border: 1px solid var(--border-light); border-radius: 14px; background: #FFFDFB;
+        }
+        .sandi-icon {
+            width: 52px; height: 52px; border-radius: 50%; display: inline-flex;
+            align-items: center; justify-content: center;
+            background: var(--ivory-tint); color: var(--crimson-dark);
+            border: 1px solid var(--border-light); font-size: 20px; margin-bottom: 10px;
+        }
+        .sandi-title { font-family: 'Amiri', serif; font-size: 24px; color: var(--crimson-dark); margin: 0 0 4px; }
+        .sandi-desc { color: var(--text-muted); font-size: 14px; margin: 0 0 14px; }
+        .sandi-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 480px; margin: 0 auto; }
+        .sandi-row input {
+            flex: 1 1 220px; min-width: 0; font-family: inherit; font-size: 16px;
+            padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border-light);
+            background: #FFFFFF; outline: none; text-align: center;
+        }
+        .sandi-row input:focus { border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(184,134,59,.16); }
+        .sandi-row button.primary { padding: 11px 22px; }
+        .sandi-card .alert { text-align: right; }
 
         /* SOAL */
         .passage {
@@ -429,6 +450,19 @@
                     ليظهر رقم التسجيل ثم تظهر الأسئلة.
                 </p>
 
+                <div id="areaSandi" class="sandi-card hidden">
+                    <div class="sandi-icon"><i class="fa-solid fa-lock"></i></div>
+                    <h3 class="sandi-title">أدخل كلمة السر لفتح الأسئلة</h3>
+                    <p class="sandi-desc">كلمة السر يحددها المشرف.</p>
+                    <div class="sandi-row">
+                        <input id="inpSandi" type="password" autocomplete="off" placeholder="كلمة السر" maxlength="100" aria-label="كلمة السر">
+                        <button class="primary" id="btnBukaSoal" type="button">
+                            <i class="fa-solid fa-lock-open"></i> <span id="btnBukaSoalText">دخول</span>
+                        </button>
+                    </div>
+                    <div class="alert" id="sandiAlert" role="alert"></div>
+                </div>
+
                 <div id="areaSoal" class="hidden">
                     <p class="instruction">
                         اختر الإجابة الصحيحة لكل سؤال من الأسئلة الآتية. يجب الإجابة على جميع الأسئلة قبل الإرسال،
@@ -520,6 +554,8 @@
         mJudul: $('mJudul'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
         inpNama: $('inpNama'), inpId: $('inpId'), saran: $('saranPeserta'),
         areaSoal: $('areaSoal'), mcHint: $('mcHint'),
+        areaSandi: $('areaSandi'), inpSandi: $('inpSandi'), btnBukaSoal: $('btnBukaSoal'),
+        btnBukaSoalText: $('btnBukaSoalText'), sandiAlert: $('sandiAlert'),
         soalList: $('soalList'), mcAlert: $('mcAlert'), mcCountText: $('mcCountText'),
         btnKirimPg: $('btnKirimPg'), btnKirimPgText: $('btnKirimPgText'),
         iJudul: $('iJudul'), iTransition: $('iTransition'), teks: $('teksInsya'),
@@ -535,6 +571,9 @@
     let token = '';
     let selesai = false;
     let terkirimPg = false;
+    let tiket = '';               // tiket sesi dari bukaSoal (wajib untuk kirimPg)
+    let soalTerbuka = false;      // sandi sudah benar & soal sudah dimuat
+    let sedangBukaSoal = false;
     let saranTimer = null;
     const cacheSaran = new Map();   // kueri (lowercase) → hasil saran
     let pemanasanPeserta = false;   // panggilan pemanas cache server (sekali per halaman)
@@ -595,38 +634,32 @@
     // ====== MUAT INFO & SOAL ======
     function muatAwal() {
         tampilkan('loading');
-        Promise.all([
-            fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).then(function (r) { return r.json(); }),
-            fetch(API_URL + '?action=ambilSoal&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).then(function (r) { return r.json(); })
-        ]).then(function (hasil) {
-            const info = hasil[0], data = hasil[1];
-            if (!info || info.status !== 'success') throw new Error('info');
-            if (!data || data.status !== 'success') {
-                if (data && data.code === 'TUTUP') { keTutup(data.message); return; }
-                throw new Error('soal');
-            }
-            if (!info.bolehMulai) { keTutup(info.alasan); return; }
+        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (info) {
+                if (!info || info.status !== 'success') throw new Error('info');
+                if (!info.bolehMulai) { keTutup(info.alasan); return; }
 
-            cfg = info;
-            soal = data.soal || [];
-            if (!soal.length) { keTutup('لا توجد أسئلة.'); return; }
+                cfg = info;
+                soal = [];
+                jawaban = {};
+                soalTerbuka = false;
+                tiket = '';
 
-            document.title = (info.namaUjian || 'الاختبار') + ' | Dataku';
-            el.mJudul.textContent = info.namaUjian || 'الاختبار';
-            el.iJudul.textContent = info.judulInsya || 'الإنشاء';
-            totalPoin = soal.reduce(function (a, s) { return a + (Number(s.poin) || 1); }, 0);
-            el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + soal.length;
-            el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
+                document.title = (info.namaUjian || 'الاختبار') + ' | Dataku';
+                el.mJudul.textContent = info.namaUjian || 'الاختبار';
+                el.iJudul.textContent = info.judulInsya || 'الإنشاء';
+                totalPoin = Number(info.totalPoin) || 0;
+                el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + (Number(info.jumlahSoal) || 0);
+                el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
 
-            renderSoal();
-            jawaban = {};
-            mcMulai = Date.now();
-            tampilkan('mc');
-            perbaruiMc();
-        }).catch(function () {
-            el.errorText.textContent = 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
-            tampilkan('error');
-        });
+                tampilkan('mc');
+                perbaruiTampilanSoal(false);
+                perbaruiMc();
+            }).catch(function () {
+                el.errorText.textContent = 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+                tampilkan('error');
+            });
     }
 
     function renderSoal() {
@@ -663,15 +696,21 @@
         perbaruiTampilanSoal(false);
     }
 
-    // Soal hanya tampil setelah رقم التسجيل muncul (terisi otomatis dari pilihan nama)
+    // Soal hanya tampil setelah رقم التسجيل muncul DAN sandi benar
     function perbaruiTampilanSoal(gulir) {
         const adaId = el.inpId.value.trim() !== '';
-        const sebelumnyaTampil = !el.areaSoal.classList.contains('hidden');
-        el.areaSoal.classList.toggle('hidden', !adaId);
+        const soalSiap = adaId && soalTerbuka && soal.length > 0;
+        el.areaSandi.classList.toggle('hidden', !adaId || soalSiap);
+        el.areaSoal.classList.toggle('hidden', !soalSiap);
         el.mcHint.classList.toggle('hidden', adaId);
-        if (adaId && !sebelumnyaTampil && gulir) {
+        if (soalSiap && gulir) {
             setTimeout(function () {
                 el.areaSoal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 80);
+        } else if (adaId && !soalSiap && gulir) {
+            setTimeout(function () {
+                el.areaSandi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.inpSandi.focus();
             }, 80);
         }
     }
@@ -707,9 +746,71 @@
         el.inpId.value = id;
         tutupSaran();
         sembunyiAlert(el.mcAlert);
+        sembunyiAlert(el.sandiAlert);
+        el.inpSandi.value = '';
         perbaruiTampilanSoal(true);
         perbaruiMc();
     }
+
+    // ====== GERBANG SANDI SOAL ======
+    function bukaSoal() {
+        if (sedangBukaSoal) return;
+        const sandi = el.inpSandi.value;
+        if (sandi.trim() === '') {
+            tampilAlert(el.sandiAlert, 'كلمة السر مطلوبة.', 'error');
+            return;
+        }
+        sedangBukaSoal = true;
+        el.btnBukaSoal.disabled = true;
+        el.btnBukaSoalText.textContent = 'جارٍ التحقق…';
+        el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-circle-notch fa-spin';
+        sembunyiAlert(el.sandiAlert);
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'bukaSoal', sandi: sandi }),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            sedangBukaSoal = false;
+            el.btnBukaSoal.disabled = false;
+            el.btnBukaSoalText.textContent = 'دخول';
+            el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-lock-open';
+            if (res && res.status === 'success') {
+                tiket = res.tiket || '';
+                soal = res.soal || [];
+                if (!soal.length) {
+                    tampilAlert(el.sandiAlert, 'لا توجد أسئلة.', 'error');
+                    return;
+                }
+                totalPoin = soal.reduce(function (a, s) { return a + (Number(s.poin) || 1); }, 0);
+                el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + soal.length;
+                el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
+                renderSoal();
+                jawaban = {};
+                perbaruiMc();
+                soalTerbuka = true;
+                mcMulai = Date.now();
+                el.inpSandi.value = '';
+                perbaruiTampilanSoal(true);
+                return;
+            }
+            if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
+            tampilAlert(el.sandiAlert, (res && res.message) || 'كلمة السر غير صحيحة.', 'error');
+            el.inpSandi.select();
+        }).catch(function () {
+            sedangBukaSoal = false;
+            el.btnBukaSoal.disabled = false;
+            el.btnBukaSoalText.textContent = 'دخول';
+            el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-lock-open';
+            tampilAlert(el.sandiAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+        });
+    }
+
+    el.btnBukaSoal.addEventListener('click', bukaSoal);
+    el.inpSandi.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); bukaSoal(); }
+    });
 
     function jadwalkanCariPeserta() {
         if (saranTimer) clearTimeout(saranTimer);
@@ -770,13 +871,24 @@
     });
 
     el.inpNama.addEventListener('input', function () {
-        // Nama diubah manual → kosongkan رقم التسجيل sampai memilih dari saran lagi
+        // Nama diubah manual → kosongkan رقم التسجيل dan tutup kembali soal sampai memilih nama & sandi lagi
         el.inpId.value = '';
         sembunyiAlert(el.mcAlert);
+        sembunyiAlert(el.sandiAlert);
+        if (soalTerbuka || tiket) {
+            soalTerbuka = false;
+            tiket = '';
+            jawaban = {};
+            perbaruiKataSoalReset();
+        }
         perbaruiTampilanSoal(false);
         perbaruiMc();
         jadwalkanCariPeserta();
     });
+
+    function perbaruiKataSoalReset() {
+        if (soal.length) renderSoal();
+    }
     el.inpNama.addEventListener('blur', function () {
         setTimeout(tutupSaran, 180);
     });
@@ -826,6 +938,7 @@
             action: 'kirimPg',
             nama: el.inpNama.value.trim(),
             noPendaftaran: el.inpId.value.trim(),
+            tiket: tiket,
             jawaban: jawaban,
             meta: { durasiDetik: Math.round((Date.now() - mcMulai) / 1000) }
         };
@@ -845,6 +958,14 @@
                 return;
             }
             if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
+            if (res && res.code === 'SANDI') {
+                // sesi/tiket kedaluwarsa → minta sandi lagi
+                tiket = '';
+                soalTerbuka = false;
+                perbaruiTampilanSoal(true);
+                tampilAlert(el.sandiAlert, res.message || 'انتهت الجلسة، يرجى إدخال كلمة السر مرة أخرى.', 'error');
+                return;
+            }
             tampilAlert(el.mcAlert, (res && res.message) || 'تعذّر إرسال الإجابات. حاول مرة أخرى.', 'error');
         }).catch(function () {
             sedangKirimPg = false;
@@ -857,7 +978,7 @@
 
     // ====== TAHAP INSYA ======
     function masukInsya() {
-        [el.inpNama, el.inpId].forEach(function (i) { i.disabled = true; });
+        [el.inpNama, el.inpId, el.inpSandi, el.btnBukaSoal].forEach(function (i) { i.disabled = true; });
         tutupSaran();
         document.querySelectorAll('#soalList input[type="radio"]').forEach(function (i) { i.disabled = true; });
         tampilkan('insya');

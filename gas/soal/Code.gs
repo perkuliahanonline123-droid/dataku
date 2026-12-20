@@ -4,7 +4,7 @@
  *  Google Apps Script (standalone) → deploy sebagai Web App
  *  Deploy: Execute as = Me, Who has access = Anyone
  *
- *  Spreadsheet : 1VvVmUqSQOdZWaNLdD5HEDeNrCXH1lb3sUeBX3va8Ymc
+ *  Spreadsheet : 1VvVmUqSQOdZWaNLdD5HEDeNrCXH1Ib3sUeBX3va8Ymc
  *
  *  Sheet:
  *   - "Soal"    : No. | Teks | Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Kunci Jawaban | Poin
@@ -22,7 +22,7 @@
  * ============================================================
  */
 
-const SPREADSHEET_ID = '1VvVmUqSQOdZWaNLdD5HEDeNrCXH1lb3sUeBX3va8Ymc';
+const SPREADSHEET_ID = '1VvVmUqSQOdZWaNLdD5HEDeNrCXH1Ib3sUeBX3va8Ymc';
 const SHEET_SOAL     = 'Soal';
 const SHEET_ADMIN    = 'Admin';
 const SHEET_JAWABAN  = 'Jawaban';
@@ -55,7 +55,8 @@ function doGet(e) {
     if (action === 'ambilSoal') return json_(ambilSoalPublik_());
     return json_({ status: 'error', message: 'إجراء غير معروف' });
   } catch (err) {
-    return json_({ status: 'error', message: 'حدث خطأ في الخادم' });
+    const detail = (e && e.parameter && e.parameter.debug === '1') ? String(err) : undefined;
+    return json_({ status: 'error', message: 'حدث خطأ في الخادم', detail: detail });
   }
 }
 
@@ -71,7 +72,8 @@ function doPost(e) {
     if (action === 'adminUpdate') return json_(adminUpdate_(body));
     return json_({ status: 'error', message: 'إجراء غير معروف' });
   } catch (err) {
-    return json_({ status: 'error', message: 'حدث خطأ في الخادم' });
+    const detail = (body && body.debug) ? String(err) : undefined;
+    return json_({ status: 'error', message: 'حدث خطأ في الخادم', detail: detail });
   }
 }
 

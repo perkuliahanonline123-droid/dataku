@@ -7,7 +7,7 @@
  *   key       : pengunjung  → pengunjung unik (ditambah hanya saat browser baru)
  *               kunjungan   → total halaman dibuka (ditambah setiap kali)
  *
- * Ditampilkan secara inline di dalam footer, dan disembunyikan saat dicetak/PDF.
+ * Ditampilkan di tengah, di bagian paling bawah footer, dan disembunyikan saat dicetak/PDF.
  */
 (function () {
     'use strict';
@@ -49,28 +49,26 @@
 
     function buatElemen() {
         pastikanStyleCetak();
-        var el = document.createElement('span');
+        var el = document.createElement('div');
         el.id = 'datakuVisitorBadge';
         el.setAttribute('role', 'status');
         el.setAttribute('aria-live', 'polite');
         el.innerHTML = ikonMata() + ' <span data-visitor-text>… pengunjung</span>';
         var teks = el.querySelector('[data-visitor-text]');
-        teks.style.marginLeft = '0.35em';
 
         var footer = document.querySelector('footer');
         if (footer) {
-            el.style.cssText = 'display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;';
-            var pemisah = document.createElement('span');
-            pemisah.setAttribute('aria-hidden', 'true');
-            pemisah.textContent = '·';
-            pemisah.style.cssText = 'margin:0 6px;opacity:.55;';
-            footer.appendChild(pemisah);
+            // Baris sendiri di tengah, paling bawah di dalam footer
+            el.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:5px;' +
+                'width:100%;margin-top:8px;line-height:1.4;white-space:nowrap;';
             footer.appendChild(el);
         } else {
-            // Halaman tanpa footer (scanktp): blok kecil di akhir konten
-            el.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:2px;' +
+            // Halaman tanpa footer (scanktp): blok kecil di tengah, di akhir konten
+            el.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:5px;' +
+                'width:100%;box-sizing:border-box;' +
                 'padding:18px 12px 24px;color:#8a807c;' +
-                'font:500 12.5px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;';
+                'font:500 12.5px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;' +
+                'white-space:nowrap;';
             document.body.appendChild(el);
         }
         return { el: el, teks: teks };
@@ -113,8 +111,6 @@
             .catch(function () { gagal = true; })
             .then(function () {
                 if (!gagal) return;
-                var pemisah = b.el.previousElementSibling;
-                if (pemisah && pemisah.getAttribute('aria-hidden') === 'true') pemisah.remove();
                 b.el.remove();
             });
     }

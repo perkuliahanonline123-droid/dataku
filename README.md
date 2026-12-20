@@ -75,7 +75,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 
 ## Penghitung pengunjung
 
-- `pengunjung.js` dipasang di semua halaman (`<script src="/pengunjung.js" defer></script>`) dan menampilkan "👁 N pengunjung" secara inline di dalam footer (halaman tanpa footer: blok kecil di akhir konten). Disembunyikan otomatis saat dicetak / disimpan PDF lewat `@media print`.
+- `pengunjung.js` dipasang di semua halaman (`<script src="/pengunjung.js" defer></script>`) dan menampilkan "👁 N pengunjung" di tengah, pada baris tersendiri di bagian paling bawah footer (halaman tanpa footer: blok kecil di tengah, di akhir konten). Disembunyikan otomatis saat dicetak / disimpan PDF lewat `@media print`.
 - Sumber angka: [Abacus](https://abacus.jasoncameron.dev) — namespace `dataku.vercel.app`, key `pengunjung` (pengunjung unik: `hit` hanya saat browser baru, selain itu `get`) dan `kunjungan` (total halaman dibuka, `hit` setiap muat halaman).
 - Pengunjung unik dikenali dari penanda di `localStorage` browser (`dataku_pengunjung_v1`).
 - Tidak ada server sendiri yang dibutuhkan; tidak ada kode Apps Script untuk penghitung.

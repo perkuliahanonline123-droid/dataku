@@ -49,9 +49,11 @@
         }
         .logo {
             display: block;
-            height: 96px;
+            height: 165px;
             width: auto;
-            margin: 0 auto 6px;
+            max-width: 560px;
+            object-fit: contain;
+            margin: -10px auto 0;
         }
         .code {
             font-family: 'Playfair Display', serif;
@@ -116,7 +118,7 @@
         }
         @media (max-width: 480px) {
             .card { padding: 30px 20px 26px; }
-            .logo { height: 74px; }
+            .logo { height: 120px; margin: -6px auto 0; }
             .code { font-size: 58px; }
             h1 { font-size: 20px; }
         }

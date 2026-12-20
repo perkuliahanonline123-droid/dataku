@@ -50,7 +50,14 @@
             margin-bottom: 22px;
         }
         .brand { display: inline-flex; align-items: center; text-decoration: none; }
-        .brand img { height: 86px; width: auto; display: block; margin: -10px 0; }
+        .brand img {
+            height: 165px;
+            width: auto;
+            max-width: 560px;
+            object-fit: contain;
+            display: block;
+            margin: -18px 0;
+        }
 
         /* CARD */
         .card {
@@ -446,7 +453,7 @@
             .identity { grid-template-columns: 1fr; gap: 12px; }
             .hero { padding: 22px 20px 20px; }
             .body { padding: 20px 18px 24px; }
-            .brand img { height: 66px; }
+            .brand img { height: 120px; margin: -14px 0; }
             textarea { font-size: 21px; min-height: 300px; padding: 16px; }
             .submit-row { flex-direction: column; align-items: stretch; }
             button.primary { justify-content: center; width: 100%; }

@@ -192,11 +192,30 @@ function bacaPeserta_() {
   return daftar;
 }
 
+/**
+ * Daftar peserta dengan cache (5 menit) supaya pencarian saran berikutnya cepat.
+ * Catatan: validasi saat kirim (kirimPg) tetap membaca sheet langsung (bacaPeserta_), bukan cache.
+ */
+function bacaPesertaCache_() {
+  const cache = CacheService.getScriptCache();
+  const kunci = 'PESERTA_TES_V1';
+  try {
+    const ada = cache.get(kunci);
+    if (ada) {
+      const arr = JSON.parse(ada);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch (e) { /* abaikan, baca ulang dari sheet */ }
+  const daftar = bacaPeserta_();
+  try { cache.put(kunci, JSON.stringify(daftar), 300); } catch (e) { /* abaikan */ }
+  return daftar;
+}
+
 /** Saran nama: jalan bila kata kunci minimal 3 huruf; cocok ke Nama Lengkap atau الاسم الكامل. */
 function cariPesertaPublik_(q) {
   const kueri = normalNama_(q);
   if (kueri.length < 3) return { status: 'success', hasil: [] };
-  const peserta = bacaPeserta_();
+  const peserta = bacaPesertaCache_();
   const hasil = [];
   for (let i = 0; i < peserta.length && hasil.length < 12; i++) {
     const p = peserta[i];

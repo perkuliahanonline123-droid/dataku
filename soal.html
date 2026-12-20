@@ -36,9 +36,9 @@
             -webkit-font-smoothing: antialiased;
         }
         .wrap {
-            max-width: 920px;
+            max-width: 1280px;
             margin: 0 auto;
-            padding: 18px 20px 56px;
+            padding: 18px 24px 56px;
         }
         .navbar {
             direction: ltr;
@@ -525,6 +525,8 @@
     let selesai = false;
     let terkirimPg = false;
     let saranTimer = null;
+    const cacheSaran = new Map();   // kueri (lowercase) → hasil saran
+    let pemanasanPeserta = false;   // panggilan pemanas cache server (sekali per halaman)
 
     // status pengiriman
     let sedangKirimPg = false;
@@ -686,7 +688,38 @@
         if (saranTimer) clearTimeout(saranTimer);
         const q = el.inpNama.value.trim();
         if (panjangKueriNama(q) < 3) { tutupSaran(); return; }
-        saranTimer = setTimeout(function () { saranTimer = null; cariPeserta(q); }, 250);
+        // pemanas cache server: dipicu sekali saat mulai mengetik nama (1+ huruf)
+        if (!pemanasanPeserta) {
+            pemanasanPeserta = true;
+            fetch(API_URL + '?action=cariPeserta&q=aaa&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).catch(function () {});
+        }
+        const kunci = q.toLowerCase();
+        if (cacheSaran.has(kunci)) {
+            tampilkanSaran(cacheSaran.get(kunci));
+            return;
+        }
+        tampilkanMemuatSaran();
+        saranTimer = setTimeout(function () { saranTimer = null; cariPeserta(q); }, 120);
+    }
+
+    function tampilkanMemuatSaran() {
+        el.saran.innerHTML = '<div class="suggest-empty">جارٍ البحث…</div>';
+        el.saran.classList.remove('hidden');
+    }
+
+    function tampilkanSaran(hasil) {
+        if (!hasil.length) {
+            el.saran.innerHTML = '<div class="suggest-empty">لا توجد نتائج مطابقة</div>';
+            el.saran.classList.remove('hidden');
+            return;
+        }
+        el.saran.innerHTML = hasil.map(function (p) {
+            return '<div class="suggest-item" role="option" data-arab="' + esc(p.arab) + '" data-id="' + esc(p.id) + '">' +
+                '<span class="suggest-main">' + esc(p.latin) + '</span>' +
+                '<span class="suggest-sub" lang="ar" dir="rtl">' + esc(p.arab) + '</span>' +
+                '</div>';
+        }).join('');
+        el.saran.classList.remove('hidden');
     }
 
     function cariPeserta(q) {
@@ -694,20 +727,10 @@
         fetch(API_URL + '?action=cariPeserta&q=' + encodeURIComponent(q) + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                if (el.inpNama.value.trim().toLowerCase() !== kunci) return; // input sudah berubah
                 const hasil = (res && res.status === 'success' && Array.isArray(res.hasil)) ? res.hasil : [];
-                if (!hasil.length) {
-                    el.saran.innerHTML = '<div class="suggest-empty">لا توجد نتائج مطابقة</div>';
-                    el.saran.classList.remove('hidden');
-                    return;
-                }
-                el.saran.innerHTML = hasil.map(function (p) {
-                    return '<div class="suggest-item" role="option" data-arab="' + esc(p.arab) + '" data-id="' + esc(p.id) + '">' +
-                        '<span class="suggest-main">' + esc(p.latin) + '</span>' +
-                        '<span class="suggest-sub" lang="ar" dir="rtl">' + esc(p.arab) + '</span>' +
-                        '</div>';
-                }).join('');
-                el.saran.classList.remove('hidden');
+                cacheSaran.set(kunci, hasil);
+                if (el.inpNama.value.trim().toLowerCase() !== kunci) return; // input sudah berubah
+                tampilkanSaran(hasil);
             })
             .catch(function () { tutupSaran(); });
     }

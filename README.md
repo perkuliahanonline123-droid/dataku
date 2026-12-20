@@ -86,7 +86,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 
 - Untuk SPMB. Identitas peserta hanya **Nama Lengkap** (الاسم الكامل) dan **No. Pendaftaran** (رقم التسجيل) — tanpa NIM/semester.
 - Daftar peserta ada di sheet **`Peserta Tes`** (dibuat otomatis): kolom `No.` | `No. Pendaftaran` | `الاسم الكامل` (nama Arab) | `Nama Lengkap` (nama Latin).
-- Peserta mengetik minimal **3 kata** di kolom nama → muncul saran (cocok ke `Nama Lengkap` maupun `الاسم الكامل`, maks. 12 hasil, aksi `cariPeserta`) → memilih salah satu otomatis mengisi **Nama Arab** di field الاسم الكامل dan **No. Pendaftaran** di field رقم التسجيل (readonly). Saat kirim, server memvalidasi pasangan Nama + No. Pendaftaran ada di `Peserta Tes`.
+- Peserta mengetik minimal **3 huruf** di kolom nama → muncul saran (cocok ke `Nama Lengkap` maupun `الاسم الكامل`, maks. 12 hasil, aksi `cariPeserta`) → memilih salah satu otomatis mengisi **Nama Arab** di field الاسم الكامل dan **No. Pendaftaran** di field رقم التسجيل (readonly). Saat kirim, server memvalidasi pasangan Nama + No. Pendaftaran ada di `Peserta Tes`.
 - Soal pilihan ganda dibaca dari sheet `Soal` (`No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`). Kunci tidak dikirim ke browser; penilaian di server.
 - Sheet `Admin`: `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `JudulInsya`.
 - Sheet `Jawaban`: satu baris per peserta — Waktu, No. Pendaftaran, الاسم الكامل, Nama Lengkap, Token, skor PG, rincian, lalu teks insya + metrik deteksi. Satu No. Pendaftaran hanya bisa sekali.

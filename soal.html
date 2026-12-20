@@ -411,13 +411,13 @@
                     <div class="field">
                         <label for="inpNama">الاسم الكامل</label>
                         <div class="suggest-wrap">
-                            <input id="inpNama" type="text" autocomplete="off" placeholder="اكتب اسمك الكامل (ثلاث كلمات على الأقل)" maxlength="160">
+                            <input id="inpNama" type="text" autocomplete="off" placeholder="اكتب اسمك الكامل (ثلاثة أحرف على الأقل)" maxlength="160">
                             <div id="saranPeserta" class="suggest hidden" role="listbox" aria-label="الأسماء المقترحة"></div>
                         </div>
                     </div>
                     <div class="field">
                         <label for="inpId">رقم التسجيل</label>
-                        <input id="inpId" type="text" readonly aria-readonly="true" placeholder="سيظهر تلقائياً بعد اختيار الاسم">
+                        <input id="inpId" type="text" readonly aria-readonly="true">
                     </div>
                 </div>
 
@@ -664,10 +664,9 @@
         return el.inpNama.value.trim() !== '' && el.inpId.value.trim() !== '';
     }
 
-    // ====== SARAN NAMA PESERTA (minimal 3 kata → muncul nama yang sesuai) ======
-    function jumlahKataNama(s) {
-        const t = String(s || '').trim();
-        return t === '' ? 0 : t.split(/\s+/).filter(Boolean).length;
+    // ====== SARAN NAMA PESERTA (minimal 3 huruf → muncul nama yang sesuai) ======
+    function panjangKueriNama(s) {
+        return String(s || '').trim().length;
     }
 
     function tutupSaran() {
@@ -686,7 +685,7 @@
     function jadwalkanCariPeserta() {
         if (saranTimer) clearTimeout(saranTimer);
         const q = el.inpNama.value.trim();
-        if (jumlahKataNama(q) < 3) { tutupSaran(); return; }
+        if (panjangKueriNama(q) < 3) { tutupSaran(); return; }
         saranTimer = setTimeout(function () { saranTimer = null; cariPeserta(q); }, 250);
     }
 

@@ -15,7 +15,7 @@
  *  Endpoint:
  *    GET  ?action=getInfo
  *    GET  ?action=ambilSoal
- *    GET  ?action=cariPeserta&q=...   (minimal 3 kata; untuk saran nama otomatis)
+ *    GET  ?action=cariPeserta&q=...   (minimal 3 huruf; untuk saran nama otomatis)
  *    POST { action:"kirimPg", nama, noPendaftaran, jawaban:{ "<no>":"A" }, meta }
  *    POST { action:"kirimInsya", token, teks, meta }
  *    POST { action:"adminUpdate", sandi, status?, namaUjian?, judulInsya? }
@@ -192,11 +192,10 @@ function bacaPeserta_() {
   return daftar;
 }
 
-/** Saran nama: hanya jalan bila kata kunci minimal 3 kata; cocok ke Nama Lengkap atau الاسم الكامل. */
+/** Saran nama: jalan bila kata kunci minimal 3 huruf; cocok ke Nama Lengkap atau الاسم الكامل. */
 function cariPesertaPublik_(q) {
   const kueri = normalNama_(q);
-  if (kueri === '') return { status: 'success', hasil: [] };
-  if (kueri.split(' ').length < 3) return { status: 'success', hasil: [] };
+  if (kueri.length < 3) return { status: 'success', hasil: [] };
   const peserta = bacaPeserta_();
   const hasil = [];
   for (let i = 0; i < peserta.length && hasil.length < 12; i++) {

@@ -7,14 +7,16 @@
  *  Spreadsheet : 1VvVmUqSQOdZWaNLdD5HEDeNrCXH1Ib3sUeBX3va8Ymc
  *
  *  Sheet:
- *   - "Soal"    : No. | Teks | Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Kunci Jawaban | Poin
- *   - "Admin"   : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, JudulInsya
- *   - "Jawaban" : dibuat otomatis; 1 baris per peserta (PG lalu Insya)
+ *   - "Soal"        : No. | Teks | Pertanyaan | Opsi A..D | Kunci Jawaban | Poin
+ *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, JudulInsya
+ *   - "Peserta Tes" : No. | Nama Lengkap | ID Pendaftar  (daftar peserta SPMB)
+ *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta (PG lalu Insya)
  *
  *  Endpoint:
  *    GET  ?action=getInfo
  *    GET  ?action=ambilSoal
- *    POST { action:"kirimPg", nama, nim, semester, jawaban:{ "<no>":"A" }, meta }
+ *    GET  ?action=cariPeserta&q=...   (minimal 3 kata; untuk saran nama otomatis)
+ *    POST { action:"kirimPg", nama, idPendaftar, jawaban:{ "<no>":"A" }, meta }
  *    POST { action:"kirimInsya", token, teks, meta }
  *    POST { action:"adminUpdate", sandi, status?, namaUjian?, judulInsya? }
  *
@@ -25,6 +27,7 @@
 const SPREADSHEET_ID = '1VvVmUqSQOdZWaNLdD5HEDeNrCXH1Ib3sUeBX3va8Ymc';
 const SHEET_SOAL     = 'Soal';
 const SHEET_ADMIN    = 'Admin';
+const SHEET_PESERTA  = 'Peserta Tes';
 const SHEET_JAWABAN  = 'Jawaban';
 const TZ             = 'Asia/Jakarta';
 const SANDI_ADMIN    = 'hakim.92';
@@ -38,7 +41,7 @@ const ADMIN_AWAL = [
 ];
 
 const HEADER_JAWABAN = [
-  'Waktu', 'NIM', 'Nama', 'Semester', 'Token',
+  'Waktu', 'ID Pendaftar', 'Nama Lengkap', 'Token',
   'Jumlah Benar', 'Jumlah Soal', 'Nilai', 'Nilai Maksimal',
   'Jawaban PG', 'Rincian PG', 'Durasi PG (detik)',
   'Teks Insya', 'Durasi Insya (detik)', 'Durasi Aktif Insya (detik)',
@@ -53,6 +56,7 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) || 'getInfo';
     if (action === 'getInfo')   return json_(infoPublik_());
     if (action === 'ambilSoal') return json_(ambilSoalPublik_());
+    if (action === 'cariPeserta') return json_(cariPesertaPublik_((e && e.parameter && e.parameter.q) || ''));
     return json_({ status: 'error', message: 'إجراء غير معروف' });
   } catch (err) {
     const detail = (e && e.parameter && e.parameter.debug === '1') ? String(err) : undefined;
@@ -100,15 +104,70 @@ function pastikanStruktur_() {
     shA.setFrozenRows(1);
   }
 
+  let shP = ss.getSheetByName(SHEET_PESERTA);
+  if (!shP) {
+    shP = ss.insertSheet(SHEET_PESERTA);
+    shP.getRange(1, 1, 1, 3).setValues([['No.', 'Nama Lengkap', 'ID Pendaftar']]).setFontWeight('bold');
+    shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 300); shP.setColumnWidth(3, 160);
+    shP.setFrozenRows(1);
+  }
+
   let shJ = ss.getSheetByName(SHEET_JAWABAN);
   if (!shJ) {
     shJ = ss.insertSheet(SHEET_JAWABAN);
     shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
     shJ.setFrozenRows(1);
-    shJ.setColumnWidth(13, 600);
+    shJ.setColumnWidth(12, 600);
+  } else if (String(shJ.getRange(1, 2).getValue()).trim() === 'NIM') {
+    // Migrasi otomatis dari layout lama (NIM, Nama, Semester, Token, ...) ke layout SPMB
+    const terakhir = shJ.getLastRow();
+    const lama = terakhir > 1 ? shJ.getRange(2, 1, terakhir - 1, 22).getDisplayValues() : [];
+    const baru = lama.map(function (r) {
+      return [r[0], r[1], r[2], r[4]].concat(r.slice(5)); // buang kolom Semester (index 3)
+    });
+    shJ.clear();
+    shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
+    if (baru.length) shJ.getRange(2, 1, baru.length, HEADER_JAWABAN.length).setValues(baru);
+    shJ.setFrozenRows(1);
+    shJ.setColumnWidth(12, 600);
   }
 
-  return { shS: shS, shA: shA, shJ: shJ };
+  return { shS: shS, shA: shA, shP: shP, shJ: shJ };
+}
+
+function normalNama_(s) {
+  return String(s === undefined || s === null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/** Daftar peserta dari sheet "Peserta Tes" (memakai getDisplayValues agar ID berawalan nol tidak hilang). */
+function bacaPeserta_() {
+  const { shP } = pastikanStruktur_();
+  const terakhir = shP.getLastRow();
+  if (terakhir < 2) return [];
+  const nilai = shP.getRange(2, 1, terakhir - 1, 3).getDisplayValues();
+  const daftar = [];
+  nilai.forEach(function (r) {
+    const nama = String(r[1] || '').replace(/\s+/g, ' ').trim();
+    const id = String(r[2] || '').trim();
+    if (nama === '' || id === '') return;
+    daftar.push({ nama: nama, id: id });
+  });
+  return daftar;
+}
+
+/** Pencarian nama untuk saran otomatis: hanya jalan bila kata kunci minimal 3 kata. */
+function cariPesertaPublik_(q) {
+  const kueri = normalNama_(q);
+  if (kueri === '') return { status: 'success', hasil: [] };
+  if (kueri.split(' ').length < 3) return { status: 'success', hasil: [] };
+  const peserta = bacaPeserta_();
+  const hasil = [];
+  for (let i = 0; i < peserta.length && hasil.length < 12; i++) {
+    if (normalNama_(peserta[i].nama).indexOf(kueri) >= 0) {
+      hasil.push({ nama: peserta[i].nama, id: peserta[i].id });
+    }
+  }
+  return { status: 'success', hasil: hasil };
 }
 
 function bacaAdmin_() {
@@ -193,12 +252,20 @@ function prosesKirimPg_(body) {
   const admin = bacaAdmin_();
   if (!admin.buka) return { status: 'error', code: 'TUTUP', message: 'الاختبار مغلق حالياً.' };
 
-  const nama     = bersihkan_(body.nama, 120);
-  const nim      = bersihkan_(body.nim, 40);
-  const semester = bersihkan_(body.semester !== undefined ? body.semester : body.kelas, 60);
+  const nama = bersihkan_(body.nama, 160).replace(/\s+/g, ' ');
+  const idPendaftar = bersihkan_(body.idPendaftar !== undefined ? body.idPendaftar : body.id, 60);
 
-  if (nama === '')     return { status: 'error', code: 'VALIDASI', message: 'الاسم مطلوب.' };
-  if (semester === '') return { status: 'error', code: 'VALIDASI', message: 'الفصل الدراسي مطلوب.' };
+  if (nama === '')        return { status: 'error', code: 'VALIDASI', message: 'الاسم الكامل مطلوب.' };
+  if (idPendaftar === '') return { status: 'error', code: 'VALIDASI', message: 'معرّف المتقدم مطلوب.' };
+
+  // Pasangan Nama + ID Pendaftar harus terdaftar di sheet "Peserta Tes"
+  const peserta = bacaPeserta_();
+  const cocok = peserta.some(function (p) {
+    return normalNama_(p.nama) === normalNama_(nama) && p.id.trim().toLowerCase() === idPendaftar.toLowerCase();
+  });
+  if (!cocok) {
+    return { status: 'error', code: 'PESERTA', message: 'الاسم أو معرّف المتقدم غير صحيح.' };
+  }
 
   const soal = bacaSoal_();
   if (!soal.length) return { status: 'error', code: 'TUTUP', message: 'لا توجد أسئلة.' };
@@ -220,12 +287,12 @@ function prosesKirimPg_(body) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    // NIM (bila diisi) hanya boleh satu kali
-    if (nim !== '' && shJ.getLastRow() > 1) {
-      const daftarNim = shJ.getRange(2, 2, shJ.getLastRow() - 1, 1).getValues();
-      for (let i = 0; i < daftarNim.length; i++) {
-        if (String(daftarNim[i][0]).trim().toLowerCase() === nim.toLowerCase()) {
-          return { status: 'error', code: 'SUDAH_ADA', message: 'رقم القيد هذا قد شارك في الاختبار من قبل.' };
+    // Satu ID Pendaftar hanya boleh satu kali
+    if (shJ.getLastRow() > 1) {
+      const daftarId = shJ.getRange(2, 2, shJ.getLastRow() - 1, 1).getDisplayValues();
+      for (let i = 0; i < daftarId.length; i++) {
+        if (String(daftarId[i][0]).trim().toLowerCase() === idPendaftar.toLowerCase()) {
+          return { status: 'error', code: 'SUDAH_ADA', message: 'معرّف المتقدم هذا قد شارك في الاختبار من قبل.' };
         }
       }
     }
@@ -246,7 +313,7 @@ function prosesKirimPg_(body) {
     const durasiPg = Math.max(0, Math.round(Number(meta.durasiDetik) || 0));
 
     const baris = [
-      waktuSekarang_(), nim || '-', nama, semester, token,
+      waktuSekarang_(), idPendaftar, nama, token,
       benar, soal.length, nilai, nilaiMaks,
       ringkas.join('; '), JSON.stringify(rincian), durasiPg,
       '', '', '', '', '', '', '', '', '', 'BELUM'
@@ -283,14 +350,14 @@ function prosesKirimInsya_(body) {
   try {
     const terakhir = shJ.getLastRow();
     if (terakhir < 2) return { status: 'error', code: 'TOKEN', message: 'انتهت الجلسة، يرجى البدء من جديد.' };
-    const tokens = shJ.getRange(2, 5, terakhir - 1, 1).getValues();
+    const tokens = shJ.getRange(2, 4, terakhir - 1, 1).getValues();
     let barisKe = 0;
     for (let i = 0; i < tokens.length; i++) {
       if (String(tokens[i][0]).trim().toUpperCase() === token) { barisKe = i + 2; break; }
     }
     if (!barisKe) return { status: 'error', code: 'TOKEN', message: 'انتهت الجلسة، يرجى البدء من جديد.' };
 
-    const statusLama = String(shJ.getRange(barisKe, 22).getValue()).trim().toUpperCase();
+    const statusLama = String(shJ.getRange(barisKe, 21).getValue()).trim().toUpperCase();
     if (statusLama === 'SUDAH') {
       return { status: 'error', code: 'SUDAH_ADA', message: 'تم إرسال الإنشاء مسبقاً.' };
     }
@@ -303,8 +370,8 @@ function prosesKirimInsya_(body) {
     const paste    = Math.max(0, Math.round(Number(meta.jumlahPaste) || 0));
     const perangkat = bersihkan_(meta.perangkat, 200) || '-';
 
-    // Kolom M..V = 13..22
-    shJ.getRange(barisKe, 13, 1, 10).setValues([[
+    // Kolom L..U = 12..21
+    shJ.getRange(barisKe, 12, 1, 10).setValues([[
       teks, durasi, durasiAk, ketukan, paste,
       analisis.skor, analisis.catatan, analisis.statusTinjau, perangkat, 'SUDAH'
     ]]);

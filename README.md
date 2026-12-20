@@ -39,7 +39,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | `hasillomba.html` | `AKfycbwx…` | data hasil lomba |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
 | `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminUpdate`, `adminDaftar`, `adminDetail` |
-| `soal.html` | `AKfycbzj…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `kirimPg`, `kirimInsya`, `adminUpdate` |
+| `soal.html` | `AKfycbzj…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `kirimPg`, `kirimInsya`, `adminUpdate` |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 
@@ -84,10 +84,13 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 
 ## Aplikasi Ujian (`soal.html`)
 
-- Soal pilihan ganda dibaca dari sheet `Soal` (kolom `No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`). Kunci jawaban tidak dikirim ke browser; penilaian di server.
-- Sheet `Admin` (dibuat otomatis bila belum ada): `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `JudulInsya`. Ubah `Status` ke `TUTUP` untuk menutup ujian kapan saja.
-- Sheet `Jawaban`: satu baris per peserta — identitas, token sesi, skor PG, rincian jawaban, lalu teks insya + metrik deteksi (ketukan, durasi, paste, skor kecurigaan).
-- Alur: identitas + 50 soal PG → `kirimPg` (server menilai, membalas token) → otomatis pindah ke tahap insya' (kotak tulis Arab RTL, tanpa batas kata, copy-paste diblokir) → `kirimInsya` dengan token → sukses. Semua instruksi dan pesan untuk peserta berbahasa Arab.
+- Untuk SPMB. Identitas peserta hanya **Nama Lengkap** (الاسم الكامل) dan **ID Pendaftar** (معرّف المتقدم) — tanpa NIM/semester.
+- Daftar peserta ada di sheet **`Peserta Tes`** (dibuat otomatis): kolom `No.` | `Nama Lengkap` | `ID Pendaftar`. Admin cukup mengisi baris-barisnya.
+- Peserta mengetik minimal **3 kata** di kolom nama → muncul saran nama yang cocok (aksi `cariPeserta`, maks. 12 hasil) → memilih salah satu otomatis mengisi ID Pendaftar (readonly). Saat kirim, server memvalidasi pasangan Nama + ID ada di `Peserta Tes`.
+- Soal pilihan ganda dibaca dari sheet `Soal` (`No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`). Kunci tidak dikirim ke browser; penilaian di server.
+- Sheet `Admin`: `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `JudulInsya`.
+- Sheet `Jawaban`: satu baris per peserta — Waktu, ID Pendaftar, Nama Lengkap, Token, skor PG, rincian, lalu teks insya + metrik deteksi. Satu ID Pendaftar hanya bisa sekali.
+- Alur: identitas + soal PG → `kirimPg` (server menilai, membalas token) → otomatis pindah ke tahap insya' (kotak tulis Arab RTL, tanpa batas kata, copy-paste diblokir) → `kirimInsya` dengan token → sukses. Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti arah halaman lain.
 - Sumber Apps Script: `gas/soal/Code.gs`.
 
 ## Catatan keamanan

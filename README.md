@@ -73,6 +73,12 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Admin mengubah `Judul`, `Status` (BUKA/TUTUP), `Deadline`, `MinimalKata` langsung di sheet `Pengaturan`, atau lewat endpoint `adminUpdate` dengan token dari fungsi `siapkanAdmin()`.
 - **Panel admin riwayat**: tautan kecil "Admin" di footer `insya.html` membuka panel berisi daftar kiriman (nama, NIM, semester, jumlah kata, skor kecurigaan, status tinjau), filter status & pencarian, serta tombol "Lihat Teks" untuk membaca insya lengkap + metrik deteksi. Panel meminta sandi admin yang dicek di server (konstanta `SANDI_ADMIN` di `Code.gs`); sandi tidak ditulis di HTML.
 
+## Penghitung pengunjung
+
+- `pengunjung.js` dipasang di semua halaman (`<script src="/pengunjung.js" defer></script>`) dan menampilkan badge kecil "N pengunjung" di kanan bawah.
+- Setiap halaman dibuka = 1 kunjungan; pengunjung unik dikenali dari penanda di `localStorage` browser (`dataku_pengunjung_v1`).
+- Sumber data: Apps Script `gas/pengunjung/Code.gs` (tanpa spreadsheet, memakai Script Properties + LockService). Reset angka dengan menjalankan `resetPenghitung()` di editor.
+
 ## Catatan keamanan
 
 - Endpoint Apps Script dapat dipanggil siapa pun yang tahu URL-nya. Endpoint yang menulis data (simpan nilai, `scan_and_save`) **belum memiliki autentikasi** dan perlu ditambahkan token sebelum dipakai lebih luas.

@@ -7,7 +7,7 @@
  *   key       : pengunjung  → pengunjung unik (ditambah hanya saat browser baru)
  *               kunjungan   → total halaman dibuka (ditambah setiap kali)
  *
- * Ditampilkan di tengah, di bagian paling bawah footer, dan disembunyikan saat dicetak/PDF.
+ * Ditampilkan di samping kanan teks footer (satu baris), dan disembunyikan saat dicetak/PDF.
  */
 (function () {
     'use strict';
@@ -36,7 +36,12 @@
         if (document.getElementById('datakuVisitorStyle')) return;
         var st = document.createElement('style');
         st.id = 'datakuVisitorStyle';
-        st.textContent = '@media print{#datakuVisitorBadge{display:none !important}}';
+        st.textContent =
+            'footer.dataku-footer-visitor{display:flex !important;flex-wrap:nowrap !important;' +
+            'align-items:center !important;justify-content:center !important;white-space:nowrap !important;gap:0 !important}' +
+            'footer.dataku-footer-visitor .dataku-visitor-sep{margin:0 6px;opacity:.55}' +
+            '@media (max-width:480px){footer.dataku-footer-visitor{font-size:11px !important}}' +
+            '@media print{#datakuVisitorBadge{display:none !important}}';
         document.head.appendChild(st);
     }
 
@@ -49,7 +54,7 @@
 
     function buatElemen() {
         pastikanStyleCetak();
-        var el = document.createElement('div');
+        var el = document.createElement('span');
         el.id = 'datakuVisitorBadge';
         el.setAttribute('role', 'status');
         el.setAttribute('aria-live', 'polite');
@@ -58,15 +63,20 @@
 
         var footer = document.querySelector('footer');
         if (footer) {
-            // Baris sendiri di tengah, paling bawah di dalam footer
-            el.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:5px;' +
-                'width:100%;margin-top:8px;line-height:1.4;white-space:nowrap;';
+            // Satu baris dengan teks footer: teks di kiri, badge di samping kanannya
+            footer.classList.add('dataku-footer-visitor');
+            el.style.cssText = 'display:inline-flex;align-items:center;gap:5px;line-height:1.4;' +
+                'white-space:nowrap;flex:0 0 auto;';
+            var pemisah = document.createElement('span');
+            pemisah.setAttribute('aria-hidden', 'true');
+            pemisah.className = 'dataku-visitor-sep';
+            pemisah.textContent = '·';
+            footer.appendChild(pemisah);
             footer.appendChild(el);
         } else {
-            // Halaman tanpa footer (scanktp): blok kecil di tengah, di akhir konten
-            el.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:5px;' +
-                'width:100%;box-sizing:border-box;' +
-                'padding:18px 12px 24px;color:#8a807c;' +
+            // Halaman tanpa footer (scanktp): blok kecil rata kanan, di akhir konten
+            el.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:5px;' +
+                'box-sizing:border-box;padding:18px 20px 24px;color:#8a807c;' +
                 'font:500 12.5px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;' +
                 'white-space:nowrap;';
             document.body.appendChild(el);
@@ -111,6 +121,8 @@
             .catch(function () { gagal = true; })
             .then(function () {
                 if (!gagal) return;
+                var pemisah = b.el.previousElementSibling;
+                if (pemisah && pemisah.className === 'dataku-visitor-sep') pemisah.remove();
                 b.el.remove();
             });
     }

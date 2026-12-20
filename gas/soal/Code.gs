@@ -9,7 +9,7 @@
  *  Sheet:
  *   - "Soal"        : No. | Teks | Pertanyaan | Opsi A..D | Kunci Jawaban | Poin
  *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, JudulInsya
- *   - "Peserta Tes" : No. | Nama Lengkap | ID Pendaftar  (daftar peserta SPMB)
+ *   - "Peserta Tes" : No. | ID Pendaftaran | الاسم الكامل | Nama Lengkap  (daftar peserta SPMB)
  *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta (PG lalu Insya)
  *
  *  Endpoint:
@@ -41,13 +41,15 @@ const ADMIN_AWAL = [
 ];
 
 const HEADER_JAWABAN = [
-  'Waktu', 'ID Pendaftar', 'Nama Lengkap', 'Token',
+  'Waktu', 'ID Pendaftaran', 'الاسم الكامل', 'Nama Lengkap', 'Token',
   'Jumlah Benar', 'Jumlah Soal', 'Nilai', 'Nilai Maksimal',
   'Jawaban PG', 'Rincian PG', 'Durasi PG (detik)',
   'Teks Insya', 'Durasi Insya (detik)', 'Durasi Aktif Insya (detik)',
   'Jumlah Ketukan', 'Jumlah Paste', 'Skor Kecurigaan', 'Catatan Deteksi',
   'Status Tinjau', 'Info Perangkat', 'Status Insya'
 ];
+
+const HEADER_PESERTA = ['No.', 'ID Pendaftaran', 'الاسم الكامل', 'Nama Lengkap'];
 
 /* ============================ ROUTING ============================ */
 
@@ -107,9 +109,19 @@ function pastikanStruktur_() {
   let shP = ss.getSheetByName(SHEET_PESERTA);
   if (!shP) {
     shP = ss.insertSheet(SHEET_PESERTA);
-    shP.getRange(1, 1, 1, 3).setValues([['No.', 'Nama Lengkap', 'ID Pendaftar']]).setFontWeight('bold');
-    shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 300); shP.setColumnWidth(3, 160);
+    shP.getRange(1, 1, 1, 4).setValues([HEADER_PESERTA]).setFontWeight('bold');
+    shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 160); shP.setColumnWidth(3, 280); shP.setColumnWidth(4, 280);
     shP.setFrozenRows(1);
+  } else if (String(shP.getRange(1, 2).getDisplayValue()).trim() !== 'ID Pendaftaran') {
+    // Samakan dengan susunan: No. | ID Pendaftaran | الاسم الكامل | Nama Lengkap
+    const terakhirP = shP.getLastRow();
+    const lamaP = terakhirP > 1 ? shP.getRange(2, 1, terakhirP - 1, 3).getDisplayValues() : [];
+    const baruP = lamaP.map(function (r) { return [r[0], r[2], '', r[1]]; }); // layout lama (No, Nama, ID)
+    shP.clear();
+    shP.getRange(1, 1, 1, 4).setValues([HEADER_PESERTA]).setFontWeight('bold');
+    if (baruP.length) shP.getRange(2, 1, baruP.length, 4).setValues(baruP);
+    shP.setFrozenRows(1);
+    shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 160); shP.setColumnWidth(3, 280); shP.setColumnWidth(4, 280);
   }
 
   let shJ = ss.getSheetByName(SHEET_JAWABAN);
@@ -117,45 +129,60 @@ function pastikanStruktur_() {
     shJ = ss.insertSheet(SHEET_JAWABAN);
     shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
     shJ.setFrozenRows(1);
-    shJ.setColumnWidth(12, 600);
-  } else if (String(shJ.getRange(1, 2).getValue()).trim() === 'NIM') {
-    // Migrasi otomatis dari layout lama (NIM, Nama, Semester, Token, ...) ke layout SPMB
+    shJ.setColumnWidth(13, 600);
+  } else {
+    const hB = String(shJ.getRange(1, 2).getDisplayValue()).trim();
+    const hC = String(shJ.getRange(1, 3).getDisplayValue()).trim();
     const terakhir = shJ.getLastRow();
-    const lama = terakhir > 1 ? shJ.getRange(2, 1, terakhir - 1, 22).getDisplayValues() : [];
-    const baru = lama.map(function (r) {
-      return [r[0], r[1], r[2], r[4]].concat(r.slice(5)); // buang kolom Semester (index 3)
-    });
-    shJ.clear();
-    shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
-    if (baru.length) shJ.getRange(2, 1, baru.length, HEADER_JAWABAN.length).setValues(baru);
-    shJ.setFrozenRows(1);
-    shJ.setColumnWidth(12, 600);
+    let baru = null;
+    if (hB === 'NIM') {
+      // Layout awal (22 kolom: NIM, Nama, Semester, Token, ...) → layout baru
+      const lama = terakhir > 1 ? shJ.getRange(2, 1, terakhir - 1, 22).getDisplayValues() : [];
+      baru = lama.map(function (r) { return [r[0], r[1], r[2], '', r[4]].concat(r.slice(5)); });
+    } else if (hB === 'ID Pendaftar' && hC === 'Nama Lengkap') {
+      // Layout antara (21 kolom: ID Pendaftar, Nama Lengkap, Token, ...) → layout baru
+      const lama = terakhir > 1 ? shJ.getRange(2, 1, terakhir - 1, 21).getDisplayValues() : [];
+      baru = lama.map(function (r) { return [r[0], r[1], r[2], '', r[3]].concat(r.slice(4)); });
+    }
+    if (baru !== null) {
+      shJ.clear();
+      shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
+      if (baru.length) shJ.getRange(2, 1, baru.length, HEADER_JAWABAN.length).setValues(baru);
+      shJ.setFrozenRows(1);
+      shJ.setColumnWidth(13, 600);
+    }
   }
 
   return { shS: shS, shA: shA, shP: shP, shJ: shJ };
 }
 
 function normalNama_(s) {
-  return String(s === undefined || s === null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase();
+  return String(s === undefined || s === null ? '' : s)
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')   // harakat & tatweel
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')  // أ إ آ → ا
+    .replace(/\u0649/g, '\u064A')                 // ى → ي
+    .replace(/\u0629/g, '\u0647')                 // ة → ه
+    .replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-/** Daftar peserta dari sheet "Peserta Tes" (memakai getDisplayValues agar ID berawalan nol tidak hilang). */
+/** Daftar peserta dari sheet "Peserta Tes": No. | ID Pendaftaran | الاسم الكامل | Nama Lengkap */
 function bacaPeserta_() {
   const { shP } = pastikanStruktur_();
   const terakhir = shP.getLastRow();
   if (terakhir < 2) return [];
-  const nilai = shP.getRange(2, 1, terakhir - 1, 3).getDisplayValues();
+  const nilai = shP.getRange(2, 1, terakhir - 1, 4).getDisplayValues();
   const daftar = [];
   nilai.forEach(function (r) {
-    const nama = String(r[1] || '').replace(/\s+/g, ' ').trim();
-    const id = String(r[2] || '').trim();
-    if (nama === '' || id === '') return;
-    daftar.push({ nama: nama, id: id });
+    const id = String(r[1] || '').trim();
+    const arab = String(r[2] || '').replace(/\s+/g, ' ').trim();
+    const latin = String(r[3] || '').replace(/\s+/g, ' ').trim();
+    if (id === '' || arab === '' || latin === '') return;
+    daftar.push({ id: id, arab: arab, latin: latin });
   });
   return daftar;
 }
 
-/** Pencarian nama untuk saran otomatis: hanya jalan bila kata kunci minimal 3 kata. */
+/** Saran nama: hanya jalan bila kata kunci minimal 3 kata; cocok ke Nama Lengkap atau الاسم الكامل. */
 function cariPesertaPublik_(q) {
   const kueri = normalNama_(q);
   if (kueri === '') return { status: 'success', hasil: [] };
@@ -163,8 +190,9 @@ function cariPesertaPublik_(q) {
   const peserta = bacaPeserta_();
   const hasil = [];
   for (let i = 0; i < peserta.length && hasil.length < 12; i++) {
-    if (normalNama_(peserta[i].nama).indexOf(kueri) >= 0) {
-      hasil.push({ nama: peserta[i].nama, id: peserta[i].id });
+    const p = peserta[i];
+    if (normalNama_(p.latin).indexOf(kueri) >= 0 || normalNama_(p.arab).indexOf(kueri) >= 0) {
+      hasil.push({ id: p.id, arab: p.arab, latin: p.latin });
     }
   }
   return { status: 'success', hasil: hasil };
@@ -252,18 +280,24 @@ function prosesKirimPg_(body) {
   const admin = bacaAdmin_();
   if (!admin.buka) return { status: 'error', code: 'TUTUP', message: 'الاختبار مغلق حالياً.' };
 
-  const nama = bersihkan_(body.nama, 160).replace(/\s+/g, ' ');
-  const idPendaftar = bersihkan_(body.idPendaftar !== undefined ? body.idPendaftar : body.id, 60);
+  const nama = bersihkan_(body.nama, 200).replace(/\s+/g, ' ');
+  const idMentah = body.idPendaftar !== undefined ? body.idPendaftar : body.idPendaftaran;
+  const idPendaftar = bersihkan_(idMentah, 60);
 
   if (nama === '')        return { status: 'error', code: 'VALIDASI', message: 'الاسم الكامل مطلوب.' };
   if (idPendaftar === '') return { status: 'error', code: 'VALIDASI', message: 'معرّف المتقدم مطلوب.' };
 
-  // Pasangan Nama + ID Pendaftar harus terdaftar di sheet "Peserta Tes"
+  // Pasangan Nama (Arab atau Latin) + ID Pendaftaran harus ada di sheet "Peserta Tes"
   const peserta = bacaPeserta_();
-  const cocok = peserta.some(function (p) {
-    return normalNama_(p.nama) === normalNama_(nama) && p.id.trim().toLowerCase() === idPendaftar.toLowerCase();
-  });
-  if (!cocok) {
+  let pesertaCocok = null;
+  for (let i = 0; i < peserta.length; i++) {
+    const p = peserta[i];
+    if (p.id.trim().toLowerCase() !== idPendaftar.toLowerCase()) continue;
+    if (normalNama_(p.arab) === normalNama_(nama) || normalNama_(p.latin) === normalNama_(nama)) {
+      pesertaCocok = p; break;
+    }
+  }
+  if (!pesertaCocok) {
     return { status: 'error', code: 'PESERTA', message: 'الاسم أو معرّف المتقدم غير صحيح.' };
   }
 
@@ -313,7 +347,7 @@ function prosesKirimPg_(body) {
     const durasiPg = Math.max(0, Math.round(Number(meta.durasiDetik) || 0));
 
     const baris = [
-      waktuSekarang_(), idPendaftar, nama, token,
+      waktuSekarang_(), pesertaCocok.id, pesertaCocok.arab, pesertaCocok.latin, token,
       benar, soal.length, nilai, nilaiMaks,
       ringkas.join('; '), JSON.stringify(rincian), durasiPg,
       '', '', '', '', '', '', '', '', '', 'BELUM'
@@ -350,14 +384,14 @@ function prosesKirimInsya_(body) {
   try {
     const terakhir = shJ.getLastRow();
     if (terakhir < 2) return { status: 'error', code: 'TOKEN', message: 'انتهت الجلسة، يرجى البدء من جديد.' };
-    const tokens = shJ.getRange(2, 4, terakhir - 1, 1).getValues();
+    const tokens = shJ.getRange(2, 5, terakhir - 1, 1).getValues();
     let barisKe = 0;
     for (let i = 0; i < tokens.length; i++) {
       if (String(tokens[i][0]).trim().toUpperCase() === token) { barisKe = i + 2; break; }
     }
     if (!barisKe) return { status: 'error', code: 'TOKEN', message: 'انتهت الجلسة، يرجى البدء من جديد.' };
 
-    const statusLama = String(shJ.getRange(barisKe, 21).getValue()).trim().toUpperCase();
+    const statusLama = String(shJ.getRange(barisKe, 22).getValue()).trim().toUpperCase();
     if (statusLama === 'SUDAH') {
       return { status: 'error', code: 'SUDAH_ADA', message: 'تم إرسال الإنشاء مسبقاً.' };
     }
@@ -370,8 +404,8 @@ function prosesKirimInsya_(body) {
     const paste    = Math.max(0, Math.round(Number(meta.jumlahPaste) || 0));
     const perangkat = bersihkan_(meta.perangkat, 200) || '-';
 
-    // Kolom L..U = 12..21
-    shJ.getRange(barisKe, 12, 1, 10).setValues([[
+    // Kolom M..V = 13..22
+    shJ.getRange(barisKe, 13, 1, 10).setValues([[
       teks, durasi, durasiAk, ketukan, paste,
       analisis.skor, analisis.catatan, analisis.statusTinjau, perangkat, 'SUDAH'
     ]]);

@@ -344,6 +344,9 @@
             flex: 0 0 auto;
         }
         .admin-body { padding: 20px 22px 24px; }
+        .admin-detail-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        #adminPrint { display: inline-flex; align-items: center; gap: 6px; }
+        #adminPrint:disabled { opacity: .5; cursor: not-allowed; }
         .admin-login { max-width: 380px; margin: 12px auto 8px; text-align: center; }
         .admin-login p { color: var(--text-muted); font-size: 14px; margin: 0 0 16px; }
         .admin-login input {
@@ -390,6 +393,30 @@
             white-space: pre-wrap; max-height: 55vh; overflow-y: auto;
         }
         .detail-note { font-size: 13px; color: var(--text-muted); background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.6; }
+        @media print {
+            body.mode-cetak-admin { background: #FFFFFF !important; }
+            body.mode-cetak-admin .wrap { display: none !important; }
+            body.mode-cetak-admin .admin-overlay {
+                position: static !important; inset: auto !important; display: block !important;
+                background: none !important; padding: 0 !important; overflow: visible !important;
+            }
+            body.mode-cetak-admin .admin-card {
+                box-shadow: none !important; border: 0 !important; max-width: none !important; border-radius: 0 !important;
+                background: #FFFFFF !important; overflow: visible !important;
+            }
+            body.mode-cetak-admin .admin-head,
+            body.mode-cetak-admin .admin-detail-bar { display: none !important; }
+            body.mode-cetak-admin .admin-body { padding: 0 !important; }
+            body.mode-cetak-admin #adminListWrap,
+            body.mode-cetak-admin #adminLogin { display: none !important; }
+            body.mode-cetak-admin .detail-grid { grid-template-columns: repeat(3, 1fr) !important; }
+            body.mode-cetak-admin .detail-box,
+            body.mode-cetak-admin .detail-note { break-inside: avoid; }
+            body.mode-cetak-admin .essay-text {
+                max-height: none !important; overflow: visible !important; font-size: 20px !important;
+                border: 1px solid #E2D8C9 !important; background: #FFFFFF !important;
+            }
+        }
         @media (max-width: 620px) {
             .sub-item { grid-template-columns: 1fr; }
             .sub-right { justify-content: flex-start; }
@@ -541,7 +568,10 @@
                 </div>
 
                 <div id="adminDetailWrap" class="hidden">
-                    <button class="btn-small" id="adminBack" type="button"><i class="fa-solid fa-arrow-left"></i> Kembali ke daftar</button>
+                    <div class="admin-detail-bar">
+                        <button class="btn-small" id="adminBack" type="button"><i class="fa-solid fa-arrow-left"></i> Kembali ke daftar</button>
+                        <button class="btn-small" id="adminPrint" type="button" disabled><i class="fa-solid fa-file-pdf"></i> Cetak PDF</button>
+                    </div>
                     <div id="adminDetail"></div>
                 </div>
             </div>
@@ -984,7 +1014,7 @@
         login: $('adminLogin'), sandiInput: $('adminSandiInput'), loginBtn: $('adminLoginBtn'), loginAlert: $('adminLoginAlert'),
         listWrap: $('adminListWrap'), chips: $('adminChips'), search: $('adminSearch'), filter: $('adminFilter'),
         list: $('adminList'), empty: $('adminEmpty'), reload: $('adminReload'),
-        detailWrap: $('adminDetailWrap'), detail: $('adminDetail'), back: $('adminBack')
+        detailWrap: $('adminDetailWrap'), detail: $('adminDetail'), back: $('adminBack'), print: $('adminPrint')
     };
     let adminSandi = '';
     let adminData = [];
@@ -1152,6 +1182,7 @@
     function bukaDetailAdmin(baris) {
         adm.listWrap.classList.add('hidden');
         adm.detailWrap.classList.remove('hidden');
+        adm.print.disabled = true;
         adm.detail.innerHTML = '<p class="admin-muted" style="margin-top:14px">Memuat…</p>';
         adminPost('adminDetail', { baris: baris }).then(function (res) {
             if (!res || res.status !== 'success') {
@@ -1178,7 +1209,9 @@
                 '<div class="detail-note"><b>Perangkat:</b> ' + esc(d.perangkat || '-') + '</div>' +
                 '<div class="essay-text" lang="ar" dir="rtl"></div>';
             adm.detail.querySelector('.essay-text').textContent = d.teks || '';
+            adm.print.disabled = false;
         }).catch(function () {
+            adm.print.disabled = true;
             adm.detail.innerHTML = '<p class="admin-muted" style="margin-top:14px">Gagal terhubung ke server.</p>';
         });
     }
@@ -1195,6 +1228,15 @@
     adm.back.addEventListener('click', function () {
         adm.detailWrap.classList.add('hidden');
         adm.listWrap.classList.remove('hidden');
+        adm.print.disabled = true;
+    });
+    adm.print.addEventListener('click', function () {
+        if (adm.print.disabled || !adm.detail.querySelector('.essay-text')) return;
+        document.body.classList.add('mode-cetak-admin');
+        window.print();
+    });
+    window.addEventListener('afterprint', function () {
+        document.body.classList.remove('mode-cetak-admin');
     });
     adm.search.addEventListener('input', renderDaftarAdmin);
     adm.filter.addEventListener('change', renderDaftarAdmin);

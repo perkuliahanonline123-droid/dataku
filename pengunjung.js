@@ -1,14 +1,19 @@
 /*!
- * Penghitung pengunjung Dataku
+ * Penghitung pengunjung Dataku — memakai Abacus (abacus.jasoncameron.dev)
  * Dipasang di semua halaman lewat <script src="/pengunjung.js" defer></script>.
- * Mengirim 1 kunjungan ke Apps Script (gas/pengunjung/Code.gs) lalu menampilkan
- * "N pengunjung" secara inline di bagian footer (tidak melayang di atas konten,
- * dan disembunyikan saat dicetak / disimpan sebagai PDF).
+ *
+ * Counter:
+ *   namespace : dataku.vercel.app
+ *   key       : pengunjung  → pengunjung unik (ditambah hanya saat browser baru)
+ *               kunjungan   → total halaman dibuka (ditambah setiap kali)
+ *
+ * Ditampilkan secara inline di dalam footer, dan disembunyikan saat dicetak/PDF.
  */
 (function () {
     'use strict';
 
-    var API = 'https://script.google.com/macros/s/AKfycbxYugRvItKPQiYF8AOP1VRZps0sgpjavSMqbDtwILb52OmhdCXIU9lsedjW4PbQ8hS1sQ/exec';
+    var BASE = 'https://abacus.jasoncameron.dev';
+    var NS = 'dataku.vercel.app';
     var KUNCI_LOKAL = 'dataku_pengunjung_v1';
 
     // Tentukan apakah browser ini pengunjung baru (belum punya penanda lokal)
@@ -50,12 +55,10 @@
         el.setAttribute('aria-live', 'polite');
         el.innerHTML = ikonMata() + ' <span data-visitor-text>… pengunjung</span>';
         var teks = el.querySelector('[data-visitor-text]');
-        // spasi antara ikon dan teks
         teks.style.marginLeft = '0.35em';
 
         var footer = document.querySelector('footer');
         if (footer) {
-            // Inline di dalam footer yang sudah ada
             el.style.cssText = 'display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;';
             var pemisah = document.createElement('span');
             pemisah.setAttribute('aria-hidden', 'true');
@@ -73,30 +76,47 @@
         return { el: el, teks: teks };
     }
 
+    function ambilCounter(aksi, key) {
+        // aksi: 'hit' (tambah 1) atau 'get' (baca saja)
+        return fetch(BASE + '/' + aksi + '/' + NS + '/' + key, { cache: 'no-store' })
+            .then(function (r) {
+                // Kunci belum pernah dibuat → buat dengan hit
+                if (aksi === 'get' && r.status === 404) {
+                    return fetch(BASE + '/hit/' + NS + '/' + key, { cache: 'no-store' }).then(function (r2) { return r2.json(); });
+                }
+                return r.json();
+            });
+    }
+
     function mulai() {
         if (!document.body) return;
         var b = buatElemen();
+        var gagal = false;
 
-        var url = API + '?action=catat&baru=' + (baru ? '1' : '0') + '&t=' + Date.now();
-        fetch(url, { cache: 'no-store', redirect: 'follow' })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-                if (res && res.status === 'success') {
-                    b.teks.textContent = formatAngka(res.pengunjung) + ' pengunjung';
-                    b.el.title = 'Total kunjungan: ' + formatAngka(res.kunjungan);
-                } else {
-                    hapus();
+        // Pengunjung unik: hit hanya jika browser ini baru; selain itu cukup get
+        var pPengunjung = ambilCounter(baru ? 'hit' : 'get', 'pengunjung');
+        // Total kunjungan: selalu hit
+        var pKunjungan = ambilCounter('hit', 'kunjungan');
+
+        Promise.all([pPengunjung, pKunjungan])
+            .then(function (hasil) {
+                var d1 = hasil[0], d2 = hasil[1];
+                if (d1 && typeof d1.value === 'number') {
+                    b.teks.textContent = formatAngka(d1.value) + ' pengunjung';
+                    if (d2 && typeof d2.value === 'number') {
+                        b.el.title = 'Total kunjungan: ' + formatAngka(d2.value);
+                    }
+                    return;
                 }
+                gagal = true;
             })
-            .catch(function () {
-                hapus();
+            .catch(function () { gagal = true; })
+            .then(function () {
+                if (!gagal) return;
+                var pemisah = b.el.previousElementSibling;
+                if (pemisah && pemisah.getAttribute('aria-hidden') === 'true') pemisah.remove();
+                b.el.remove();
             });
-
-        function hapus() {
-            var pemisah = b.el.previousElementSibling;
-            if (pemisah && pemisah.getAttribute('aria-hidden') === 'true') pemisah.remove();
-            b.el.remove();
-        }
     }
 
     if (document.readyState === 'loading') {

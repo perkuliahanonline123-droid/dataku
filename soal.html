@@ -434,7 +434,7 @@
                     <div class="field">
                         <label for="inpNama">الاسم الكامل</label>
                         <div class="suggest-wrap">
-                            <input id="inpNama" type="text" autocomplete="off" placeholder="اكتب اسمك الكامل (ثلاثة أحرف على الأقل)" maxlength="160">
+                            <input id="inpNama" type="text" autocomplete="off" placeholder="اكتب اسمك الكامل" maxlength="160">
                             <div id="saranPeserta" class="suggest hidden" role="listbox" aria-label="الأسماء المقترحة"></div>
                         </div>
                     </div>
@@ -445,7 +445,7 @@
                 </div>
 
                 <p class="instruction" id="mcHint">
-                    اكتب اسمك الكامل (ثلاثة أحرف على الأقل) ثم اختر اسمك من القائمة المقترحة،
+                    اكتب اسمك الكامل ثم اختر اسمك من القائمة المقترحة،
                     ليظهر رقم التسجيل ثم تظهر الأسئلة.
                 </p>
 
@@ -463,8 +463,7 @@
 
                 <div id="areaSoal" class="hidden">
                     <p class="instruction">
-                        اختر الإجابة الصحيحة لكل سؤال من الأسئلة الآتية. يجب الإجابة على جميع الأسئلة قبل الإرسال،
-                        وبعد الإرسال ستنتقل تلقائياً إلى قسم الإنشاء.
+                        اختر الإجابة الصحيحة لكل سؤال من الأسئلة الآتية.
                     </p>
 
                     <div id="soalList"></div>
@@ -654,6 +653,11 @@
                 tampilkan('mc');
                 perbaruiTampilanSoal(false);
                 perbaruiMc();
+                // pemanas cache daftar peserta di server (sekali per halaman, tidak menunggu)
+                if (!pemanasanPeserta) {
+                    pemanasanPeserta = true;
+                    fetch(API_URL + '?action=cariPeserta&q=aaa&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).catch(function () {});
+                }
             }).catch(function () {
                 el.errorText.textContent = 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
                 tampilkan('error');
@@ -729,10 +733,7 @@
         return el.inpNama.value.trim() !== '' && el.inpId.value.trim() !== '';
     }
 
-    // ====== SARAN NAMA PESERTA (minimal 3 huruf → muncul nama yang sesuai) ======
-    function panjangKueriNama(s) {
-        return String(s || '').trim().length;
-    }
+    // ====== SARAN NAMA PESERTA (mulai 1 huruf → muncul nama yang sesuai) ======
 
     function tutupSaran() {
         el.saran.classList.add('hidden');
@@ -813,12 +814,7 @@
     function jadwalkanCariPeserta() {
         if (saranTimer) clearTimeout(saranTimer);
         const q = el.inpNama.value.trim();
-        if (panjangKueriNama(q) < 3) { tutupSaran(); return; }
-        // pemanas cache server: dipicu sekali saat mulai mengetik nama (1+ huruf)
-        if (!pemanasanPeserta) {
-            pemanasanPeserta = true;
-            fetch(API_URL + '?action=cariPeserta&q=aaa&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).catch(function () {});
-        }
+        if (q === '') { tutupSaran(); return; }
         const kunci = q.toLowerCase();
         if (cacheSaran.has(kunci)) {
             tampilkanSaran(cacheSaran.get(kunci));

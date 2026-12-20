@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  UJIAN — Pilihan Ganda + Insya' Bahasa Arab
+ *  UJIAN — Pilihan GandGandaa + Insya' Bahasa Arab
  *  Google Apps Script (standalone) → deploy sebagai Web App
  *  Deploy: Execute as = Me, Who has access = Anyone
  *
@@ -15,7 +15,7 @@
  *  Endpoint:
  *    GET  ?action=getInfo
  *    GET  ?action=ambilSoal&sandi=...  (perlu sandi; untuk uji manual)
- *    GET  ?action=cariPeserta&q=...    (minimal 3 huruf; untuk saran nama otomatis)
+ *    GET  ?action=cariPeserta&q=...    (mulai 1 huruf; untuk saran nama otomatis)
  *    POST { action:"bukaSoal", sandi } → { tiket, soal:[...] }  (sandi dari sheet Admin)
  *    POST { action:"kirimPg", nama, noPendaftaran, tiket, jawaban:{ "<no>":"A" }, meta }
  *    POST { action:"kirimInsya", token, teks, meta }
@@ -215,10 +215,10 @@ function bacaPesertaCache_() {
   return daftar;
 }
 
-/** Saran nama: jalan bila kata kunci minimal 3 huruf; cocok ke Nama Lengkap atau الاسم الكامل. */
+/** Saran nama: jalan mulai 1 huruf; cocok ke Nama Lengkap atau الاسم الكامل. */
 function cariPesertaPublik_(q) {
   const kueri = normalNama_(q);
-  if (kueri.length < 3) return { status: 'success', hasil: [] };
+  if (kueri.length < 1) return { status: 'success', hasil: [] };
   const peserta = bacaPesertaCache_();
   const hasil = [];
   for (let i = 0; i < peserta.length && hasil.length < 12; i++) {

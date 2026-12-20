@@ -41,7 +41,7 @@
             'align-items:center !important;justify-content:center !important;white-space:nowrap !important;gap:0 !important}' +
             'footer.dataku-footer-visitor .dataku-visitor-sep{margin:0 6px;opacity:.55}' +
             '@media (max-width:480px){footer.dataku-footer-visitor{font-size:11px !important}}' +
-            '@media print{#datakuVisitorBadge{display:none !important}}';
+            '@media print{#datakuVisitorBadge,footer.dataku-footer-visitor .dataku-visitor-sep{display:none !important}}';
         document.head.appendChild(st);
     }
 

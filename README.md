@@ -17,6 +17,7 @@ Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, 
 | `inputnilai.html` | Input nilai per mata kuliah |
 | `scanktp.html` | Scan & arsip KTP (OCR) |
 | `insya.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |
+| `soal.html` | Ujian: pilihan ganda dari sheet `Soal` → otomatis lanjut insya' (tanpa batas kata), semua instruksi bahasa Arab |
 | `404.html` | Halaman error kustom |
 | `manifest.json` | Metadata PWA (nama, ikon, warna) |
 | `robots.txt` | Aturan crawler |
@@ -38,6 +39,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | `hasillomba.html` | `AKfycbwx…` | data hasil lomba |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
 | `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminUpdate`, `adminDaftar`, `adminDetail` |
+| `soal.html` | `AKfycbzj…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `kirimPg`, `kirimInsya`, `adminUpdate` |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 
@@ -79,6 +81,14 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Sumber angka: [Abacus](https://abacus.jasoncameron.dev) — namespace `dataku.vercel.app`, key `pengunjung` (pengunjung unik: `hit` hanya saat browser baru, selain itu `get`) dan `kunjungan` (total halaman dibuka, `hit` setiap muat halaman).
 - Pengunjung unik dikenali dari penanda di `localStorage` browser (`dataku_pengunjung_v1`).
 - Tidak ada server sendiri yang dibutuhkan; tidak ada kode Apps Script untuk penghitung.
+
+## Aplikasi Ujian (`soal.html`)
+
+- Soal pilihan ganda dibaca dari sheet `Soal` (kolom `No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`). Kunci jawaban tidak dikirim ke browser; penilaian di server.
+- Sheet `Admin` (dibuat otomatis bila belum ada): `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `JudulInsya`. Ubah `Status` ke `TUTUP` untuk menutup ujian kapan saja.
+- Sheet `Jawaban`: satu baris per peserta — identitas, token sesi, skor PG, rincian jawaban, lalu teks insya + metrik deteksi (ketukan, durasi, paste, skor kecurigaan).
+- Alur: identitas + 50 soal PG → `kirimPg` (server menilai, membalas token) → otomatis pindah ke tahap insya' (kotak tulis Arab RTL, tanpa batas kata, copy-paste diblokir) → `kirimInsya` dengan token → sukses. Semua instruksi dan pesan untuk peserta berbahasa Arab.
+- Sumber Apps Script: `gas/soal/Code.gs`.
 
 ## Catatan keamanan
 

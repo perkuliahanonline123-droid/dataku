@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#68131A">
+    <title>الاختبار | Dataku</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', 'Amiri', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 18px 20px 56px;
+        }
+        .navbar {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 4px 0 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 22px;
+        }
+        .brand { display: inline-flex; align-items: center; text-decoration: none; }
+        .brand img { height: 86px; width: auto; display: block; margin: -10px 0; }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            box-shadow: 0 16px 44px rgba(104, 19, 26, 0.07);
+        }
+        .hero {
+            background: linear-gradient(135deg, var(--crimson-dark), var(--crimson-mid));
+            color: #FFF8EC;
+            padding: 26px 30px 24px;
+            border-bottom: 4px solid var(--gold-accent);
+            border-radius: 18px 18px 0 0;
+        }
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 12px; font-weight: 700; letter-spacing: .04em;
+            color: #E8C788;
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(232,199,136,.35);
+            padding: 6px 12px; border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .task-title {
+            font-family: 'Amiri', 'Playfair Display', serif;
+            font-size: clamp(26px, 4.2vw, 38px);
+            line-height: 1.5;
+            margin: 0 0 14px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12.5px; font-weight: 600;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.18);
+            color: #FFF3E0;
+            padding: 7px 12px; border-radius: 999px;
+        }
+        .badge i { color: #E8C788; }
+
+        .body { padding: 24px 30px 28px; }
+
+        /* IDENTITAS */
+        .identity {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold-solid);
+            margin-bottom: 6px;
+        }
+        .field label .opsional { font-weight: 500; color: #8A807C; font-size: 12px; }
+        .field input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--text-dark);
+            background: #FFFDFB;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 11px 13px;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .field input:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(184, 134, 59, .16);
+        }
+        .field input:disabled { background: #F4F0EA; color: #8A807C; }
+
+        .instruction {
+            font-size: 15px; line-height: 1.8; color: var(--text-muted);
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            border-radius: 12px; padding: 12px 16px; margin: 0 0 18px;
+        }
+
+        /* SOAL */
+        .passage {
+            font-family: 'Amiri', serif;
+            font-size: 20px; line-height: 2;
+            color: var(--text-dark);
+            background: #FDFBF7; border: 1px solid var(--border-light);
+            border-right: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 20px 0 10px;
+            white-space: pre-wrap;
+        }
+        .q-card {
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            background: #FFFFFF;
+            padding: 16px 18px 14px;
+            margin-bottom: 12px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .q-card.answered { border-color: #BFE3CF; box-shadow: 0 0 0 1px rgba(30,122,78,.08); }
+        .q-card.salah { border-color: #F3C2C6; }
+        .q-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; margin-bottom: 8px;
+        }
+        .q-no {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 30px; height: 30px; padding: 0 8px;
+            border-radius: 999px;
+            background: var(--crimson-dark); color: #FFF8EC;
+            font-weight: 700; font-size: 13px;
+        }
+        .q-point { font-size: 12px; color: var(--gold-solid); font-weight: 700; }
+        .q-text {
+            font-family: 'Amiri', serif;
+            font-size: 21px; line-height: 1.85; font-weight: 700;
+            color: var(--text-dark);
+            margin: 0 0 12px;
+        }
+        .options { display: grid; gap: 8px; }
+        .opt { position: relative; display: block; cursor: pointer; }
+        .opt input {
+            position: absolute; opacity: 0; pointer-events: none;
+        }
+        .opt-body {
+            display: flex; align-items: flex-start; gap: 10px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            background: #FFFDFB;
+            padding: 10px 12px;
+            transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+        }
+        .opt:hover .opt-body { border-color: #D9C6A8; }
+        .opt input:focus-visible + .opt-body { box-shadow: 0 0 0 3px rgba(184,134,59,.22); }
+        .opt input:checked + .opt-body {
+            border-color: var(--crimson-dark);
+            background: #FBF3EC;
+            box-shadow: 0 0 0 1px rgba(104,19,26,.12);
+        }
+        .opt-letter {
+            flex: 0 0 auto;
+            width: 28px; height: 28px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--ivory-header); color: var(--crimson-dark);
+            font-family: 'Amiri', serif; font-size: 17px; font-weight: 700;
+            border: 1px solid var(--border-light);
+        }
+        .opt input:checked + .opt-body .opt-letter {
+            background: var(--crimson-dark); color: #FFF8EC; border-color: var(--crimson-dark);
+        }
+        .opt-text {
+            font-family: 'Amiri', serif;
+            font-size: 20px; line-height: 1.7; color: var(--text-dark);
+            padding-top: 2px;
+        }
+
+        /* BAR BAWAH */
+        .mc-bar {
+            position: sticky; bottom: 0; z-index: 40;
+            margin: 16px -30px -28px;
+            padding: 13px 30px;
+            background: rgba(255,255,255,.97);
+            border-top: 1px solid var(--border-light);
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 -8px 22px rgba(104,19,26,.08);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            flex-wrap: wrap;
+        }
+        .mc-count { font-size: 14px; font-weight: 700; color: var(--crimson-dark); }
+        .mc-count .num { color: var(--crimson-dark); }
+
+        /* TOMBOL */
+        button.primary, a.primary {
+            appearance: none; border: 0; cursor: pointer;
+            font-family: 'Amiri', 'Inter', sans-serif;
+            font-size: 17px; font-weight: 700;
+            color: #FFF8EC; background: var(--crimson-dark);
+            padding: 12px 26px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            text-decoration: none;
+            transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+        }
+        button.primary:hover:not(:disabled), a.primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(104,19,26,.22); }
+        button.primary:disabled { opacity: .42; cursor: not-allowed; }
+
+        /* ALERT */
+        .alert {
+            display: none; align-items: flex-start; gap: 10px;
+            padding: 13px 15px; border-radius: 12px;
+            font-size: 15px; line-height: 1.7; margin-top: 14px;
+        }
+        .alert.show { display: flex; }
+        .alert.error { background: #FDECEC; color: #8F1D24; border: 1px solid #F3C2C6; }
+        .alert.success { background: #EAF6EF; color: #155C3C; border: 1px solid #BFE3CF; }
+        .alert.info { background: var(--ivory-tint); color: var(--text-muted); border: 1px solid var(--border-light); }
+        .alert i { margin-top: 5px; }
+
+        /* INSYA */
+        .task-sub {
+            font-family: 'Amiri', serif;
+            font-size: clamp(22px, 3.6vw, 30px); line-height: 1.6; font-weight: 700;
+            color: #FFFFFF; margin: 0 0 14px;
+        }
+        .textarea-box {
+            border: 1.5px solid var(--border-light);
+            border-radius: 14px;
+            background: #FFFDFB;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .textarea-box:focus-within {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 4px rgba(184, 134, 59, .14);
+        }
+        textarea {
+            display: block; width: 100%; min-height: 380px; resize: vertical;
+            border: 0; outline: none; background: transparent;
+            padding: 20px 22px;
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+            font-size: 23px; line-height: 2.05; color: var(--text-dark);
+            direction: rtl; text-align: right;
+        }
+        textarea::placeholder { color: #B3A79C; font-size: 20px; }
+        .editor-foot {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px 16px; margin-top: 10px; font-size: 13.5px; color: var(--text-muted);
+        }
+        .counter-num { font-weight: 800; color: var(--crimson-dark); }
+        .copy-note { display: inline-flex; align-items: center; gap: 7px; }
+        .copy-note i { color: var(--gold-solid); }
+        .submit-row { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+        /* STATE TENGAH */
+        .center-state { text-align: center; padding: 44px 24px 48px; }
+        .center-state .icon-wrap {
+            width: 68px; height: 68px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            color: var(--crimson-dark); font-size: 26px; margin-bottom: 16px;
+        }
+        .center-state h2 {
+            font-family: 'Amiri', 'Playfair Display', serif;
+            color: var(--crimson-dark); font-size: 28px; margin: 0 0 8px;
+        }
+        .center-state p { color: var(--text-muted); font-size: 15.5px; line-height: 1.8; margin: 0 auto 18px; max-width: 48ch; }
+        .spinner {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 3px solid var(--border-light); border-top-color: var(--crimson-dark);
+            animation: spin .8s linear infinite; display: inline-block; margin-bottom: 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .hidden { display: none !important; }
+
+        .success-box { text-align: center; padding: 44px 24px 46px; }
+        .success-box .check {
+            width: 76px; height: 76px; border-radius: 50%;
+            background: #EAF6EF; color: #1E7A4E;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 32px; margin-bottom: 16px; border: 1px solid #BFE3CF;
+        }
+        .success-box h2 { font-family: 'Amiri', serif; color: var(--crimson-dark); margin: 0 0 8px; font-size: 30px; }
+        .success-box p { color: var(--text-muted); font-size: 15.5px; line-height: 1.8; margin: 0 auto 6px; max-width: 48ch; }
+        .success-meta { display: inline-flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+        .success-meta span {
+            font-size: 13px; font-weight: 600; color: var(--crimson-dark);
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            padding: 7px 12px; border-radius: 999px;
+        }
+
+        footer {
+            margin-top: 22px; text-align: center; font-size: 12px; color: #8A807C;
+        }
+
+        @media print { footer, .footer { display: none !important; } }
+
+        @media (max-width: 720px) {
+            .wrap { padding: 12px 14px 44px; }
+            .identity { grid-template-columns: 1fr; gap: 12px; }
+            .hero { padding: 20px 18px 18px; }
+            .body { padding: 18px 16px 22px; }
+            .brand img { height: 66px; }
+            .mc-bar { margin: 14px -16px -22px; padding: 12px 16px; border-radius: 0 0 18px 18px; }
+            .mc-bar button.primary { flex: 1 1 auto; }
+            .mc-count { font-size: 13px; }
+            textarea { font-size: 21px; min-height: 320px; padding: 16px; }
+            .q-text { font-size: 20px; }
+            .opt-text { font-size: 19px; }
+            .passage { font-size: 18px; padding: 14px 14px; }
+            .submit-row button.primary { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header class="navbar">
+        <a href="index.html" class="brand" aria-label="Dataku">
+            <img src="logo.webp" alt="Logo Dataku" width="465" height="330">
+        </a>
+    </header>
+
+    <main class="card">
+        <!-- LOADING -->
+        <section id="stateLoading" class="center-state">
+            <div class="spinner" aria-hidden="true"></div>
+            <p style="margin:0">جارٍ تحميل الأسئلة…</p>
+        </section>
+
+        <!-- ERROR -->
+        <section id="stateError" class="center-state hidden">
+            <div class="icon-wrap"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h2>تعذّر تحميل الاختبار</h2>
+            <p id="errorText">تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.</p>
+            <button class="primary" id="btnReload" type="button"><i class="fa-solid fa-rotate-right"></i> إعادة المحاولة</button>
+        </section>
+
+        <!-- DITUTUP -->
+        <section id="stateClosed" class="center-state hidden">
+            <div class="icon-wrap"><i class="fa-solid fa-lock"></i></div>
+            <h2>الاختبار مغلق حالياً</h2>
+            <p id="closedText">الاختبار مغلق حالياً.</p>
+        </section>
+
+        <!-- TAHAP 1: PILIHAN GANDA -->
+        <section id="stateMc" class="hidden">
+            <div class="hero">
+                <span class="eyebrow"><i class="fa-solid fa-pen-nib"></i> القسم الأول: اختيار من متعدد</span>
+                <h1 class="task-title" id="mJudul">الاختبار</h1>
+                <div class="badges">
+                    <span class="badge" id="mBadgeJumlah"><i class="fa-solid fa-list-ol"></i> <span>—</span></span>
+                    <span class="badge" id="mBadgeDerajat"><i class="fa-solid fa-star"></i> <span>—</span></span>
+                </div>
+            </div>
+            <div class="body">
+                <div class="identity">
+                    <div class="field">
+                        <label for="inpNama">الاسم الكامل</label>
+                        <input id="inpNama" type="text" autocomplete="off" placeholder="اكتب اسمك الكامل" maxlength="120">
+                    </div>
+                    <div class="field">
+                        <label for="inpNim">رقم القيد <span class="opsional">(اختياري)</span></label>
+                        <input id="inpNim" type="text" inputmode="numeric" autocomplete="off" placeholder="رقم القيد الجامعي — يمكن تركه فارغاً" maxlength="40">
+                    </div>
+                    <div class="field">
+                        <label for="inpSemester">الفصل الدراسي / المستوى</label>
+                        <input id="inpSemester" type="text" inputmode="numeric" autocomplete="off" placeholder="مثال: 3" maxlength="20">
+                    </div>
+                </div>
+
+                <p class="instruction">
+                    اختر الإجابة الصحيحة لكل سؤال من الأسئلة الآتية. يجب الإجابة على جميع الأسئلة قبل الإرسال،
+                    وبعد الإرسال ستنتقل تلقائياً إلى قسم الإنشاء.
+                </p>
+
+                <div id="soalList"></div>
+
+                <div class="alert" id="mcAlert" role="alert"></div>
+
+                <div class="mc-bar">
+                    <span class="mc-count" id="mcCountText">تمت الإجابة على 0 من 0</span>
+                    <button class="primary" id="btnKirimPg" type="button" disabled>
+                        <i class="fa-solid fa-paper-plane"></i> <span id="btnKirimPgText">إرسال الإجابات</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAHAP 2: INSYA' -->
+        <section id="stateInsya" class="hidden">
+            <div class="hero">
+                <span class="eyebrow"><i class="fa-solid fa-feather-pointed"></i> القسم الثاني: الإنشاء</span>
+                <h2 class="task-sub" id="iJudul" lang="ar" dir="rtl">الإنشاء</h2>
+                <div class="badges">
+                    <span class="badge"><i class="fa-solid fa-ban"></i> <span>النسخ واللصق ممنوع</span></span>
+                    <span class="badge"><i class="fa-solid fa-pen"></i> <span>اكتب النص بنفسك</span></span>
+                </div>
+            </div>
+            <div class="body">
+                <div class="alert success show" id="iTransition" role="status">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>تم إرسال إجابات الاختبار بنجاح. الآن أكمل قسم الإنشاء أدناه.</span>
+                </div>
+
+                <p class="instruction">
+                    اكتب إنشاءً باللغة العربية الفصحى في الموضوع الآتي. لا يُسمح بالنسخ واللصق (Copy-Paste)،
+                    ويجب أن يكون النص من كتابتك أنت. لا يوجد حد أدنى لعدد الكلمات، لكن يجب ألا يكون النص فارغاً.
+                </p>
+
+                <div class="textarea-box">
+                    <textarea id="teksInsya" dir="rtl" lang="ar" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder="اكتب الإنشاء هنا…" aria-label="نص الإنشاء"></textarea>
+                </div>
+
+                <div class="editor-foot">
+                    <span>عدد الكلمات: <span class="counter-num" id="iWordCount">0</span></span>
+                    <span class="copy-note"><i class="fa-solid fa-ban"></i> النسخ واللصق ممنوع — يجب كتابة النص بنفسك</span>
+                </div>
+
+                <div class="alert" id="iAlert" role="alert"></div>
+
+                <div class="submit-row">
+                    <button class="primary" id="btnKirimInsya" type="button" disabled>
+                        <i class="fa-solid fa-paper-plane"></i> <span id="btnKirimInsyaText">إرسال الإنشاء</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUKSES -->
+        <section id="stateSuccess" class="success-box hidden">
+            <div class="check"><i class="fa-solid fa-check"></i></div>
+            <h2>تم إرسال اختبارك بنجاح</h2>
+            <p id="successText">شكراً لك، لقد تم حفظ إجابات الاختبار والإنشاء.</p>
+            <div class="success-meta" id="successMeta"></div>
+            <p style="margin-top:18px;font-size:14px">يمكنك إغلاق هذه الصفحة الآن.</p>
+        </section>
+    </main>
+
+    <footer>Dataku · Abdul Hakim, S.H., M.A.</footer>
+</div>
+
+<script src="/pengunjung.js" defer></script>
+<script>
+(function () {
+    'use strict';
+
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzjqUohhyd_nQeuxRhqZto7cHV-oVbLchO_l0DER-TMiaYQgBo_EE2qXw2UaR3s7Ug/exec';
+    const IDLE_GAP_MS = 5000;
+    const REFRESH_MS = 60000;
+
+    const $ = function (id) { return document.getElementById(id); };
+    const el = {
+        loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
+        mc: $('stateMc'), insya: $('stateInsya'), success: $('stateSuccess'),
+        errorText: $('errorText'), btnReload: $('btnReload'),
+        closedText: $('closedText'),
+        mJudul: $('mJudul'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
+        inpNama: $('inpNama'), inpNim: $('inpNim'), inpSemester: $('inpSemester'),
+        soalList: $('soalList'), mcAlert: $('mcAlert'), mcCountText: $('mcCountText'),
+        btnKirimPg: $('btnKirimPg'), btnKirimPgText: $('btnKirimPgText'),
+        iJudul: $('iJudul'), iTransition: $('iTransition'), teks: $('teksInsya'),
+        iWordCount: $('iWordCount'), iAlert: $('iAlert'),
+        btnKirimInsya: $('btnKirimInsya'), btnKirimInsyaText: $('btnKirimInsyaText'),
+        successText: $('successText'), successMeta: $('successMeta')
+    };
+
+    let cfg = null;
+    let soal = [];
+    let jawaban = {};            // { no: 'A' }
+    let totalPoin = 0;
+    let token = '';
+    let selesai = false;
+    let terkirimPg = false;
+
+    // status pengiriman
+    let sedangKirimPg = false;
+    let sedangKirimInsya = false;
+    let mcMulai = 0;
+
+    // metrik insya
+    let jumlahKata = 0;
+    let jumlahPaste = 0;
+    let jumlahKetukan = 0;
+    let charSebelumnya = 0;
+    let waktuMulai = 0;
+    let waktuTerakhir = 0;
+    let durasiAktifMs = 0;
+
+    // ====== UTIL ======
+    function esc(teks) {
+        return String(teks === undefined || teks === null ? '' : teks).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function tampilkan(nama) {
+        ['loading', 'error', 'closed', 'mc', 'insya', 'success'].forEach(function (k) {
+            el[k].classList.toggle('hidden', k !== nama);
+        });
+    }
+
+    function tampilAlert(box, pesan, jenis) {
+        box.className = 'alert show ' + (jenis || 'info');
+        box.innerHTML = '<i class="fa-solid ' +
+            (jenis === 'error' ? 'fa-circle-exclamation' : jenis === 'success' ? 'fa-circle-check' : 'fa-circle-info') +
+            '"></i><span>' + esc(pesan) + '</span>';
+    }
+
+    function sembunyiAlert(box) {
+        box.className = 'alert';
+        box.innerHTML = '';
+    }
+
+    function keTutup(pesan) {
+        el.closedText.textContent = pesan || 'الاختبار مغلق حالياً.';
+        tampilkan('closed');
+    }
+
+    function hitungKata(teks) {
+        if (!teks) return 0;
+        const bersih = String(teks)
+            .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+            .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ');
+        const kata = bersih.match(/[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]+/g);
+        return kata ? kata.length : 0;
+    }
+
+    // ====== MUAT INFO & SOAL ======
+    function muatAwal() {
+        tampilkan('loading');
+        Promise.all([
+            fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).then(function (r) { return r.json(); }),
+            fetch(API_URL + '?action=ambilSoal&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).then(function (r) { return r.json(); })
+        ]).then(function (hasil) {
+            const info = hasil[0], data = hasil[1];
+            if (!info || info.status !== 'success') throw new Error('info');
+            if (!data || data.status !== 'success') {
+                if (data && data.code === 'TUTUP') { keTutup(data.message); return; }
+                throw new Error('soal');
+            }
+            if (!info.bolehMulai) { keTutup(info.alasan); return; }
+
+            cfg = info;
+            soal = data.soal || [];
+            if (!soal.length) { keTutup('لا توجد أسئلة.'); return; }
+
+            document.title = (info.namaUjian || 'الاختبار') + ' | Dataku';
+            el.mJudul.textContent = info.namaUjian || 'الاختبار';
+            el.iJudul.textContent = info.judulInsya || 'الإنشاء';
+            totalPoin = soal.reduce(function (a, s) { return a + (Number(s.poin) || 1); }, 0);
+            el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + soal.length;
+            el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
+
+            renderSoal();
+            jawaban = {};
+            mcMulai = Date.now();
+            tampilkan('mc');
+            perbaruiMc();
+        }).catch(function () {
+            el.errorText.textContent = 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+            tampilkan('error');
+        });
+    }
+
+    function renderSoal() {
+        let html = '';
+        let teksSebelumnya = null;
+        const huruf = ['A', 'B', 'C', 'D'];
+        const hurufArab = { A: 'أ', B: 'ب', C: 'ج', D: 'د' };
+
+        soal.forEach(function (s) {
+            const teks = String(s.teks || '').trim();
+            if (teks !== teksSebelumnya) {
+                if (teks) html += '<div class="passage" lang="ar" dir="rtl">' + esc(teks) + '</div>';
+                teksSebelumnya = teks;
+            }
+            html += '<article class="q-card" id="q-' + esc(s.no) + '" data-no="' + esc(s.no) + '">' +
+                '<div class="q-head"><span class="q-no">' + esc(s.no) + '</span>' +
+                '<span class="q-point">' + esc(s.poin) + ' نقطة</span></div>' +
+                '<div class="q-text" lang="ar" dir="rtl">' + esc(s.pertanyaan) + '</div>' +
+                '<div class="options">';
+            huruf.forEach(function (h) {
+                const isi = (s.opsi && s.opsi[h]) ? s.opsi[h] : '';
+                html += '<label class="opt">' +
+                    '<input type="radio" name="q_' + esc(s.no) + '" value="' + h + '" data-no="' + esc(s.no) + '">' +
+                    '<span class="opt-body">' +
+                        '<span class="opt-letter">' + hurufArab[h] + '</span>' +
+                        '<span class="opt-text" lang="ar" dir="rtl">' + esc(isi) + '</span>' +
+                    '</span>' +
+                '</label>';
+            });
+            html += '</div></article>';
+        });
+        el.soalList.innerHTML = html;
+    }
+
+    el.soalList.addEventListener('change', function (ev) {
+        const t = ev.target;
+        if (!t || t.type !== 'radio') return;
+        const no = t.getAttribute('data-no');
+        if (!no) return;
+        jawaban[no] = t.value;
+        const kartu = document.getElementById('q-' + no);
+        if (kartu) kartu.classList.add('answered');
+        sembunyiAlert(el.mcAlert);
+        perbaruiMc();
+    });
+
+    function identitasMcLengkap() {
+        return el.inpNama.value.trim() !== '' && el.inpSemester.value.trim() !== '';
+    }
+
+    function jumlahTerjawab() {
+        let n = 0;
+        soal.forEach(function (s) { if (jawaban[s.no]) n++; });
+        return n;
+    }
+
+    function perbaruiMc() {
+        const terjawab = jumlahTerjawab();
+        el.mcCountText.textContent = 'تمت الإجابة على ' + terjawab + ' من ' + soal.length;
+        const siap = !sedangKirimPg && terjawab === soal.length && identitasMcLengkap();
+        el.btnKirimPg.disabled = !siap;
+        if (sedangKirimPg) {
+            el.btnKirimPgText.textContent = 'جارٍ الإرسال…';
+            el.btnKirimPg.querySelector('i').className = 'fa-solid fa-circle-notch fa-spin';
+        } else {
+            el.btnKirimPgText.textContent = 'إرسال الإجابات';
+            el.btnKirimPg.querySelector('i').className = 'fa-solid fa-paper-plane';
+        }
+    }
+
+    [el.inpNama, el.inpNim, el.inpSemester].forEach(function (inp) {
+        inp.addEventListener('input', function () { sembunyiAlert(el.mcAlert); perbaruiMc(); });
+    });
+
+    function kirimPg() {
+        if (sedangKirimPg || terkirimPg || !cfg) return;
+        if (!identitasMcLengkap()) {
+            tampilAlert(el.mcAlert, 'الاسم والفصل الدراسي مطلوبان.', 'error');
+            return;
+        }
+        let belum = [];
+        soal.forEach(function (s) { if (!jawaban[s.no]) belum.push(String(s.no)); });
+        if (belum.length) {
+            tampilAlert(el.mcAlert, 'يجب الإجابة على جميع الأسئلة. الأسئلة الناقصة: ' + belum.join('، '), 'error');
+            const pertama = document.getElementById('q-' + belum[0]);
+            if (pertama) pertama.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+        sembunyiAlert(el.mcAlert);
+        sedangKirimPg = true;
+        perbaruiMc();
+
+        const payload = {
+            action: 'kirimPg',
+            nama: el.inpNama.value.trim(),
+            nim: el.inpNim.value.trim(),
+            semester: el.inpSemester.value.trim(),
+            jawaban: jawaban,
+            meta: { durasiDetik: Math.round((Date.now() - mcMulai) / 1000) }
+        };
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            sedangKirimPg = false;
+            perbaruiMc();
+            if (res && res.status === 'success') {
+                terkirimPg = true;
+                token = res.token;
+                masukInsya();
+                return;
+            }
+            if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
+            tampilAlert(el.mcAlert, (res && res.message) || 'تعذّر إرسال الإجابات. حاول مرة أخرى.', 'error');
+        }).catch(function () {
+            sedangKirimPg = false;
+            perbaruiMc();
+            tampilAlert(el.mcAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+        });
+    }
+
+    el.btnKirimPg.addEventListener('click', kirimPg);
+
+    // ====== TAHAP INSYA ======
+    function masukInsya() {
+        [el.inpNama, el.inpNim, el.inpSemester].forEach(function (i) { i.disabled = true; });
+        document.querySelectorAll('#soalList input[type="radio"]').forEach(function (i) { i.disabled = true; });
+        tampilkan('insya');
+        el.iWordCount.textContent = '0';
+        el.btnKirimInsya.disabled = true;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function catatKetukan(teksBaru) {
+        const kini = Date.now();
+        const panjangBaru = (teksBaru || '').length;
+        if (panjangBaru > charSebelumnya) jumlahKetukan += (panjangBaru - charSebelumnya);
+        charSebelumnya = panjangBaru;
+        if (!waktuMulai) { waktuMulai = kini; waktuTerakhir = kini; return; }
+        const jeda = kini - waktuTerakhir;
+        if (jeda > 0 && jeda <= IDLE_GAP_MS) durasiAktifMs += jeda;
+        waktuTerakhir = kini;
+    }
+
+    function metaInsya() {
+        return {
+            jumlahPaste: jumlahPaste,
+            jumlahKetukan: jumlahKetukan,
+            durasiDetik: waktuMulai ? Math.round((Date.now() - waktuMulai) / 1000) : 0,
+            durasiAktifDetik: Math.round(durasiAktifMs / 1000),
+            perangkat: (navigator.userAgent || '').slice(0, 180)
+        };
+    }
+
+    function perbaruiInsya() {
+        jumlahKata = hitungKata(el.teks.value || '');
+        el.iWordCount.textContent = jumlahKata;
+        const siap = !sedangKirimInsya && !selesai && jumlahKata >= 1;
+        el.btnKirimInsya.disabled = !siap;
+        if (sedangKirimInsya) {
+            el.btnKirimInsyaText.textContent = 'جارٍ الإرسال…';
+            el.btnKirimInsya.querySelector('i').className = 'fa-solid fa-circle-notch fa-spin';
+        } else {
+            el.btnKirimInsyaText.textContent = 'إرسال الإنشاء';
+            el.btnKirimInsya.querySelector('i').className = 'fa-solid fa-paper-plane';
+        }
+    }
+
+    function blokirPaste(ev) {
+        ev.preventDefault();
+        jumlahPaste += 1;
+        tampilAlert(el.iAlert, 'النسخ واللصق (Paste) غير مسموح. يجب كتابة الإنشاء بنفسك.', 'error');
+        setTimeout(function () { if (el.iAlert.classList.contains('error')) sembunyiAlert(el.iAlert); }, 3500);
+    }
+
+    el.teks.addEventListener('paste', blokirPaste);
+    el.teks.addEventListener('drop', function (ev) { ev.preventDefault(); blokirPaste(ev); });
+    el.teks.addEventListener('dragover', function (ev) { ev.preventDefault(); });
+    el.teks.addEventListener('copy', function (ev) { ev.preventDefault(); });
+    el.teks.addEventListener('cut', function (ev) { ev.preventDefault(); });
+    el.teks.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+    el.teks.addEventListener('keydown', function (ev) {
+        const mod = ev.ctrlKey || ev.metaKey;
+        if (mod && (ev.key === 'v' || ev.key === 'V' || ev.key === 'x' || ev.key === 'X')) {
+            ev.preventDefault();
+            jumlahPaste += 1;
+            tampilAlert(el.iAlert, 'النسخ واللصق (Paste) غير مسموح. يجب كتابة الإنشاء بنفسك.', 'error');
+            setTimeout(function () { if (el.iAlert.classList.contains('error')) sembunyiAlert(el.iAlert); }, 3500);
+        }
+    });
+    el.teks.addEventListener('input', function () {
+        catatKetukan(el.teks.value);
+        perbaruiInsya();
+    });
+
+    function kirimInsya() {
+        if (sedangKirimInsya || selesai || !token) return;
+        const teks = el.teks.value;
+        const kata = hitungKata(teks);
+        if (kata < 1) {
+            tampilAlert(el.iAlert, 'النص مطلوب.', 'error');
+            return;
+        }
+        sembunyiAlert(el.iAlert);
+        sedangKirimInsya = true;
+        perbaruiInsya();
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'kirimInsya', token: token, teks: teks, meta: metaInsya() }),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            sedangKirimInsya = false;
+            perbaruiInsya();
+            if (res && res.status === 'success') {
+                selesai = true;
+                tampilkanSukses(res);
+                return;
+            }
+            if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
+            if (res && res.code === 'TOKEN') { tampilAlert(el.iAlert, res.message || 'انتهت الجلسة، يرجى البدء من جديد.', 'error'); return; }
+            tampilAlert(el.iAlert, (res && res.message) || 'تعذّر إرسال الإنشاء. حاول مرة أخرى.', 'error');
+        }).catch(function () {
+            sedangKirimInsya = false;
+            perbaruiInsya();
+            tampilAlert(el.iAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+        });
+    }
+
+    el.btnKirimInsya.addEventListener('click', kirimInsya);
+
+    function tampilkanSukses(res) {
+        tampilkan('success');
+        el.successText.textContent = 'شكراً لك، ' + el.inpNama.value.trim() + '. لقد تم حفظ إجابات الاختبار والإنشاء.';
+        el.successMeta.innerHTML = '';
+        const items = [];
+        if (el.inpNim.value.trim()) items.push('رقم القيد: ' + el.inpNim.value.trim());
+        items.push('الاسم: ' + el.inpNama.value.trim());
+        items.push('عدد كلمات الإنشاء: ' + (res.jumlahKata || jumlahKata));
+        items.forEach(function (t) {
+            const s = document.createElement('span');
+            s.textContent = t;
+            el.successMeta.appendChild(s);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    el.btnReload.addEventListener('click', muatAwal);
+
+    // ====== Cek berkala: kalau admin menutup ujian ======
+    setInterval(function () {
+        if (selesai) return;
+        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (info) {
+                if (info && info.status === 'success' && info.statusUjian === 'TUTUP' && !selesai) {
+                    keTutup(info.alasan || 'الاختبار مغلق حالياً.');
+                }
+            })
+            .catch(function () { /* coba lagi nanti */ });
+    }, REFRESH_MS);
+
+    // Peringatan bila halaman ditutup sebelum selesai
+    window.addEventListener('beforeunload', function (ev) {
+        if (selesai) return;
+        const adaProgres = Object.keys(jawaban).length > 0 || el.teks.value.trim().length > 0 || el.inpNama.value.trim() !== '';
+        if (adaProgres || terkirimPg) {
+            ev.preventDefault();
+            ev.returnValue = '';
+        }
+    });
+
+    muatAwal();
+})();
+</script>
+</body>
+</html>

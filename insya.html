@@ -30,10 +30,20 @@
         html { scroll-behavior: smooth; }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #FAF8F5;
             color: var(--text-dark);
             margin: 0;
+            min-height: 100vh;
             -webkit-font-smoothing: antialiased;
+            background-color: #F6F1E7;
+            background-image:
+                radial-gradient(circle at 10% 6%, rgba(184, 134, 59, .20), transparent 40%),
+                radial-gradient(circle at 92% 94%, rgba(104, 19, 26, .14), transparent 44%),
+                radial-gradient(circle at 88% 8%, rgba(104, 19, 26, .07), transparent 34%),
+                radial-gradient(circle at 6% 92%, rgba(184, 134, 59, .12), transparent 36%),
+                url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='76'%20height='76'%20viewBox='0%200%2076%2076'%3E%3Cg%20fill='none'%20stroke='%23C9B38C'%20stroke-opacity='0.42'%20stroke-width='1'%3E%3Cpath%20d='M38%205%20L71%2038%20L38%2071%20L5%2038%20Z'/%3E%3Crect%20x='19'%20y='19'%20width='38'%20height='38'%20transform='rotate(45%2038%2038)'/%3E%3Ccircle%20cx='38'%20cy='38'%20r='3.2'%20stroke-opacity='0.55'/%3E%3Cpath%20d='M0%200%20L76%2076%20M76%200%20L0%2076'%20stroke-opacity='0.10'/%3E%3C/g%3E%3C/svg%3E");
+            background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+            background-size: auto, auto, auto, auto, 76px 76px;
+            background-attachment: fixed, fixed, fixed, fixed, fixed;
         }
         .wrap {
             max-width: 920px;
@@ -414,7 +424,7 @@
         }
         .detail-judul .v.rtl { direction: rtl; text-align: right; }
         @media print {
-            body.mode-cetak-admin { background: #FFFFFF !important; }
+            body, body.mode-cetak-admin { background: #FFFFFF !important; background-image: none !important; }
             body.mode-cetak-admin .wrap { max-width: none !important; margin: 0 !important; padding: 0 !important; }
             body.mode-cetak-admin .wrap > header,
             body.mode-cetak-admin .wrap > main,

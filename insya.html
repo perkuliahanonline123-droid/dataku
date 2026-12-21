@@ -635,6 +635,7 @@
     let sedangKirim = false;
     let timerCountdown = null;
     let batasLewat = false;
+    let formDiinisialisasi = false;
     const DRAFT_KEY = 'dataku_insya_draft_v1';
     let timerDraft = null;
     let draftSudahDicek = false;
@@ -695,8 +696,10 @@
 
     function perbaruiCountdown() {
         if (!cfg) return;
-        const sisa = new Date(cfg.deadline).getTime() - Date.now();
         const badge = el.badgeCountdown;
+        if (!cfg.deadline) { badge.classList.add('hidden'); return; }
+        badge.classList.remove('hidden');
+        const sisa = new Date(cfg.deadline).getTime() - Date.now();
         badge.querySelector('span').textContent = formatSisa(sisa);
         badge.classList.toggle('urgent', sisa <= 6 * 3600 * 1000);
         if (sisa <= 0 && !batasLewat) {
@@ -915,8 +918,9 @@
         cfg = {
             judul: info.judul,
             minimalKata: Number(info.minimalKata) || 700,
-            deadline: info.deadline,
-            deadlineTeks: info.deadlineTeks,
+            deadline: info.selesai || info.deadline || '',
+            deadlineTeks: info.selesaiTeks || info.deadlineTeks || '',
+            mulai: info.mulai || '',
             bolehKirim: !!info.bolehKirim,
             alasan: info.alasan || ''
         };
@@ -928,19 +932,28 @@
         if (arab) el.taskTitle.setAttribute('lang', 'ar');
         document.title = cfg.judul ? (cfg.judul.length > 60 ? "Menulis Insya' | Dataku" : cfg.judul + " | Dataku") : "Menulis Insya' | Dataku";
 
-        el.badgeDeadline.querySelector('span').textContent = 'Batas: ' + (cfg.deadlineTeks || '—');
+        if (cfg.deadlineTeks) {
+            el.badgeDeadline.classList.remove('hidden');
+            el.badgeDeadline.querySelector('span').textContent = 'Batas: ' + cfg.deadlineTeks;
+        } else {
+            el.badgeDeadline.classList.add('hidden');
+        }
         el.badgeMin.querySelector('span').textContent = 'Minimal ' + cfg.minimalKata + ' kata';
-        batasLewat = new Date(cfg.deadline).getTime() <= Date.now();
+        batasLewat = !!cfg.deadline && new Date(cfg.deadline).getTime() <= Date.now();
 
         if (!cfg.bolehKirim || batasLewat) {
             if (dikirim) return;
-            el.closedTitle.textContent = 'Tugas sedang ditutup';
+            let judulTutup = 'Tugas sedang ditutup';
+            if (cfg.alasan.indexOf('belum dimulai') >= 0) judulTutup = 'Tugas belum dimulai';
+            else if (cfg.alasan.indexOf('berakhir') >= 0 || batasLewat) judulTutup = 'Waktu pengerjaan berakhir';
+            el.closedTitle.textContent = judulTutup;
             el.closedText.textContent = cfg.alasan || 'Batas waktu pengumpulan sudah lewat.';
             tampilkan('closed');
             return;
         }
 
-        if (pertama) {
+        if (!formDiinisialisasi) {
+            formDiinisialisasi = true;
             tampilkan('form');
             pulihkanDraft();
             perbaruiKata();
@@ -949,7 +962,10 @@
             timerCountdown = setInterval(perbaruiCountdown, 1000);
         } else if (!dikirim) {
             // pembaruan periodik: kalau sebelumnya sempat tertutup tapi kini dibuka lagi
-            if (!el.form.classList.contains('hidden')) perbaruiCountdown(); else tampilkan('form');
+            if (!el.form.classList.contains('hidden')) perbaruiCountdown(); else {
+                tampilkan('form');
+                perbaruiCountdown();
+            }
         }
     }
 

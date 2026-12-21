@@ -5,13 +5,13 @@
  *
  *  Spreadsheet : https://docs.google.com/spreadsheets/d/1SV_Ym53q-2gAGZyKYTDxjSOX5PKUle9QkJS-3M8yUVw/edit
  *  Sheet dibuat otomatis saat pertama kali dijalankan:
- *    - "Pengaturan" : Judul, Status (BUKA/TUTUP), Deadline, MinimalKata
+ *    - "Pengaturan" : Judul, Status (BUKA/TUTUP), Mulai, Selesai, MinimalKata
  *    - "Jawaban"    : hasil kiriman peserta + data deteksi
  *
  *  Endpoint (JSON):
  *    GET  ?action=getInfo
  *    POST {action:"submit", nama, nim, kelas, teks, meta}
- *    POST {action:"adminUpdate", token, judul?, status?, deadline?, minimalKata?}
+ *    POST {action:"adminUpdate", token, judul?, status?, mulai?, selesai?, deadline?, minimalKata?}
  *    POST {action:"adminDaftar", token}
  *    POST {action:"adminDetail", token, nim}
  *
@@ -31,7 +31,8 @@ const MAKS_KARAKTER     = 40000;
 const PENGATURAN_AWAL = [
   ['Judul',       "Menulis Insya' Bahasa Arab", 'Judul tugas yang tampil di halaman peserta'],
   ['Status',      'BUKA',                        'BUKA atau TUTUP (admin bisa menutup kapan saja)'],
-  ['Deadline',    '2026-12-20 23:59',            'Batas akhir pengumpulan, waktu WIB (format: YYYY-MM-DD HH:mm)'],
+  ['Mulai',       '',                            'Jadwal buka otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
+  ['Selesai',     '2026-12-20 23:59',            'Batas akhir / jadwal tutup otomatis — format YYYY-MM-DD HH:mm (WIB)'],
   ['MinimalKata', '700',                         'Jumlah kata minimal agar bisa dikirim'],
 ];
 
@@ -83,6 +84,24 @@ function pastikanStruktur_() {
     shP.getRange(2, 1, PENGATURAN_AWAL.length, 3).setValues(PENGATURAN_AWAL);
     shP.setColumnWidth(1, 150); shP.setColumnWidth(2, 300); shP.setColumnWidth(3, 420);
     shP.setFrozenRows(1);
+  } else if (shP.getLastRow() > 1) {
+    // Migrasi: "Deadline" lama → "Selesai"; pastikan baris "Mulai" ada
+    const kunci = shP.getRange(2, 1, shP.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0] || '').trim(); });
+    const iDeadline = kunci.indexOf('Deadline');
+    const iSelesai = kunci.indexOf('Selesai');
+    const iMulai = kunci.indexOf('Mulai');
+    if (iDeadline >= 0 && iSelesai < 0) {
+      shP.getRange(iDeadline + 2, 1).setValue('Selesai');
+      shP.getRange(iDeadline + 2, 3).setValue('Batas akhir / jadwal tutup otomatis — format YYYY-MM-DD HH:mm (WIB)');
+    } else if (iDeadline >= 0 && iSelesai >= 0) {
+      shP.deleteRow(iDeadline + 2);
+    }
+    if (iMulai < 0) {
+      shP.appendRow(['Mulai', '', 'Jadwal buka otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai']);
+    }
+    if (iSelesai < 0 && iDeadline < 0) {
+      shP.appendRow(['Selesai', '', 'Batas akhir / jadwal tutup otomatis — format YYYY-MM-DD HH:mm (WIB)']);
+    }
   }
   let shJ = ss.getSheetByName(SHEET_JAWABAN);
   if (!shJ) {
@@ -105,19 +124,27 @@ function bacaPengaturan_() {
   const judul       = String(peta['Judul'] || "Menulis Insya' Bahasa Arab").trim();
   const statusSheet = String(peta['Status'] || 'BUKA').trim().toUpperCase();
   const minimalKata = Math.max(1, Number(peta['MinimalKata']) || 700);
-  const deadline    = parseWaktu_(peta['Deadline']) || parseWaktu_('2026-12-20 23:59');
+  const mulai       = parseWaktu_(peta['Mulai']);
+  const selesai     = parseWaktu_(peta['Selesai'] !== undefined ? peta['Selesai'] : peta['Deadline']);
   const sekarang    = new Date();
 
   let bolehKirim = true, alasan = '';
-  if (statusSheet === 'TUTUP') { bolehKirim = false; alasan = 'Tugas sudah ditutup oleh admin.'; }
-  else if (sekarang.getTime() > deadline.getTime()) { bolehKirim = false; alasan = 'Waktu pengerjaan sudah berakhir.'; }
+  if (statusSheet === 'TUTUP') {
+    bolehKirim = false; alasan = 'Tugas sudah ditutup oleh admin.';
+  } else if (mulai && sekarang.getTime() < mulai.getTime()) {
+    bolehKirim = false; alasan = 'Waktu pengerjaan belum dimulai.';
+  } else if (selesai && sekarang.getTime() > selesai.getTime()) {
+    bolehKirim = false; alasan = 'Waktu pengerjaan sudah berakhir.';
+  }
 
   return {
     judul: judul,
     status: statusSheet,
     minimalKata: minimalKata,
-    deadline: deadline,
-    deadlineTeks: formatTanggalIndo_(deadline) + ' WIB',
+    mulai: mulai,
+    selesai: selesai,
+    deadline: selesai, // kompatibilitas field lama
+    deadlineTeks: selesai ? formatTanggalIndo_(selesai) + ' WIB' : '',
     bolehKirim: bolehKirim,
     alasan: alasan,
   };
@@ -130,7 +157,11 @@ function infoPublik_() {
     judul: c.judul,
     statusTugas: c.status,
     minimalKata: c.minimalKata,
-    deadline: c.deadline.toISOString(),
+    mulai: c.mulai ? c.mulai.toISOString() : '',
+    mulaiTeks: c.mulai ? formatTanggalIndo_(c.mulai) + ' WIB' : '',
+    selesai: c.selesai ? c.selesai.toISOString() : '',
+    selesaiTeks: c.deadlineTeks,
+    deadline: c.selesai ? c.selesai.toISOString() : '',
     deadlineTeks: c.deadlineTeks,
     bolehKirim: c.bolehKirim,
     alasan: c.alasan,
@@ -332,10 +363,24 @@ function adminUpdate_(body) {
   if (body.judul !== undefined)       set('Judul', String(body.judul).trim());
   if (body.status !== undefined)      set('Status', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
   if (body.minimalKata !== undefined) set('MinimalKata', Math.max(1, Number(body.minimalKata) || 700));
-  if (body.deadline !== undefined) {
-    const dt = parseWaktu_(body.deadline);
-    if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format deadline harus YYYY-MM-DD HH:mm (WIB).' };
-    set('Deadline', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+  if (body.mulai !== undefined) {
+    const teksWaktu = String(body.mulai).trim();
+    if (teksWaktu === '') { set('Mulai', ''); }
+    else {
+      const dt = parseWaktu_(teksWaktu);
+      if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format mulai harus YYYY-MM-DD HH:mm (WIB).' };
+      set('Mulai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+    }
+  }
+  const selesaiInput = body.selesai !== undefined ? body.selesai : body.deadline;
+  if (selesaiInput !== undefined) {
+    const teksWaktu = String(selesaiInput).trim();
+    if (teksWaktu === '') { set('Selesai', ''); }
+    else {
+      const dt = parseWaktu_(teksWaktu);
+      if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format selesai harus YYYY-MM-DD HH:mm (WIB).' };
+      set('Selesai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+    }
   }
   return infoPublik_();
 }

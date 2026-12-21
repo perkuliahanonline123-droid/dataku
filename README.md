@@ -70,7 +70,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Copy-paste, drag-lepas, klik kanan diblokir di kotak tulis; setiap percobaan dicatat dan dikirim sebagai `meta.jumlahPaste`.
 - Deteksi AI/Google Translate bersifat heuristik (skor kecurigaan + catatan) untuk ditinjau admin, bukan penolakan otomatis.
 - Sumber Apps Script ada di `gas/insya/Code.gs`. Sheet `Pengaturan` dan `Jawaban` dibuat otomatis.
-- Admin mengubah `Judul`, `Status` (BUKA/TUTUP), `Deadline`, `MinimalKata` langsung di sheet `Pengaturan`, atau lewat endpoint `adminUpdate` dengan token dari fungsi `siapkanAdmin()`.
+- Admin mengubah `Judul`, `Status` (BUKA/TUTUP), `Mulai`, `Selesai`, `MinimalKata` langsung di sheet `Pengaturan`, atau lewat endpoint `adminUpdate` dengan token/sandi admin (`hakim.92`). `Mulai`/`Selesai` format `YYYY-MM-DD HH:mm` WIB — di luar rentang itu peserta melihat layar tertutup (`Tugas belum dimulai` / `Waktu pengerjaan berakhir`); baris `Deadline` lama otomatis diubah menjadi `Selesai`.
 - **Panel admin riwayat**: tautan kecil "Admin" di footer `insya.html` membuka panel berisi daftar kiriman (nama, NIM, semester, jumlah kata, skor kecurigaan, status tinjau), filter status & pencarian, serta tombol "Lihat Teks" untuk membaca insya lengkap + metrik deteksi. Panel meminta sandi admin yang dicek di server (konstanta `SANDI_ADMIN` di `Code.gs`); sandi tidak ditulis di HTML.
 
 ## Penghitung pengunjung

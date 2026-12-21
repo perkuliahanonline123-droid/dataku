@@ -83,8 +83,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 ## Aplikasi Ujian (`ujian.html`)
 
 - Ujian pilihan ganda bahasa Arab; Spreadsheet ID `1wb5oQ81Q_353n2vXGVEpvMlJPGUCAwuRb4rBXzDipLc`.
-- Identitas peserta di halaman hanya **الاسم الكامل** (dengan saran nama dari `Peserta Tes`) dan **الفصل الدراسي / المستوى** (Semester, diisi peserta). No. Pendaftaran & NIM tidak ditampilkan/diminta lagi; No. Pendaftaran tetap diambil otomatis bila nama dipilih dari saran (disimpan di sheet `Jawaban`).
-- Sheet **`Peserta Tes`**: `No.` | `No. Pendaftaran` | `الاسم الكامل` | `Nama Lengkap`. Saran nama muncul sejak 1 huruf (maks. 12 hasil, aksi `cariPeserta`; cache server 5 menit + cache browser).
+- Identitas peserta di halaman hanya **الاسم الكامل** (dengan saran nama dari `Peserta Tes`) dan **الفصل الدراسي / المستوى** (Semester, diisi peserta). No. Pendaftaran & NIM sudah dihapus dari form dan sheet.
 - Soal PG dari sheet **`Soal`** (`No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`); kunci tidak dikirim ke browser, penilaian di server.
 - Sheet **`Admin`**: `Status` (`BUKA`/`TUTUP`), jadwal otomatis **`Mulai`** & **`Selesai`** (format `YYYY-MM-DD HH:mm`, WIB; kosongkan bila tidak dipakai — di luar rentang = ujian otomatis tertutup dengan pesan `لم يبدأ الاختبار بعد.` / `انتهى وقت الاختبار.`), dan teks hero yang mudah diubah langsung di sel `Nilai`:
   - `NamaUjian` — judul utama
@@ -95,7 +94,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Soal baru dikirim ke browser setelah peserta memilih nama (رقم التسجيل terisi) **dan** memasukkan sandi yang benar (`action: bukaSoal` → `tiket` sesi 6 jam + daftar soal; `kirimPg` mewajibkan tiket).
 - **Tanpa tahap insya'**: setelah `kirimPg` sukses langsung tampil layar sukses.
 - Soal dimuat **otomatis** setelah Nama + Semester terisi — tanpa sandi (`action: bukaSoal` → `tiket` sesi 6 jam + daftar soal; `kirimPg` wajib `tiket`; GET `ambilSoal` terbuka untuk uji manual).
-- Sheet **`Jawaban`** (13 kolom): `Waktu`, `No. Pendaftaran`, `Semester`, `الاسم الكامل`, `Nama Lengkap`, `Token`, `Jumlah Benar`, `Jumlah Soal`, `Nilai`, `Nilai Maksimal`, `Jawaban PG` (`1=A; 2=C; …`), `Rincian PG` (JSON per soal: `no`, `pilih`, `teksPilih`, `kunci`, `benar`, `poin`), `Durasi PG (detik)`. Semua jawaban peserta direkam, bukan hanya nilai. Kolom NIM dihapus; header sheet lama dimigrasi otomatis berdasarkan nama kolom.
+- Sheet **`Jawaban`** (12 kolom): `Waktu`, `Semester`, `الاسم الكامل`, `Nama Lengkap`, `Token`, `Jumlah Benar`, `Jumlah Soal`, `Nilai`, `Nilai Maksimal`, `Jawaban PG` (`1=A; 2=C; …`), `Rincian PG` (JSON per soal: `no`, `pilih`, `teksPilih`, `kunci`, `benar`, `poin`), `Durasi PG (detik)`. Semua jawaban peserta direkam, bukan hanya nilai. Nama yang sudah pernah mengirim tidak bisa mengirim lagi; header sheet lama dimigrasi otomatis berdasarkan nama kolom.
 - Hero menampilkan badge **Batas: …… WIB** (dari `Selesai`) dan **Sisa …** yang diperbarui tiap detik (dari `selesaiISO`/`selesaiTeks` di `getInfo`); saat habis langsung tertutup.
 - Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti halaman lain.
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).

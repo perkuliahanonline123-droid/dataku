@@ -127,25 +127,21 @@ function pastikanStruktur_() {
     shP.setFrozenRows(1);
   } else {
     const kolomP = Math.max(shP.getLastColumn(), 3);
-    const hP = shP.getRange(1, 1, 1, kolomP).getDisplayValues()[0].map(function (x) { return String(x).trim(); });
-    const sudahBaru = hP[0] === 'No.' && hP[1] === 'الاسم الكامل' && hP[2] === 'Nama Lengkap';
-    if (!sudahBaru) {
-      const peta = {};
-      hP.forEach(function (h, i) { if (h !== '') peta[h] = i; });
-      const idxNo = peta['No.'] !== undefined ? peta['No.'] : 0;
-      const idxAr = peta['الاسم الكامل'] !== undefined ? peta['الاسم الكامل'] : (peta['Nama'] !== undefined ? peta['Nama'] : -1);
-      const idxLa = peta['Nama Lengkap'] !== undefined ? peta['Nama Lengkap'] : -1;
-      const terakhirP = shP.getLastRow();
-      const lamaP = terakhirP > 1 ? shP.getRange(2, 1, terakhirP - 1, kolomP).getDisplayValues() : [];
-      const baruP = lamaP.map(function (r) {
-        return [r[idxNo] || '', idxAr >= 0 ? r[idxAr] : '', idxLa >= 0 ? r[idxLa] : ''];
-      });
-      shP.clear();
-      shP.getRange(1, 1, 1, 3).setValues([HEADER_PESERTA]).setFontWeight('bold');
-      if (baruP.length) shP.getRange(2, 1, baruP.length, 3).setValues(baruP);
-      shP.setFrozenRows(1);
-      shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 300); shP.setColumnWidth(3, 300);
+    const barisHeader = shP.getRange(1, 1, 1, kolomP).getDisplayValues()[0].map(function (x) { return String(x).trim(); });
+    const headerUtamaSama = barisHeader[0] === 'No.' && barisHeader[1] === 'الاسم الكامل' && barisHeader[2] === 'Nama Lengkap';
+    const adaKolomEkstra = kolomP > 3 && barisHeader.slice(3).some(function (h) { return h !== ''; });
+    let perluRapikan = !headerUtamaSama || adaKolomEkstra;
+    // Cek juga isi data: kolom الاسم الكامل harus berbahasa Arab, kolom Nama Lengkap berbahasa Latin
+    if (!perluRapikan && shP.getLastRow() > 1) {
+      const cek = shP.getRange(2, 1, Math.min(shP.getLastRow() - 1, 100), 3).getDisplayValues();
+      for (let i = 0; i < cek.length; i++) {
+        const b = String(cek[i][1] || '').trim();
+        const c = String(cek[i][2] || '').trim();
+        if (b === '' && /[\u0600-\u06FF]/.test(c)) { perluRapikan = true; break; }          // nama Arab nyasar di kolom Latin
+        if (/[A-Za-z]/.test(b) && !/[\u0600-\u06FF]/.test(b)) { perluRapikan = true; break; } // kolom Arab berisi huruf Latin
+      }
     }
+    if (perluRapikan) normalisasiPeserta_(shP);
   }
 
   let shJ = ss.getSheetByName(SHEET_JAWABAN);
@@ -196,6 +192,32 @@ function normalNama_(s) {
     .replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+/** Rapikan sheet Peserta Tes menjadi 3 kolom (No. | الاسم الكامل | Nama Lengkap) berdasarkan isi sel. */
+function normalisasiPeserta_(shP) {
+  const kolom = Math.max(shP.getLastColumn(), 3);
+  const semua = shP.getRange(1, 1, shP.getLastRow(), kolom).getDisplayValues();
+  const data = [];
+  for (let i = 1; i < semua.length; i++) {
+    const r = semua[i];
+    if (r.every(function (c) { return String(c).trim() === ''; })) continue;
+    let no = '', arab = '', latin = '';
+    for (let j = 0; j < r.length; j++) {
+      const sel = String(r[j] || '').trim();
+      if (sel === '') continue;
+      if (/[\u0600-\u06FF]/.test(sel)) { if (arab === '') arab = sel; }
+      else if (/[A-Za-z]/.test(sel)) { if (latin === '') latin = sel; }
+      else if (no === '' && j === 0) no = sel;
+    }
+    if (arab === '' && latin === '') continue;
+    data.push([no !== '' ? no : String(data.length + 1), arab, latin]);
+  }
+  shP.clear();
+  shP.getRange(1, 1, 1, 3).setValues([HEADER_PESERTA]).setFontWeight('bold');
+  if (data.length) shP.getRange(2, 1, data.length, 3).setValues(data);
+  shP.setFrozenRows(1);
+  shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 300); shP.setColumnWidth(3, 300);
+}
+
 /** Daftar peserta dari sheet "Peserta Tes": No. | الاسم الكامل | Nama Lengkap */
 function bacaPeserta_() {
   const { shP } = pastikanStruktur_();
@@ -218,7 +240,7 @@ function bacaPeserta_() {
  */
 function bacaPesertaCache_() {
   const cache = CacheService.getScriptCache();
-  const kunci = 'PESERTA_TES_V2';
+  const kunci = 'PESERTA_TES_V3';
   try {
     const ada = cache.get(kunci);
     if (ada) {

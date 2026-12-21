@@ -105,6 +105,13 @@ function pastikanStruktur_() {
     shA.getRange(2, 1, ADMIN_AWAL.length, 3).setValues(ADMIN_AWAL);
     shA.setColumnWidth(1, 150); shA.setColumnWidth(2, 360); shA.setColumnWidth(3, 420);
     shA.setFrozenRows(1);
+  } else if (shA.getLastRow() > 1) {
+    // Bersihkan baris lama yang sudah tidak dipakai (insya & sandi sudah dihapus)
+    const usang = ['JudulInsya', 'Sandi'];
+    const kunci = shA.getRange(2, 1, shA.getLastRow() - 1, 1).getValues();
+    for (let i = kunci.length - 1; i >= 0; i--) {
+      if (usang.indexOf(String(kunci[i][0]).trim()) >= 0) shA.deleteRow(i + 2);
+    }
   }
 
   let shP = ss.getSheetByName(SHEET_PESERTA);

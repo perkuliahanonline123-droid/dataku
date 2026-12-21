@@ -33,10 +33,16 @@ const TZ              = 'Asia/Jakarta';
 const SANDI_ADMIN     = 'hakim.92';
 const OPSI_SAH        = ['A', 'B', 'C', 'D'];
 
-const ADMIN_AWAL = [
-  ['Status',    'BUKA', 'BUKA atau TUTUP — tutup untuk menghentikan pengerjaan soal'],
-  ['NamaUjian', 'اختبار اللغة العربية', 'Judul ujian yang tampil di halaman (bahasa Arab)'],
+const ADMIN_TEKS = [
+  ['NamaUjian',           'اختبار اللغة العربية',          'Judul utama ujian di halaman (bahasa Arab)'],
+  ['KeteranganAtas',      'القسم الأول: اختيار من متعدد', 'Teks kecil di atas judul ujian'],
+  ['LabelJumlahSoal',     'عدد الأسئلة',                  'Label badge jumlah soal'],
+  ['LabelNilaiMaksimal',  'الدرجة الكاملة',               'Label badge nilai maksimal'],
 ];
+
+const ADMIN_AWAL = [
+  ['Status', 'BUKA', 'BUKA atau TUTUP — tutup untuk menghentikan pengerjaan soal'],
+].concat(ADMIN_TEKS);
 
 const HEADER_JAWABAN = [
   'Waktu', 'No. Pendaftaran', 'Semester', 'الاسم الكامل', 'Nama Lengkap', 'Token',
@@ -231,11 +237,25 @@ function bacaAdmin_() {
       if (r[0]) peta[String(r[0]).trim()] = r[1];
     });
   }
+  // Tambahkan baris teks yang belum ada (untuk sheet Admin lama) + ambil nilainya
+  const teks = {};
+  ADMIN_TEKS.forEach(function (row) {
+    const kunci = row[0], bawaan = row[1];
+    if (peta[kunci] === undefined) {
+      shA.appendRow([kunci, bawaan, row[2]]);
+      peta[kunci] = bawaan;
+    }
+    const nilai = String(peta[kunci] === null || peta[kunci] === undefined ? '' : peta[kunci]).trim();
+    teks[kunci] = nilai !== '' ? nilai : bawaan;
+  });
   const status = String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA';
   return {
     status: status,
     buka: status === 'BUKA',
-    namaUjian: String(peta['NamaUjian'] || 'اختبار اللغة العربية').trim(),
+    namaUjian: teks['NamaUjian'],
+    keteranganAtas: teks['KeteranganAtas'],
+    labelJumlahSoal: teks['LabelJumlahSoal'],
+    labelNilaiMaksimal: teks['LabelNilaiMaksimal'],
   };
 }
 
@@ -274,6 +294,9 @@ function infoPublik_() {
   return {
     status: 'success',
     namaUjian: admin.namaUjian,
+    keteranganAtas: admin.keteranganAtas,
+    labelJumlahSoal: admin.labelJumlahSoal,
+    labelNilaiMaksimal: admin.labelNilaiMaksimal,
     statusUjian: admin.status,
     bolehMulai: admin.buka && soal.length > 0,
     jumlahSoal: soal.length,
@@ -445,6 +468,9 @@ function adminUpdate_(body) {
 
   if (body.status !== undefined)      set('Status', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
   if (body.namaUjian !== undefined)   set('NamaUjian', String(body.namaUjian).trim());
+  if (body.keteranganAtas !== undefined)      set('KeteranganAtas', String(body.keteranganAtas).trim());
+  if (body.labelJumlahSoal !== undefined)     set('LabelJumlahSoal', String(body.labelJumlahSoal).trim());
+  if (body.labelNilaiMaksimal !== undefined)  set('LabelNilaiMaksimal', String(body.labelNilaiMaksimal).trim());
   return infoPublik_();
 }
 

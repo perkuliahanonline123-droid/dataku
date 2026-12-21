@@ -412,7 +412,7 @@
         <!-- TAHAP 1: PILIHAN GANDA -->
         <section id="stateMc" class="hidden">
             <div class="hero">
-                <span class="eyebrow"><i class="fa-solid fa-pen-nib"></i> القسم الأول: اختيار من متعدد</span>
+                <span class="eyebrow"><i class="fa-solid fa-pen-nib"></i> <span id="mAtas">القسم الأول: اختيار من متعدد</span></span>
                 <h1 class="task-title" id="mJudul">الاختبار</h1>
                 <div class="badges">
                     <span class="badge" id="mBadgeJumlah"><i class="fa-solid fa-list-ol"></i> <span>—</span></span>
@@ -483,7 +483,7 @@
         loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
         mc: $('stateMc'), success: $('stateSuccess'),
         errorText: $('errorText'), btnReload: $('btnReload'),
-        mJudul: $('mJudul'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
+        mJudul: $('mJudul'), mAtas: $('mAtas'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
         inpNama: $('inpNama'), inpSemester: $('inpSemester'),
         saran: $('saranPeserta'),
         areaSoal: $('areaSoal'), mcHint: $('mcHint'),
@@ -565,11 +565,16 @@
                 soalTerbuka = false;
                 tiket = '';
 
+                const labelJumlah = info.labelJumlahSoal || 'عدد الأسئلة';
+                const labelMaks = info.labelNilaiMaksimal || 'الدرجة الكاملة';
+                cfg.labelJumlahSoal = labelJumlah;
+                cfg.labelNilaiMaksimal = labelMaks;
                 document.title = (info.namaUjian || 'الاختبار') + ' | Dataku';
                 el.mJudul.textContent = info.namaUjian || 'الاختبار';
+                el.mAtas.textContent = info.keteranganAtas || 'القسم الأول: اختيار من متعدد';
                 totalPoin = Number(info.totalPoin) || 0;
-                el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + (Number(info.jumlahSoal) || 0);
-                el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
+                el.mBadgeJumlah.querySelector('span').textContent = labelJumlah + ': ' + (Number(info.jumlahSoal) || 0);
+                el.mBadgeDerajat.querySelector('span').textContent = labelMaks + ': ' + totalPoin;
 
                 tampilkan('mc');
                 perbaruiTampilanSoal(false);
@@ -701,8 +706,8 @@
                     return;
                 }
                 totalPoin = soal.reduce(function (a, s) { return a + (Number(s.poin) || 1); }, 0);
-                el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + soal.length;
-                el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
+                el.mBadgeJumlah.querySelector('span').textContent = (cfg.labelJumlahSoal || 'عدد الأسئلة') + ': ' + soal.length;
+                el.mBadgeDerajat.querySelector('span').textContent = (cfg.labelNilaiMaksimal || 'الدرجة الكاملة') + ': ' + totalPoin;
                 jawaban = {};
                 soalTerbuka = true;
                 mcMulai = Date.now();

@@ -86,7 +86,12 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Identitas peserta di halaman hanya **الاسم الكامل** (dengan saran nama dari `Peserta Tes`) dan **الفصل الدراسي / المستوى** (Semester, diisi peserta). No. Pendaftaran & NIM tidak ditampilkan/diminta lagi; No. Pendaftaran tetap diambil otomatis bila nama dipilih dari saran (disimpan di sheet `Jawaban`).
 - Sheet **`Peserta Tes`**: `No.` | `No. Pendaftaran` | `الاسم الكامل` | `Nama Lengkap`. Saran nama muncul sejak 1 huruf (maks. 12 hasil, aksi `cariPeserta`; cache server 5 menit + cache browser).
 - Soal PG dari sheet **`Soal`** (`No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`); kunci tidak dikirim ke browser, penilaian di server.
-- Sheet **`Admin`**: `Status` (`BUKA`/`TUTUP`), `NamaUjian`. (Baris `Sandi` lama tidak dipakai lagi — gerbang sandi dihapus.)
+- Sheet **`Admin`**: `Status` (`BUKA`/`TUTUP`), dan teks hero yang mudah diubah langsung di sel `Nilai`:
+  - `NamaUjian` — judul utama
+  - `KeteranganAtas` — teks kecil di atas judul (bawaan `القسم الأول: اختيار من متعدد`)
+  - `LabelJumlahSoal` — label badge jumlah soal (bawaan `عدد الأسئلة`)
+  - `LabelNilaiMaksimal` — label badge nilai maksimal (bawaan `الدرجة الكاملة`)
+  Baris yang belum ada ditambahkan otomatis ke sheet Admin; bisa juga lewat `adminUpdate` (`sandi:"hakim.92"`, field `namaUjian`, `keteranganAtas`, `labelJumlahSoal`, `labelNilaiMaksimal`, `status`). Baris `Sandi` lama tidak dipakai lagi.
 - Soal baru dikirim ke browser setelah peserta memilih nama (رقم التسجيل terisi) **dan** memasukkan sandi yang benar (`action: bukaSoal` → `tiket` sesi 6 jam + daftar soal; `kirimPg` mewajibkan tiket).
 - **Tanpa tahap insya'**: setelah `kirimPg` sukses langsung tampil layar sukses.
 - Soal dimuat **otomatis** setelah Nama + Semester terisi — tanpa sandi (`action: bukaSoal` → `tiket` sesi 6 jam + daftar soal; `kirimPg` wajib `tiket`; GET `ambilSoal` terbuka untuk uji manual).

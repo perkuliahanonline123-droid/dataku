@@ -448,22 +448,14 @@
                         </div>
                     </div>
                     <div class="field">
-                        <label for="inpId">رقم التسجيل</label>
-                        <input id="inpId" type="text" readonly aria-readonly="true">
-                    </div>
-                    <div class="field">
-                        <label for="inpNim">رقم القيد</label>
-                        <input id="inpNim" type="text" inputmode="numeric" autocomplete="off" placeholder="رقم القيد الجامعي" maxlength="60">
-                    </div>
-                    <div class="field">
                         <label for="inpSemester">الفصل الدراسي / المستوى</label>
                         <input id="inpSemester" type="text" inputmode="numeric" autocomplete="off" placeholder="مثال: 3" maxlength="40">
                     </div>
                 </div>
 
                 <p class="instruction" id="mcHint">
-                    اكتب اسمك الكامل ثم اختر اسمك من القائمة المقترحة،
-                    ليظهر رقم التسجيل ثم تظهر الأسئلة.
+                    اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي،
+                    ثم أدخل كلمة السر لفتح الأسئلة.
                 </p>
 
                 <div id="areaSandi" class="sandi-card hidden">
@@ -524,7 +516,7 @@
         mc: $('stateMc'), success: $('stateSuccess'),
         errorText: $('errorText'), btnReload: $('btnReload'),
         mJudul: $('mJudul'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
-        inpNama: $('inpNama'), inpId: $('inpId'), inpNim: $('inpNim'), inpSemester: $('inpSemester'),
+        inpNama: $('inpNama'), inpSemester: $('inpSemester'),
         saran: $('saranPeserta'),
         areaSoal: $('areaSoal'), mcHint: $('mcHint'),
         areaSandi: $('areaSandi'), inpSandi: $('inpSandi'), btnBukaSoal: $('btnBukaSoal'),
@@ -540,6 +532,7 @@
     let totalPoin = 0;
     let selesai = false;
     let terkirimPg = false;
+    let idPesertaTerpilih = '';   // No. Pendaftaran dari saran nama (internal, tidak ditampilkan)
     let tiket = '';               // tiket sesi dari bukaSoal (wajib untuk kirimPg)
     let soalTerbuka = false;      // sandi sudah benar & soal sudah dimuat
     let sedangBukaSoal = false;
@@ -658,18 +651,18 @@
         perbaruiTampilanSoal(false);
     }
 
-    // Soal hanya tampil setelah رقم التسجيل muncul DAN sandi benar
+    // Soal hanya tampil setelah Nama + Semester terisi DAN sandi benar
     function perbaruiTampilanSoal(gulir) {
-        const adaId = el.inpId.value.trim() !== '';
-        const soalSiap = adaId && soalTerbuka && soal.length > 0;
-        el.areaSandi.classList.toggle('hidden', !adaId || soalSiap);
+        const adaIdentitas = el.inpNama.value.trim() !== '' && el.inpSemester.value.trim() !== '';
+        const soalSiap = adaIdentitas && soalTerbuka && soal.length > 0;
+        el.areaSandi.classList.toggle('hidden', !adaIdentitas || soalSiap);
         el.areaSoal.classList.toggle('hidden', !soalSiap);
-        el.mcHint.classList.toggle('hidden', adaId);
+        el.mcHint.classList.toggle('hidden', adaIdentitas);
         if (soalSiap && gulir) {
             setTimeout(function () {
                 el.areaSoal.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 80);
-        } else if (adaId && !soalSiap && gulir) {
+        } else if (adaIdentitas && !soalSiap && gulir) {
             setTimeout(function () {
                 el.areaSandi.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 el.inpSandi.focus();
@@ -690,8 +683,7 @@
     });
 
     function identitasMcLengkap() {
-        return el.inpNama.value.trim() !== '' && el.inpId.value.trim() !== '' &&
-               el.inpNim.value.trim() !== '' && el.inpSemester.value.trim() !== '';
+        return el.inpNama.value.trim() !== '' && el.inpSemester.value.trim() !== '';
     }
 
     // ====== SARAN NAMA PESERTA (mulai 1 huruf → muncul nama yang sesuai) ======
@@ -703,8 +695,7 @@
 
     function pilihPeserta(nama, id) {
         el.inpNama.value = nama;
-        el.inpId.value = id;
-        tutupSaran();
+        idPesertaTerpilih = id || '';
         sembunyiAlert(el.mcAlert);
         sembunyiAlert(el.sandiAlert);
         el.inpSandi.value = '';
@@ -826,8 +817,8 @@
     });
 
     el.inpNama.addEventListener('input', function () {
-        // Nama diubah manual → kosongkan رقم التسجيل dan tutup kembali soal sampai memilih nama & sandi lagi
-        el.inpId.value = '';
+        // Nama diubah manual → lepas id peserta & tutup kembali soal sampai identitas + sandi diisi lagi
+        idPesertaTerpilih = '';
         sembunyiAlert(el.mcAlert);
         sembunyiAlert(el.sandiAlert);
         if (soalTerbuka || tiket) {
@@ -847,9 +838,17 @@
     el.inpNama.addEventListener('blur', function () {
         setTimeout(tutupSaran, 180);
     });
-    el.inpId.addEventListener('input', function () { sembunyiAlert(el.mcAlert); perbaruiTampilanSoal(false); perbaruiMc(); });
-    [el.inpNim, el.inpSemester].forEach(function (inp) {
-        inp.addEventListener('input', function () { sembunyiAlert(el.mcAlert); perbaruiMc(); });
+    el.inpSemester.addEventListener('input', function () {
+        sembunyiAlert(el.mcAlert);
+        sembunyiAlert(el.sandiAlert);
+        if (soalTerbuka || tiket) {
+            soalTerbuka = false;
+            tiket = '';
+            jawaban = {};
+            perbaruiKataSoalReset();
+        }
+        perbaruiTampilanSoal(false);
+        perbaruiMc();
     });
 
     function jumlahTerjawab() {
@@ -877,7 +876,7 @@
     function kirimPg() {
         if (sedangKirimPg || terkirimPg || !cfg) return;
         if (!identitasMcLengkap()) {
-            tampilAlert(el.mcAlert, 'يجب إدخال الاسم الكامل ورقم التسجيل ورقم القيد والفصل الدراسي.', 'error');
+            tampilAlert(el.mcAlert, 'يجب إدخال الاسم الكامل والفصل الدراسي.', 'error');
             return;
         }
         let belum = [];
@@ -895,8 +894,7 @@
         const payload = {
             action: 'kirimPg',
             nama: el.inpNama.value.trim(),
-            noPendaftaran: el.inpId.value.trim(),
-            nim: el.inpNim.value.trim(),
+            noPendaftaran: idPesertaTerpilih,
             semester: el.inpSemester.value.trim(),
             tiket: tiket,
             jawaban: jawaban,
@@ -937,13 +935,11 @@
 
     function tampilkanSukses(res) {
         tampilkan('success');
-        [el.inpNama, el.inpId, el.inpNim, el.inpSemester, el.inpSandi, el.btnBukaSoal].forEach(function (i) { i.disabled = true; });
+        [el.inpNama, el.inpSemester, el.inpSandi, el.btnBukaSoal].forEach(function (i) { i.disabled = true; });
         el.successText.textContent = 'شكراً لك، ' + el.inpNama.value.trim() + '. لقد تم حفظ إجابات الاختبار بنجاح.';
         el.successMeta.innerHTML = '';
         const items = [];
-        items.push('رقم التسجيل: ' + el.inpId.value.trim());
         items.push('الاسم: ' + el.inpNama.value.trim());
-        items.push('رقم القيد: ' + el.inpNim.value.trim());
         items.push('الفصل الدراسي: ' + el.inpSemester.value.trim());
         items.forEach(function (t) {
             const s = document.createElement('span');

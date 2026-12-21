@@ -10,14 +10,14 @@
  *   - "Soal"        : No. | Teks | Pertanyaan | Opsi A..D | Kunci Jawaban | Poin
  *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, Sandi
  *   - "Peserta Tes" : No. | No. Pendaftaran | الاسم الكامل | Nama Lengkap
- *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta — merekam SEMUA jawaban
+ *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta — merekam SEMUA jawaban (tanpa NIM)
  *
  *  Endpoint:
  *    GET  ?action=getInfo
  *    GET  ?action=ambilSoal&sandi=...  (perlu sandi; untuk uji manual)
  *    GET  ?action=cariPeserta&q=...    (mulai 1 huruf; saran nama otomatis)
  *    POST { action:"bukaSoal", sandi } → { tiket, soal:[...] }
- *    POST { action:"kirimPg", nama, noPendaftaran, nim, semester, tiket, jawaban:{ "<no>":"A" }, meta }
+ *    POST { action:"kirimPg", nama, semester, tiket, jawaban:{ "<no>":"A" }, meta }
  *    POST { action:"adminUpdate", sandi, status?, namaUjian?, sandiSoal? }
  *
  *  Catatan: Kunci Jawaban TIDAK pernah dikirim ke browser; penilaian di server.
@@ -41,7 +41,7 @@ const ADMIN_AWAL = [
 ];
 
 const HEADER_JAWABAN = [
-  'Waktu', 'No. Pendaftaran', 'NIM', 'Semester', 'الاسم الكامل', 'Nama Lengkap', 'Token',
+  'Waktu', 'No. Pendaftaran', 'Semester', 'الاسم الكامل', 'Nama Lengkap', 'Token',
   'Jumlah Benar', 'Jumlah Soal', 'Nilai', 'Nilai Maksimal',
   'Jawaban PG', 'Rincian PG', 'Durasi PG (detik)'
 ];
@@ -339,27 +339,36 @@ function prosesKirimPg_(body) {
   const idMentah = body.noPendaftaran !== undefined ? body.noPendaftaran
     : (body.idPendaftar !== undefined ? body.idPendaftar : body.idPendaftaran);
   const noPendaftaran = bersihkan_(idMentah, 60);
-  const nim = bersihkan_(body.nim, 60).replace(/\s+/g, ' ');
   const semester = bersihkan_(body.semester !== undefined ? body.semester : body.kelas, 40).replace(/\s+/g, ' ');
 
-  if (nama === '')          return { status: 'error', code: 'VALIDASI', message: 'الاسم الكامل مطلوب.' };
-  if (noPendaftaran === '') return { status: 'error', code: 'VALIDASI', message: 'رقم التسجيل مطلوب.' };
-  if (nim === '')           return { status: 'error', code: 'VALIDASI', message: 'رقم القيد مطلوب.' };
-  if (semester === '')      return { status: 'error', code: 'VALIDASI', message: 'الفصل الدراسي مطلوب.' };
+  if (nama === '')     return { status: 'error', code: 'VALIDASI', message: 'الاسم الكامل مطلوب.' };
+  if (semester === '') return { status: 'error', code: 'VALIDASI', message: 'الفصل الدراسي مطلوب.' };
 
-  // Pasangan Nama (Arab atau Latin) + No. Pendaftaran harus ada di sheet "Peserta Tes"
+  // Cari peserta di sheet "Peserta Tes": lewat No. Pendaftaran (bila dikirim) atau lewat nama.
   const peserta = bacaPeserta_();
   let pesertaCocok = null;
-  for (let i = 0; i < peserta.length; i++) {
-    const p = peserta[i];
-    if (p.id.trim().toLowerCase() !== noPendaftaran.toLowerCase()) continue;
-    if (normalNama_(p.arab) === normalNama_(nama) || normalNama_(p.latin) === normalNama_(nama)) {
-      pesertaCocok = p; break;
+  if (noPendaftaran !== '') {
+    for (let i = 0; i < peserta.length; i++) {
+      const p = peserta[i];
+      if (p.id.trim().toLowerCase() !== noPendaftaran.toLowerCase()) continue;
+      if (normalNama_(p.arab) === normalNama_(nama) || normalNama_(p.latin) === normalNama_(nama)) {
+        pesertaCocok = p; break;
+      }
+    }
+    if (!pesertaCocok) {
+      return { status: 'error', code: 'PESERTA', message: 'الاسم أو رقم التسجيل غير صحيح.' };
+    }
+  } else {
+    for (let i = 0; i < peserta.length; i++) {
+      const p = peserta[i];
+      if (normalNama_(p.arab) === normalNama_(nama) || normalNama_(p.latin) === normalNama_(nama)) {
+        pesertaCocok = p; break;
+      }
     }
   }
-  if (!pesertaCocok) {
-    return { status: 'error', code: 'PESERTA', message: 'الاسم أو رقم التسجيل غير صحيح.' };
-  }
+  const idFinal = pesertaCocok ? pesertaCocok.id : '-';
+  const namaArab = pesertaCocok ? pesertaCocok.arab : nama;
+  const namaLatin = pesertaCocok ? pesertaCocok.latin : '';
 
   const soal = bacaSoal_();
   if (!soal.length) return { status: 'error', code: 'TUTUP', message: 'لا توجد أسئلة.' };
@@ -381,11 +390,11 @@ function prosesKirimPg_(body) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    // Satu No. Pendaftaran hanya boleh satu kali
-    if (shJ.getLastRow() > 1) {
+    // Satu No. Pendaftaran hanya boleh satu kali (bila peserta terdaftar di Peserta Tes)
+    if (idFinal !== '-' && shJ.getLastRow() > 1) {
       const daftarId = shJ.getRange(2, 2, shJ.getLastRow() - 1, 1).getDisplayValues();
       for (let i = 0; i < daftarId.length; i++) {
-        if (String(daftarId[i][0]).trim().toLowerCase() === noPendaftaran.toLowerCase()) {
+        if (String(daftarId[i][0]).trim().toLowerCase() === idFinal.toLowerCase()) {
           return { status: 'error', code: 'SUDAH_ADA', message: 'رقم التسجيل هذا قد شارك في الاختبار من قبل.' };
         }
       }
@@ -411,7 +420,7 @@ function prosesKirimPg_(body) {
     const durasiPg = Math.max(0, Math.round(Number(meta.durasiDetik) || 0));
 
     const baris = [
-      waktuSekarang_(), pesertaCocok.id, nim, semester, pesertaCocok.arab, pesertaCocok.latin, token,
+      waktuSekarang_(), idFinal, semester, namaArab, namaLatin, token,
       benar, soal.length, nilai, nilaiMaks,
       ringkas.join('; '), JSON.stringify(rincian), durasiPg
     ];

@@ -91,7 +91,12 @@
             font-weight: 700;
             color: #FFFFFF;
         }
-        .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .badges {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px 10px; direction: ltr;
+        }
+        .badges-kiri { display: flex; flex-wrap: wrap; gap: 8px; direction: ltr; }
+        .badges-kanan { display: flex; flex-wrap: wrap; gap: 8px; direction: rtl; margin-left: auto; }
         .badge.urgent { background: #7A1017; border-color: #E8C788; }
         .badge {
             display: inline-flex; align-items: center; gap: 7px;
@@ -416,10 +421,14 @@
                 <span class="eyebrow"><i class="fa-solid fa-pen-nib"></i> <span id="mAtas">القسم الأول: اختيار من متعدد</span></span>
                 <h1 class="task-title" id="mJudul">الاختبار</h1>
                 <div class="badges">
-                    <span class="badge hidden" id="mBadgeBatas"><i class="fa-regular fa-clock"></i> <span>—</span></span>
-                    <span class="badge" id="mBadgeJumlah"><i class="fa-solid fa-list-ol"></i> <span>—</span></span>
-                    <span class="badge" id="mBadgeDerajat"><i class="fa-solid fa-star"></i> <span>—</span></span>
-                    <span class="badge hidden" id="mBadgeSisa"><i class="fa-solid fa-hourglass-half"></i> <span>—</span></span>
+                    <div class="badges-kiri" dir="ltr">
+                        <span class="badge hidden" id="mBadgeBatas"><i class="fa-regular fa-clock"></i> <span>—</span></span>
+                        <span class="badge hidden" id="mBadgeSisa"><i class="fa-solid fa-hourglass-half"></i> <span>—</span></span>
+                    </div>
+                    <div class="badges-kanan" dir="rtl">
+                        <span class="badge" id="mBadgeJumlah"><i class="fa-solid fa-list-ol"></i> <span>—</span></span>
+                        <span class="badge" id="mBadgeDerajat"><i class="fa-solid fa-star"></i> <span>—</span></span>
+                    </div>
                 </div>
             </div>
             <div class="body">

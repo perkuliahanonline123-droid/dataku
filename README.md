@@ -17,7 +17,6 @@ Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, 
 | `inputnilai.html` | Input nilai per mata kuliah |
 | `scanktp.html` | Scan & arsip KTP (OCR) |
 | `insya.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |
-| `soal.html` | Ujian SPMB versi sebelumnya (pilihan ganda → lanjut insya') |
 | `404.html` | Halaman error kustom |
 | `manifest.json` | Metadata PWA (nama, ikon, warna) |
 | `robots.txt` | Aturan crawler |
@@ -39,7 +38,6 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | `hasillomba.html` | `AKfycbwx…` | data hasil lomba |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
 | `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminUpdate`, `adminDaftar`, `adminDetail` |
-| `soal.html` | `AKfycbzj…` (versi lama, SPMB) | `getInfo`, `cariPeserta`, `bukaSoal`, `kirimPg`, `kirimInsya`, `adminUpdate` |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 

@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  UJIAN — Pilihan Ganda Bahasa Arab (soalma.html)
+ *  UJIAN — Pilihan Ganda Bahasa Arab (ujian.html)
  *  Google Apps Script (standalone) → deploy sebagai Web App
  *  Deploy: Execute as = Me, Who has access = Anyone
  *

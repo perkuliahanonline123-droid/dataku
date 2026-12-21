@@ -6,5 +6,6 @@ Disallow: /inputnilai.html
 Disallow: /scanktp.html
 Disallow: /insya.html
 Disallow: /soal.html
+Disallow: /ujian.html
 
 Sitemap: https://dataku.vercel.app/sitemap.xml

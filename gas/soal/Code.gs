@@ -1,55 +1,49 @@
 /**
  * ============================================================
- *  UJIAN — Pilihan GandGandaa + Insya' Bahasa Arab
+ *  UJIAN — Pilihan Ganda Bahasa Arab (soalma.html)
  *  Google Apps Script (standalone) → deploy sebagai Web App
  *  Deploy: Execute as = Me, Who has access = Anyone
  *
- *  Spreadsheet : 1VvVmUqSQOdZWaNLdD5HEDeNrCXH1Ib3sUeBX3va8Ymc
+ *  Spreadsheet : 1wb5oQ81Q_353n2vXGVEpvMlJPGUCAwuRb4rBXzDipLc
  *
  *  Sheet:
  *   - "Soal"        : No. | Teks | Pertanyaan | Opsi A..D | Kunci Jawaban | Poin
- *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, JudulInsya, Sandi
- *   - "Peserta Tes" : No. | No. Pendaftaran | الاسم الكامل | Nama Lengkap  (daftar peserta SPMB)
- *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta (PG lalu Insya)
+ *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian, Sandi
+ *   - "Peserta Tes" : No. | No. Pendaftaran | الاسم الكامل | Nama Lengkap
+ *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta — merekam SEMUA jawaban
  *
  *  Endpoint:
  *    GET  ?action=getInfo
  *    GET  ?action=ambilSoal&sandi=...  (perlu sandi; untuk uji manual)
- *    GET  ?action=cariPeserta&q=...    (mulai 1 huruf; untuk saran nama otomatis)
- *    POST { action:"bukaSoal", sandi } → { tiket, soal:[...] }  (sandi dari sheet Admin)
- *    POST { action:"kirimPg", nama, noPendaftaran, tiket, jawaban:{ "<no>":"A" }, meta }
- *    POST { action:"kirimInsya", token, teks, meta }
- *    POST { action:"adminUpdate", sandi, status?, namaUjian?, judulInsya? }
+ *    GET  ?action=cariPeserta&q=...    (mulai 1 huruf; saran nama otomatis)
+ *    POST { action:"bukaSoal", sandi } → { tiket, soal:[...] }
+ *    POST { action:"kirimPg", nama, noPendaftaran, nim, semester, tiket, jawaban:{ "<no>":"A" }, meta }
+ *    POST { action:"adminUpdate", sandi, status?, namaUjian?, sandiSoal? }
  *
  *  Catatan: Kunci Jawaban TIDAK pernah dikirim ke browser; penilaian di server.
  * ============================================================
  */
 
-const SPREADSHEET_ID = '1VvVmUqSQOdZWaNLdD5HEDeNrCXH1Ib3sUeBX3va8Ymc';
-const SHEET_SOAL     = 'Soal';
-const SHEET_ADMIN    = 'Admin';
-const SHEET_PESERTA  = 'Peserta Tes';
-const SHEET_JAWABAN  = 'Jawaban';
-const TZ             = 'Asia/Jakarta';
-const SANDI_ADMIN    = 'hakim.92';
+const SPREADSHEET_ID  = '1wb5oQ81Q_353n2vXGVEpvMlJPGUCAwuRb4rBXzDipLc';
+const SHEET_SOAL      = 'Soal';
+const SHEET_ADMIN     = 'Admin';
+const SHEET_PESERTA   = 'Peserta Tes';
+const SHEET_JAWABAN   = 'Jawaban';
+const TZ              = 'Asia/Jakarta';
+const SANDI_ADMIN     = 'hakim.92';
 const SANDI_SOAL_AWAL = 'spmb2026';   // sandi bawaan untuk membuka soal (ubah di sheet Admin)
-const MAKS_KARAKTER  = 40000;
-const OPSI_SAH       = ['A', 'B', 'C', 'D'];
+const OPSI_SAH        = ['A', 'B', 'C', 'D'];
 
 const ADMIN_AWAL = [
-  ['Status',     'BUKA', 'BUKA atau TUTUP — tutup untuk menghentikan pengerjaan soal'],
-  ['NamaUjian',  'اختبار اللغة العربية', 'Judul ujian yang tampil di halaman (bahasa Arab)'],
-  ['JudulInsya', 'الوجبات المغذية المجانية بين الأثر الاجتماعي والتحديات الاقتصادية', 'Judul/topik soal insya (bahasa Arab)'],
-  ['Sandi',      'spmb2026', 'Sandi untuk membuka soal — bisa diubah kapan saja di sini'],
+  ['Status',    'BUKA', 'BUKA atau TUTUP — tutup untuk menghentikan pengerjaan soal'],
+  ['NamaUjian', 'اختبار اللغة العربية', 'Judul ujian yang tampil di halaman (bahasa Arab)'],
+  ['Sandi',     'spmb2026', 'Sandi untuk membuka soal — bisa diubah kapan saja di sini'],
 ];
 
 const HEADER_JAWABAN = [
-  'Waktu', 'No. Pendaftaran', 'الاسم الكامل', 'Nama Lengkap', 'Token',
+  'Waktu', 'No. Pendaftaran', 'NIM', 'Semester', 'الاسم الكامل', 'Nama Lengkap', 'Token',
   'Jumlah Benar', 'Jumlah Soal', 'Nilai', 'Nilai Maksimal',
-  'Jawaban PG', 'Rincian PG', 'Durasi PG (detik)',
-  'Teks Insya', 'Durasi Insya (detik)', 'Durasi Aktif Insya (detik)',
-  'Jumlah Ketukan', 'Jumlah Paste', 'Skor Kecurigaan', 'Catatan Deteksi',
-  'Status Tinjau', 'Info Perangkat', 'Status Insya'
+  'Jawaban PG', 'Rincian PG', 'Durasi PG (detik)'
 ];
 
 const HEADER_PESERTA = ['No.', 'No. Pendaftaran', 'الاسم الكامل', 'Nama Lengkap'];
@@ -73,12 +67,11 @@ function doPost(e) {
   try {
     let body = {};
     try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
-    catch (_) { return json_({ status: 'error', message: 'صيغة البيانات غير صحيحة' }); }
+    catch (err) { return json_({ status: 'error', message: 'صيغة البيانات غير صحيحة' }); }
 
     const action = String(body.action || '');
     if (action === 'bukaSoal')    return json_(bukaSoal_(body));
     if (action === 'kirimPg')     return json_(prosesKirimPg_(body));
-    if (action === 'kirimInsya')  return json_(prosesKirimInsya_(body));
     if (action === 'adminUpdate') return json_(adminUpdate_(body));
     return json_({ status: 'error', message: 'إجراء غير معروف' });
   } catch (err) {
@@ -120,10 +113,8 @@ function pastikanStruktur_() {
     const hP = shP.getRange(1, 1, 1, 4).getDisplayValues()[0].map(function (x) { return String(x).trim(); });
     const hP2 = hP[1];
     if (hP2 === 'ID Pendaftaran') {
-      // hanya ganti nama kolom
       shP.getRange(1, 1, 1, 4).setValues([HEADER_PESERTA]).setFontWeight('bold');
     } else if (hP2 !== 'No. Pendaftaran') {
-      // layout lama 3 kolom (No, Nama Lengkap, ID) → susunan baru
       const terakhirP = shP.getLastRow();
       const lamaP = terakhirP > 1 ? shP.getRange(2, 1, terakhirP - 1, 3).getDisplayValues() : [];
       const baruP = lamaP.map(function (r) { return [r[0], r[2], '', r[1]]; });
@@ -142,28 +133,32 @@ function pastikanStruktur_() {
     shJ.setFrozenRows(1);
     shJ.setColumnWidth(13, 600);
   } else {
-    const hB = String(shJ.getRange(1, 2).getDisplayValue()).trim();
-    const hC = String(shJ.getRange(1, 3).getDisplayValue()).trim();
-    const terakhir = shJ.getLastRow();
-    let baru = null;
-    if (hB === 'NIM') {
-      // Layout awal (22 kolom: NIM, Nama, Semester, Token, ...) → layout baru
-      const lama = terakhir > 1 ? shJ.getRange(2, 1, terakhir - 1, 22).getDisplayValues() : [];
-      baru = lama.map(function (r) { return [r[0], r[1], r[2], '', r[4]].concat(r.slice(5)); });
-    } else if (hB === 'ID Pendaftar' && hC === 'Nama Lengkap') {
-      // Layout antara (21 kolom: ID Pendaftar, Nama Lengkap, Token, ...) → layout baru
-      const lama = terakhir > 1 ? shJ.getRange(2, 1, terakhir - 1, 21).getDisplayValues() : [];
-      baru = lama.map(function (r) { return [r[0], r[1], r[2], '', r[3]].concat(r.slice(4)); });
-    }
-    if (baru !== null) {
+    // Migrasi otomatis: kalau header beda dengan layout terbaru, petakan berdasarkan nama kolom
+    const kolomLama = Math.max(shJ.getLastColumn(), HEADER_JAWABAN.length);
+    const headerLama = shJ.getRange(1, 1, 1, kolomLama).getDisplayValues()[0].map(function (x) { return String(x).trim(); });
+    const sudahBaru = HEADER_JAWABAN.every(function (h, i) { return headerLama[i] === h; });
+    if (!sudahBaru) {
+      const petaKolom = {};
+      headerLama.forEach(function (h, i) { if (h !== '') petaKolom[h] = i; });
+      if (petaKolom['No. Pendaftaran'] === undefined && petaKolom['NIM'] !== undefined) petaKolom['No. Pendaftaran'] = petaKolom['NIM'];
+      if (petaKolom['الاسم الكامل'] === undefined && petaKolom['Nama'] !== undefined) petaKolom['الاسم الكامل'] = petaKolom['Nama'];
+      const terakhir = shJ.getLastRow();
+      const lama = terakhir > 1 ? shJ.getRange(2, 1, terakhir - 1, kolomLama).getDisplayValues() : [];
+      const baru = lama.map(function (r) {
+        return HEADER_JAWABAN.map(function (h) {
+          const idx = petaKolom[h];
+          if (idx === undefined) return '';
+          return r[idx];
+        });
+      });
       shJ.clear();
       shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
       if (baru.length) shJ.getRange(2, 1, baru.length, HEADER_JAWABAN.length).setValues(baru);
       shJ.setFrozenRows(1);
       shJ.setColumnWidth(13, 600);
-    } else if (hB === 'ID Pendaftaran') {
-      // hanya ganti nama kolom
-      shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
+    } else {
+      shJ.setFrozenRows(1);
+      shJ.setColumnWidth(13, 600);
     }
   }
 
@@ -173,9 +168,9 @@ function pastikanStruktur_() {
 function normalNama_(s) {
   return String(s === undefined || s === null ? '' : s)
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')   // harakat & tatweel
-    .replace(/[\u0623\u0625\u0622]/g, '\u0627')  // أ إ آ → ا
-    .replace(/\u0649/g, '\u064A')                 // ى → ي
-    .replace(/\u0629/g, '\u0647')                 // ة → ه
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')    // أ إ آ → ا
+    .replace(/\u0649/g, '\u064A')                   // ى → ي
+    .replace(/\u0629/g, '\u0647')                   // ة → ه
     .replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
@@ -198,7 +193,7 @@ function bacaPeserta_() {
 
 /**
  * Daftar peserta dengan cache (5 menit) supaya pencarian saran berikutnya cepat.
- * Catatan: validasi saat kirim (kirimPg) tetap membaca sheet langsung (bacaPeserta_), bukan cache.
+ * Validasi saat kirim (kirimPg) tetap membaca sheet langsung (bacaPeserta_), bukan cache.
  */
 function bacaPesertaCache_() {
   const cache = CacheService.getScriptCache();
@@ -238,7 +233,6 @@ function bacaAdmin_() {
       if (r[0]) peta[String(r[0]).trim()] = r[1];
     });
   }
-  // Baris Sandi ditambahkan otomatis bila sheet Admin lama belum memilikinya
   if (peta['Sandi'] === undefined) {
     shA.appendRow(['Sandi', SANDI_SOAL_AWAL, 'Sandi untuk membuka soal — bisa diubah kapan saja di sini']);
     peta['Sandi'] = SANDI_SOAL_AWAL;
@@ -249,7 +243,6 @@ function bacaAdmin_() {
     status: status,
     buka: status === 'BUKA',
     namaUjian: String(peta['NamaUjian'] || 'اختبار اللغة العربية').trim(),
-    judulInsya: String(peta['JudulInsya'] || '').trim(),
     sandi: sandiMentah !== '' ? sandiMentah : SANDI_SOAL_AWAL,
   };
 }
@@ -289,7 +282,6 @@ function infoPublik_() {
   return {
     status: 'success',
     namaUjian: admin.namaUjian,
-    judulInsya: admin.judulInsya,
     statusUjian: admin.status,
     bolehMulai: admin.buka && soal.length > 0,
     jumlahSoal: soal.length,
@@ -310,7 +302,6 @@ function ambilSoalPublik_(sandi) {
   return {
     status: 'success',
     namaUjian: admin.namaUjian,
-    judulInsya: admin.judulInsya,
     jumlahSoal: soal.length,
     soal: soal.map(function (s) {
       return { no: s.no, teks: s.teks, pertanyaan: s.pertanyaan, opsi: s.opsi, poin: s.poin };
@@ -333,7 +324,7 @@ function tiketValid_(tiket) {
   try { return CacheService.getScriptCache().get('TIKET_SOAL_' + t) === '1'; } catch (e) { return false; }
 }
 
-/* ============================ KIRIM PILIHAN GANDA ============================ */
+/* ============================ KIRIM JAWABAN PILIHAN GANDA ============================ */
 
 function prosesKirimPg_(body) {
   const admin = bacaAdmin_();
@@ -348,9 +339,13 @@ function prosesKirimPg_(body) {
   const idMentah = body.noPendaftaran !== undefined ? body.noPendaftaran
     : (body.idPendaftar !== undefined ? body.idPendaftar : body.idPendaftaran);
   const noPendaftaran = bersihkan_(idMentah, 60);
+  const nim = bersihkan_(body.nim, 60).replace(/\s+/g, ' ');
+  const semester = bersihkan_(body.semester !== undefined ? body.semester : body.kelas, 40).replace(/\s+/g, ' ');
 
   if (nama === '')          return { status: 'error', code: 'VALIDASI', message: 'الاسم الكامل مطلوب.' };
   if (noPendaftaran === '') return { status: 'error', code: 'VALIDASI', message: 'رقم التسجيل مطلوب.' };
+  if (nim === '')           return { status: 'error', code: 'VALIDASI', message: 'رقم القيد مطلوب.' };
+  if (semester === '')      return { status: 'error', code: 'VALIDASI', message: 'الفصل الدراسي مطلوب.' };
 
   // Pasangan Nama (Arab atau Latin) + No. Pendaftaran harus ada di sheet "Peserta Tes"
   const peserta = bacaPeserta_();
@@ -400,11 +395,15 @@ function prosesKirimPg_(body) {
     const ringkas = [], rincian = [];
     soal.forEach(function (s) {
       const pilih = dipilih[s.no];
+      const teksPilih = (pilih && s.opsi && s.opsi[pilih]) ? s.opsi[pilih] : '';
       const cocok = s.kunci !== '' && OPSI_SAH.indexOf(s.kunci) >= 0 && pilih === s.kunci;
       nilaiMaks += s.poin;
       if (cocok) { benar += 1; nilai += s.poin; }
       ringkas.push(s.no + '=' + pilih);
-      rincian.push({ no: s.no, pilih: pilih, kunci: s.kunci, benar: cocok, poin: cocok ? s.poin : 0 });
+      rincian.push({
+        no: s.no, pilih: pilih, teksPilih: teksPilih, kunci: s.kunci,
+        benar: cocok, poin: cocok ? s.poin : 0
+      });
     });
 
     const token = Utilities.getUuid().replace(/-/g, '').slice(0, 12).toUpperCase();
@@ -412,10 +411,9 @@ function prosesKirimPg_(body) {
     const durasiPg = Math.max(0, Math.round(Number(meta.durasiDetik) || 0));
 
     const baris = [
-      waktuSekarang_(), pesertaCocok.id, pesertaCocok.arab, pesertaCocok.latin, token,
+      waktuSekarang_(), pesertaCocok.id, nim, semester, pesertaCocok.arab, pesertaCocok.latin, token,
       benar, soal.length, nilai, nilaiMaks,
-      ringkas.join('; '), JSON.stringify(rincian), durasiPg,
-      '', '', '', '', '', '', '', '', '', 'BELUM'
+      ringkas.join('; '), JSON.stringify(rincian), durasiPg
     ];
     shJ.appendRow(baris);
 
@@ -423,61 +421,6 @@ function prosesKirimPg_(body) {
       status: 'success', token: token,
       jumlahBenar: benar, jumlahSoal: soal.length, nilai: nilai, nilaiMaksimal: nilaiMaks,
       message: 'تم إرسال إجابات الاختبار بنجاح.'
-    };
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-/* ============================ KIRIM INSYA' ============================ */
-
-function prosesKirimInsya_(body) {
-  const admin = bacaAdmin_();
-  if (!admin.buka) return { status: 'error', code: 'TUTUP', message: 'الاختبار مغلق حالياً.' };
-
-  const token = String((body && body.token) || '').trim().toUpperCase();
-  if (token === '') return { status: 'error', code: 'TOKEN', message: 'انتهت الجلسة، يرجى البدء من جديد.' };
-
-  const teks = normalTeks_(body.teks);
-  if (teks.length > MAKS_KARAKTER) return { status: 'error', code: 'VALIDASI', message: 'النص طويل جداً.' };
-  const jumlahKata = hitungKata_(teks);
-  if (jumlahKata < 1) return { status: 'error', code: 'KOSONG', message: 'النص مطلوب.' };
-
-  const { shJ } = pastikanStruktur_();
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    const terakhir = shJ.getLastRow();
-    if (terakhir < 2) return { status: 'error', code: 'TOKEN', message: 'انتهت الجلسة، يرجى البدء من جديد.' };
-    const tokens = shJ.getRange(2, 5, terakhir - 1, 1).getValues();
-    let barisKe = 0;
-    for (let i = 0; i < tokens.length; i++) {
-      if (String(tokens[i][0]).trim().toUpperCase() === token) { barisKe = i + 2; break; }
-    }
-    if (!barisKe) return { status: 'error', code: 'TOKEN', message: 'انتهت الجلسة، يرجى البدء من جديد.' };
-
-    const statusLama = String(shJ.getRange(barisKe, 22).getValue()).trim().toUpperCase();
-    if (statusLama === 'SUDAH') {
-      return { status: 'error', code: 'SUDAH_ADA', message: 'تم إرسال الإنشاء مسبقاً.' };
-    }
-
-    const analisis = analisisKecurigaan_(teks, body.meta, jumlahKata);
-    const meta = (body.meta && typeof body.meta === 'object') ? body.meta : {};
-    const durasi   = Math.max(0, Math.round(Number(meta.durasiDetik) || 0));
-    const durasiAk = Math.max(0, Math.round(Number(meta.durasiAktifDetik) || 0));
-    const ketukan  = Math.max(0, Math.round(Number(meta.jumlahKetukan) || 0));
-    const paste    = Math.max(0, Math.round(Number(meta.jumlahPaste) || 0));
-    const perangkat = bersihkan_(meta.perangkat, 200) || '-';
-
-    // Kolom M..V = 13..22
-    shJ.getRange(barisKe, 13, 1, 10).setValues([[
-      teks, durasi, durasiAk, ketukan, paste,
-      analisis.skor, analisis.catatan, analisis.statusTinjau, perangkat, 'SUDAH'
-    ]]);
-
-    return {
-      status: 'success', jumlahKata: jumlahKata,
-      message: 'تم إرسال الإنشاء بنجاح.',
     };
   } finally {
     lock.releaseLock();
@@ -506,65 +449,8 @@ function adminUpdate_(body) {
 
   if (body.status !== undefined)      set('Status', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
   if (body.namaUjian !== undefined)   set('NamaUjian', String(body.namaUjian).trim());
-  if (body.judulInsya !== undefined)  set('JudulInsya', String(body.judulInsya).trim());
   if (body.sandiSoal !== undefined && String(body.sandiSoal).trim() !== '') set('Sandi', String(body.sandiSoal).trim());
   return infoPublik_();
-}
-
-/* ============================ HITUNG KATA & DETEKSI ============================ */
-
-function hitungKata_(teks) {
-  if (!teks) return 0;
-  const bersih = String(teks)
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
-    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ');
-  const kata = bersih.match(/[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]+/g);
-  return kata ? kata.length : 0;
-}
-
-/** Heuristik sinyal kecurangan untuk ditinjau admin (bukan penolakan otomatis). */
-function analisisKecurigaan_(teks, meta, jumlahKata) {
-  const catatan = [];
-  let skor = 0;
-  const m = meta || {};
-
-  const jumlahPaste   = Math.max(0, Number(m.jumlahPaste) || 0);
-  const jumlahKetukan = Math.max(0, Number(m.jumlahKetukan) || 0);
-  const durasiTotal   = Math.max(0, Number(m.durasiDetik) || 0);
-  const durasiAktif   = Math.max(0, Number(m.durasiAktifDetik) || 0);
-  const karakter      = String(teks).replace(/\s/g, '').length;
-
-  if (jumlahPaste > 0) {
-    skor += 60; catatan.push('Terdeteksi percobaan tempel (paste) ' + jumlahPaste + '×');
-  }
-  if (karakter > 0 && jumlahKetukan < karakter * 0.5) {
-    skor += 40; catatan.push('Jumlah ketukan (' + jumlahKetukan + ') jauh lebih sedikit daripada karakter (' + karakter + ')');
-  }
-  const menitAktif = durasiAktif / 60;
-  if (menitAktif > 0.1 && jumlahKata / menitAktif > 60) {
-    skor += 25; catatan.push('Kecepatan mengetik sangat tinggi: ' + Math.round(jumlahKata / menitAktif) + ' kata/menit');
-  }
-  if (durasiTotal > 0 && durasiTotal < 60) {
-    skor += 20; catatan.push('Durasi pengerjaan kurang dari 1 menit');
-  }
-  const takTerlihat = (String(teks).match(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g) || []).length;
-  if (takTerlihat > 0) {
-    skor += 20; catatan.push('Terdapat ' + takTerlihat + ' karakter tak terlihat (zero-width)');
-  }
-  const latin = (String(teks).match(/[A-Za-z]/g) || []).length;
-  if (karakter > 0 && latin > karakter * 0.05) {
-    skor += 10; catatan.push('Memuat cukup banyak huruf Latin (' + latin + ' karakter)');
-  }
-  const pecahan = String(teks).split(/\s+/).filter(Boolean);
-  const unik = new Set(pecahan.map(function (w) { return w.replace(/[\u064B-\u065F]/g, ''); })).size;
-  if (jumlahKata >= 120 && unik / jumlahKata > 0.75) {
-    skor += 10; catatan.push('Keragaman kosakata sangat tinggi (' + Math.round(unik / jumlahKata * 100) + '%)');
-  }
-
-  skor = Math.min(100, skor);
-  const statusTinjau = skor >= 60 ? 'PERLU DITINJAU' : (skor >= 30 ? 'PERHATIKAN' : 'WAJAR');
-  if (!catatan.length) catatan.push('Tidak ada sinyal mencurigakan');
-  return { skor: skor, statusTinjau: statusTinjau, catatan: catatan.join('; ') };
 }
 
 /* ============================ UTILITAS ============================ */
@@ -581,12 +467,4 @@ function bersihkan_(nilai, maks) {
   const s = String(nilai === undefined || nilai === null ? '' : nilai)
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim();
   return maks ? s.slice(0, maks) : s;
-}
-
-function normalTeks_(nilai) {
-  return String(nilai === undefined || nilai === null ? '' : nilai)
-    .replace(/\r\n?/g, '\n')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
-    .replace(/\n{4,}/g, '\n\n\n')
-    .trim();
 }

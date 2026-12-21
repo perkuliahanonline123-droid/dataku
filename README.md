@@ -13,11 +13,11 @@ Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, 
 | `spmb.html` | Cek kelulusan SPMB berdasarkan ID pendaftar |
 | `sertifikat.html` | Daftar sertifikat |
 | `hasillomba.html` | Pengumuman hasil lomba |
-| `ujian.html` | Portal ujian |
+| `ujian.html` | Ujian pilihan ganda bahasa Arab (NIM, No. Pendaftaran, Semester; tanpa insya'; semua jawaban direkam) |
 | `inputnilai.html` | Input nilai per mata kuliah |
 | `scanktp.html` | Scan & arsip KTP (OCR) |
 | `insya.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |
-| `soal.html` | Ujian: pilihan ganda dari sheet `Soal` → otomatis lanjut insya' (tanpa batas kata), semua instruksi bahasa Arab |
+| `soal.html` | Ujian SPMB versi sebelumnya (pilihan ganda → lanjut insya') |
 | `404.html` | Halaman error kustom |
 | `manifest.json` | Metadata PWA (nama, ikon, warna) |
 | `robots.txt` | Aturan crawler |
@@ -32,14 +32,14 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | Halaman | Endpoint (Apps Script) | Action |
 |---|---|---|
 | `spmb.html` | `AKfycbzX…` | `ambilDataSPMB` |
-| `ujian.html` | `AKfycbzX…` | `ambilDataTimer`, `ambilSemuaDataUjian`, `cek_versi` |
+| `ujian.html` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate` (GET `ambilSoal` perlu `sandi`) |
 | `pengumuman.html` | `AKfycbzX…` | `ambilSemuaDataPengumuman` |
 | `sertifikat.html` | `AKfycbzX…` | `ambilDataSertifikat` |
 | `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
 | `hasillomba.html` | `AKfycbwx…` | data hasil lomba |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
 | `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminUpdate`, `adminDaftar`, `adminDetail` |
-| `soal.html` | `AKfycbzj…` (kode di `gas/soal/Code.gs`) | `getInfo`, `cariPeserta`, `bukaSoal`, `kirimPg`, `kirimInsya`, `adminUpdate` (GET `ambilSoal` perlu `sandi`) |
+| `soal.html` | `AKfycbzj…` (versi lama, SPMB) | `getInfo`, `cariPeserta`, `bukaSoal`, `kirimPg`, `kirimInsya`, `adminUpdate` |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 
@@ -82,17 +82,18 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Pengunjung unik dikenali dari penanda di `localStorage` browser (`dataku_pengunjung_v1`).
 - Tidak ada server sendiri yang dibutuhkan; tidak ada kode Apps Script untuk penghitung.
 
-## Aplikasi Ujian (`soal.html`)
+## Aplikasi Ujian (`ujian.html`)
 
-- Untuk SPMB. Identitas peserta hanya **Nama Lengkap** (الاسم الكامل) dan **No. Pendaftaran** (رقم التسجيل) — tanpa NIM/semester.
-- Daftar peserta ada di sheet **`Peserta Tes`** (dibuat otomatis): kolom `No.` | `No. Pendaftaran` | `الاسم الكامل` (nama Arab) | `Nama Lengkap` (nama Latin).
-- Saran nama muncul sejak peserta mengetik **1 huruf** di kolom nama (cocok ke `Nama Lengkap` maupun `الاسم الكامل`, maks. 12 hasil, aksi `cariPeserta`; daftar peserta di-cache 5 menit di server, hasil kueri di-cache di browser) → memilih salah satu otomatis mengisi **Nama Arab** di field الاسم الكامل dan **No. Pendaftaran** di field رقم التسجيل (readonly). Saat kirim, server memvalidasi pasangan Nama + No. Pendaftaran ada di `Peserta Tes`.
-- Soal pilihan ganda dibaca dari sheet `Soal` (`No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`). Kunci tidak dikirim ke browser; penilaian di server.
-- Sheet `Admin`: `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `JudulInsya`, `Sandi` (sandi untuk membuka soal; bawaan `spmb2026`, bisa diubah kapan saja di sel Nilai).
-- Soal baru dikirim ke browser setelah peserta memilih nama (رقم التسجيل terisi) **dan** memasukkan sandi yang benar (`action: bukaSoal` → membalas `tiket` sesi 6 jam + daftar soal; `kirimPg` mewajibkan tiket tersebut).
-- Sheet `Jawaban`: satu baris per peserta — Waktu, No. Pendaftaran, الاسم الكامل, Nama Lengkap, Token, skor PG, rincian, lalu teks insya + metrik deteksi. Satu No. Pendaftaran hanya bisa sekali.
-- Alur: identitas + soal PG → `kirimPg` (server menilai, membalas token) → otomatis pindah ke tahap insya' (kotak tulis Arab RTL, tanpa batas kata, copy-paste diblokir) → `kirimInsya` dengan token → sukses. Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti arah halaman lain.
-- Sumber Apps Script: `gas/soal/Code.gs`.
+- Ujian pilihan ganda bahasa Arab; Spreadsheet ID `1wb5oQ81Q_353n2vXGVEpvMlJPGUCAwuRb4rBXzDipLc`.
+- Identitas peserta: **الاسم الكامل** (dari `Peserta Tes`), **رقم التسجيل** (terisi otomatis dari pilihan nama; `No. Pendaftaran`), **رقم القيد** (NIM, diisi peserta), **الفصل الدراسي / المستوى** (Semester, diisi peserta).
+- Sheet **`Peserta Tes`**: `No.` | `No. Pendaftaran` | `الاسم الكامل` | `Nama Lengkap`. Saran nama muncul sejak 1 huruf (maks. 12 hasil, aksi `cariPeserta`; cache server 5 menit + cache browser).
+- Soal PG dari sheet **`Soal`** (`No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`); kunci tidak dikirim ke browser, penilaian di server.
+- Sheet **`Admin`**: `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `Sandi` (sandi untuk membuka soal; bawaan `spmb2026`, bisa diubah kapan saja; dapat juga lewat `adminUpdate` dengan `sandi:"hakim.92"` dan `sandiSoal`).
+- Soal baru dikirim ke browser setelah peserta memilih nama (رقم التسجيل terisi) **dan** memasukkan sandi yang benar (`action: bukaSoal` → `tiket` sesi 6 jam + daftar soal; `kirimPg` mewajibkan tiket).
+- **Tanpa tahap insya'**: setelah `kirimPg` sukses langsung tampil layar sukses.
+- Sheet **`Jawaban`** (14 kolom): `Waktu`, `No. Pendaftaran`, `NIM`, `Semester`, `الاسم الكامل`, `Nama Lengkap`, `Token`, `Jumlah Benar`, `Jumlah Soal`, `Nilai`, `Nilai Maksimal`, `Jawaban PG` (`1=A; 2=C; …`), `Rincian PG` (JSON per soal: `no`, `pilih`, `teksPilih`, `kunci`, `benar`, `poin`), `Durasi PG (detik)`. Semua jawaban peserta direkam, bukan hanya nilai. Satu `No. Pendaftaran` hanya bisa sekali.
+- Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti halaman lain.
+- Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).
 
 ## Catatan keamanan
 

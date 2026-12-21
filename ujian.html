@@ -1,77 +1,58 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#68131A">
-    <title>Dataku | Portal Ujian</title>
+    <title>الاختبار | Dataku</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --crimson-dark: #68131A;
             --crimson-mid: #821B24;
-            --bronze-dark: #734C12;
-            --bronze-mid: #8C5E18;
             --ivory-tint: #F8F4EE;
             --ivory-header: #F3ECE2;
             --gold-accent: #B8863B;
             --gold-solid: #9A6B21;
-            --gold-text: #855A18;
             --border-light: #E2D8C9;
             --border-subtle: #E8DFD3;
             --text-dark: #1E1A1A;
             --text-muted: #574E4B;
         }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html { scroll-behavior: smooth; overflow-x: hidden; }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'Amiri', sans-serif;
             background-color: #FAF8F5;
             color: var(--text-dark);
             margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-            width: 100%;
             -webkit-font-smoothing: antialiased;
         }
-
-        /* KONTAINER UTAMA FULL LAYAR */
-        .container {
+        .wrap {
             max-width: 100%;
             width: 100%;
             padding: 18px 3.5% 44px 3.5%;
+            box-sizing: border-box;
             margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
         }
-
-        /* HEADER & NAVBAR */
         .navbar {
+            direction: ltr;
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: center;
-            padding: 6px 0 10px 0;
+            padding: 4px 0 14px;
             border-bottom: 1px solid var(--border-subtle);
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
-        .logo-area {
-            display: inline-flex;
-            align-items: center;
-            text-decoration: none;
-        }
-        .logo-img {
+        .brand { display: inline-flex; align-items: center; text-decoration: none; }
+        .brand img {
             height: 165px;
             width: auto;
             max-width: 560px;
@@ -80,1591 +61,925 @@
             margin: -18px 0;
         }
 
-        .nav-links {
-            display: flex;
-            gap: 28px;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-        }
-        .nav-links a {
-            text-decoration: none;
-            color: #6E6460;
-            transition: color 0.25s;
-        }
-        .nav-links a:hover, .nav-links a.active { color: var(--crimson-dark); }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .nav-search-btn {
-            background-color: var(--crimson-dark);
-            color: #ffffff;
-            border: 1.5px solid var(--gold-accent);
-            padding: 9px 20px;
-            border-radius: 25px;
-            font-family: 'Inter', sans-serif;
-            font-size: 12.5px;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-        .nav-search-btn:hover { background-color: var(--crimson-mid); }
-        .nav-search-btn:active { transform: scale(0.96); }
-
-        /* TOMBOL PERBARUI DATA DARI SERVER */
-        .btn-refresh-server {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: 1.5px solid var(--gold-accent);
-            background-color: #ffffff;
-            color: var(--crimson-dark);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 6px rgba(104, 19, 26, 0.08);
-        }
-        .btn-refresh-server:hover {
-            background-color: var(--crimson-dark);
-            color: #ffffff;
-            border-color: var(--crimson-dark);
-            transform: rotate(180deg);
-        }
-        .btn-refresh-server:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* TOAST NOTIFICATION */
-        #toast-container {
-            position: fixed;
-            top: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10000;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            pointer-events: none;
-            width: 90%;
-            max-width: 400px;
-        }
-        .toast-item {
-            background: #ffffff;
-            border-radius: 14px;
-            padding: 14px 18px;
-            box-shadow: 0 10px 30px rgba(104, 19, 26, 0.14);
+        .card {
+            background: #FFFFFF;
             border: 1px solid var(--border-light);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            pointer-events: auto;
-            transition: all 0.3s ease;
-            opacity: 0;
-            transform: translateY(-15px);
+            border-radius: 18px;
+            box-shadow: 0 16px 44px rgba(104, 19, 26, 0.07);
         }
-        .toast-item.show { opacity: 1; transform: translateY(0); }
-        .toast-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            font-size: 15px;
-        }
-        .toast-success { background-color: var(--ivory-header); color: var(--gold-text); border: 1px solid #D4C5B0; }
-        .toast-error { background-color: #FBE9EA; color: var(--crimson-dark); border: 1px solid #E8B8BC; }
-        .toast-text { font-size: 13px; font-weight: 600; color: var(--text-dark); line-height: 1.4; flex: 1; }
-
-        /* GRID UTAMA */
-        .main-grid {
-            display: grid;
-            grid-template-columns: 3fr 1fr;
-            gap: 28px;
-            flex: 1;
-            align-items: start;
-        }
-
-        /* HERO BANNER ROYAL CRIMSON & ANTIQUE GOLD */
-        .hero-section {
-            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+        .hero {
+            background: linear-gradient(135deg, var(--crimson-dark), var(--crimson-mid));
+            color: #FFF8EC;
+            padding: 26px 30px 24px;
             border-bottom: 4px solid var(--gold-accent);
-            border-radius: 12px;
-            padding: 36px 40px;
-            color: #ffffff;
-            margin-bottom: 24px;
-            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.08);
+            border-radius: 18px 18px 0 0;
         }
-        .hero-tag {
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 2.5px;
-            text-transform: uppercase;
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 12px; font-weight: 700; letter-spacing: .04em;
             color: #E8C788;
-            margin-bottom: 10px;
-            display: block;
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(232,199,136,.35);
+            padding: 6px 12px; border-radius: 999px;
+            margin-bottom: 12px;
         }
-        .hero-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 36px;
+        .task-title {
+            font-family: 'Amiri', 'Playfair Display', serif;
+            font-size: clamp(26px, 4.2vw, 38px);
+            line-height: 1.5;
+            margin: 0 0 14px;
             font-weight: 700;
-            line-height: 1.22;
-            margin: 0 0 12px 0;
-            color: #ffffff;
+            color: #FFFFFF;
         }
-        .hero-divider {
-            border: none;
-            border-top: 1px solid rgba(232, 199, 136, 0.32);
-            margin: 0 0 14px 0;
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12.5px; font-weight: 600;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.18);
+            color: #FFF3E0;
+            padding: 7px 12px; border-radius: 999px;
         }
-        .hero-desc {
-            font-size: 14.5px;
-            color: #FAF5EE;
-            margin: 0 0 24px 0;
-            line-height: 1.65;
-            max-width: 92%;
-        }
+        .badge i { color: #E8C788; }
 
-        .search-box {
-            width: 100%;
-            padding: 14px 18px;
-            border: 1.5px solid rgba(232, 199, 136, 0.55);
-            border-radius: 8px;
-            font-size: 15px;
-            font-family: 'Inter', sans-serif;
-            outline: none;
-            background-color: #ffffff;
-            color: var(--text-dark);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-        .search-box:focus {
-            border-color: var(--gold-accent);
-            box-shadow: 0 0 0 3px rgba(184, 134, 59, 0.28);
-        }
+        .body { padding: 24px 30px 28px; }
 
-        /* KARTU DATA UJIAN */
-        .data-section {
-            background-color: #ffffff;
-            border-radius: 12px;
-            padding: 28px 32px;
-            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.06);
-            border: 1px solid var(--border-light);
-            max-width: 100%;
-        }
-        .section-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--crimson-dark);
-            margin: 0 0 18px 0;
-            padding-left: 12px;
-            border-left: 4.5px solid var(--gold-accent);
-            line-height: 1.25;
-        }
-
-        .table-responsive { width: 100%; overflow-x: auto; }
-        .table-responsive::-webkit-scrollbar { height: 6px; }
-        .table-responsive::-webkit-scrollbar-thumb { background: #D4C5B0; border-radius: 10px; }
-
-        th, td {
-            padding: 15px 14px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-subtle);
-            vertical-align: middle;
-        }
-        th {
-            background-color: var(--ivory-header);
-            color: var(--crimson-dark);
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 11px;
-            letter-spacing: 0.7px;
-            border-bottom: 1.2px solid #D8CBB8;
-        }
-        tr:last-child td { border-bottom: none; }
-        tbody tr:hover { background-color: var(--ivory-tint); }
-
-        .btn-wrapper { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn-download {
-            padding: 7px 15px;
-            background-color: var(--crimson-dark);
-            color: #ffffff;
-            border: 1px solid var(--gold-accent);
-            text-decoration: none;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-            text-align: center;
-        }
-        .btn-download:hover {
-            background-color: var(--crimson-mid);
-        }
-        .btn-disabled {
-            background-color: var(--ivory-header);
-            border: 1px solid #D4C5B0;
-            color: #8A7F7B;
-            padding: 7px 15px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            white-space: nowrap;
-            cursor: not-allowed;
-            text-align: center;
-        }
-
-        /* Meta info khusus tampilan HP (disembunyikan di desktop) */
-        .matkul-name { font-size: 15px; font-weight: 700; color: var(--text-dark); }
-        .mobile-meta { display: none; }
-
-        /* =========================================
-           DESAIN KARTU SEMESTER & PRODI TERPISAH
-           ========================================= */
-        .semester-card {
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            margin-bottom: 16px;
-            background-color: #ffffff;
-            overflow: hidden;
-            transition: all 0.25s ease;
-            box-shadow: 0 2px 8px rgba(104, 19, 26, 0.03);
-            max-width: 100%;
-        }
-        .semester-card:last-child {
-            margin-bottom: 0;
-        }
-        .semester-header {
-            padding: 16px 22px;
-            background-color: #ffffff;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            user-select: none;
-            transition: all 0.25s ease;
-        }
-        .semester-left {
-            display: flex;
-            align-items: center;
+        /* IDENTITAS */
+        .identity {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
             gap: 14px;
-            min-width: 0;
+            margin-bottom: 18px;
         }
-        .semester-grad-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 17px;
-            flex-shrink: 0;
-            transition: all 0.25s ease;
+        .suggest-wrap { position: relative; }
+        .suggest {
+            position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 50;
+            background: #FFFFFF; border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(104,19,26,.14);
+            max-height: 260px; overflow-y: auto; padding: 4px;
         }
-        .semester-pill {
-            font-family: 'Playfair Display', serif;
-            font-size: 16.5px;
-            font-weight: 700;
-            padding: 7px 18px;
-            border-radius: 999px;
-            line-height: 1.2;
-            white-space: nowrap;
-            transition: all 0.25s ease;
+        .suggest-item {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+            padding: 9px 12px; border-radius: 8px; cursor: pointer;
+            font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600;
+            color: var(--text-dark); text-align: right;
         }
-        .semester-divider {
-            width: 1.5px;
-            height: 26px;
-            background-color: #D4C5B0;
-            flex-shrink: 0;
-            transition: background-color 0.25s ease;
-        }
-        .prodi-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 18.5px;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin: 0;
-            line-height: 1.3;
-            white-space: nowrap;
-            transition: color 0.25s ease;
-        }
-        .semester-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            flex-shrink: 0;
-        }
-        .matkul-count-badge {
-            font-family: 'Inter', sans-serif;
+        .suggest-item:hover, .suggest-item:active { background: var(--ivory-tint); }
+        .suggest-sub { font-family: 'Amiri', serif; font-size: 17px; font-weight: 400; color: var(--text-muted); }
+        .suggest-main { direction: ltr; text-align: right; }
+        .suggest-empty { padding: 10px 12px; color: var(--text-muted); font-size: 14px; text-align: right; }
+        .field input[readonly] { background: #F8F4EE; color: #3A322F; cursor: default; }
+        .field input[readonly]:focus { border-color: var(--border-light); box-shadow: none; }
+        .field label {
+            display: block;
             font-size: 13px;
             font-weight: 700;
-            padding: 7px 16px;
-            border-radius: 999px;
-            white-space: nowrap;
-            transition: all 0.25s ease;
+            color: var(--gold-solid);
+            margin-bottom: 6px;
         }
-        .semester-icon {
-            font-size: 16px;
-            transition: transform 0.3s ease, color 0.25s ease;
-        }
-
-        /* TEMA 1: PENDIDIKAN BAHASA ARAB (ROYAL CRIMSON) */
-        .semester-card.theme-pba:hover {
-            border-color: var(--crimson-dark);
-            box-shadow: 0 4px 14px rgba(104, 19, 26, 0.1);
-        }
-        .semester-card.theme-pba .semester-header:hover {
-            background-color: #FCF7F7;
-        }
-        .semester-card.theme-pba .semester-grad-icon {
-            background-color: #F6E6E7;
-            color: var(--crimson-dark);
-        }
-        .semester-card.theme-pba .semester-pill {
-            background-color: #F6E6E7;
-            color: var(--crimson-dark);
-        }
-        .semester-card.theme-pba .matkul-count-badge {
-            background-color: #F6E6E7;
-            color: var(--crimson-dark);
-        }
-        .semester-card.theme-pba .semester-icon {
-            color: var(--crimson-dark);
-        }
-        /* Saat Kartu PBA Diklik (Gelap) */
-        .semester-card.theme-pba.active {
-            border-color: var(--crimson-dark);
-        }
-        .semester-card.theme-pba.active .semester-header {
-            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
-        }
-
-        /* TEMA 2: AHWAL AL-SYAKHSHIYYAH (ANTIQUE BRONZE GOLD) */
-        .semester-card.theme-as:hover {
-            border-color: var(--bronze-dark);
-            box-shadow: 0 4px 14px rgba(115, 76, 18, 0.12);
-        }
-        .semester-card.theme-as .semester-header:hover {
-            background-color: #FAF6F0;
-        }
-        .semester-card.theme-as .semester-grad-icon {
-            background-color: var(--ivory-header);
-            color: var(--bronze-dark);
-        }
-        .semester-card.theme-as .semester-pill {
-            background-color: var(--ivory-header);
-            color: var(--bronze-dark);
-        }
-        .semester-card.theme-as .matkul-count-badge {
-            background-color: var(--ivory-header);
-            color: var(--bronze-dark);
-        }
-        .semester-card.theme-as .semester-icon {
-            color: var(--bronze-dark);
-        }
-        /* Saat Kartu AS Diklik (Gelap) */
-        .semester-card.theme-as.active {
-            border-color: var(--bronze-dark);
-        }
-        .semester-card.theme-as.active .semester-header {
-            background: linear-gradient(135deg, #63400E 0%, #825616 100%);
-        }
-
-        /* ELEMEN HEADER SAAT KARTU AKTIF (DIKLIK) */
-        .semester-card.active .semester-grad-icon {
-            background-color: rgba(255, 255, 255, 0.18);
-            color: #E8C788;
-        }
-        .semester-card.active .semester-pill {
-            background-color: rgba(255, 255, 255, 0.18);
-            color: #ffffff;
-        }
-        .semester-card.active .semester-divider {
-            background-color: rgba(232, 199, 136, 0.45);
-        }
-        .semester-card.active .prodi-title {
-            color: #ffffff;
-        }
-        .semester-card.active .matkul-count-badge {
-            background-color: rgba(255, 255, 255, 0.18);
-            color: #FAF5EE;
-        }
-        .semester-card.active .semester-icon {
-            color: #E8C788;
-            transform: rotate(180deg);
-        }
-
-        .semester-body {
-            display: none;
-            padding: 8px 22px 18px 22px;
-            background-color: #ffffff;
-            border-top: 1px solid var(--border-subtle);
-        }
-        .semester-card.active .semester-body {
-            display: block;
-        }
-        .semester-table {
+        .field label .opsional { font-weight: 500; color: #8A807C; font-size: 12px; }
+        .field input {
             width: 100%;
-            border-collapse: collapse;
-            border-top: 1.5px solid var(--crimson-dark);
-            margin-top: 8px;
-            font-size: 14px;
-            min-width: 650px;
-        }
-
-        #loading {
-            text-align: center;
-            color: var(--text-muted);
-            padding: 22px 12px;
-            font-size: 14px;
-        }
-        #emptyState {
-            text-align: center;
-            color: var(--text-muted);
-            background-color: var(--ivory-tint);
-            border: 1px dashed #D4C5B0;
-            border-radius: 8px;
-            padding: 20px 16px;
-            font-size: 14px;
-            display: none;
-        }
-
-        /* SIDEBAR INFORMASI */
-        .sidebar {
-            background-color: #ffffff;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--text-dark);
+            background: #FFFDFB;
             border: 1px solid var(--border-light);
-            border-top: 3px solid var(--crimson-dark);
+            border-radius: 10px;
+            padding: 11px 13px;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .field input:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(184, 134, 59, .16);
+        }
+        .field input:disabled { background: #F4F0EA; color: #8A807C; }
+
+        .instruction {
+            font-size: 15px; line-height: 1.8; color: var(--text-muted);
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            border-radius: 12px; padding: 12px 16px; margin: 0 0 18px;
+        }
+        .sandi-card {
+            margin: 6px 0 14px; padding: 22px 20px 18px; text-align: center;
+            border: 1px solid var(--border-light); border-radius: 14px; background: #FFFDFB;
+        }
+        .sandi-icon {
+            width: 52px; height: 52px; border-radius: 50%; display: inline-flex;
+            align-items: center; justify-content: center;
+            background: var(--ivory-tint); color: var(--crimson-dark);
+            border: 1px solid var(--border-light); font-size: 20px; margin-bottom: 10px;
+        }
+        .sandi-title { font-family: 'Amiri', serif; font-size: 24px; color: var(--crimson-dark); margin: 0 0 14px; }
+        .sandi-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 480px; margin: 0 auto; }
+        .sandi-row input {
+            flex: 1 1 220px; min-width: 0; font-family: inherit; font-size: 16px;
+            padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border-light);
+            background: #FFFFFF; outline: none; text-align: center;
+        }
+        .sandi-row input:focus { border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(184,134,59,.16); }
+        .sandi-row button.primary { padding: 11px 22px; }
+        .sandi-card .alert { text-align: right; }
+
+        /* SOAL */
+        .passage {
+            font-family: 'Amiri', serif;
+            font-size: 20px; line-height: 2;
+            color: var(--text-dark);
+            background: #FDFBF7; border: 1px solid var(--border-light);
+            border-right: 4px solid var(--gold-accent);
             border-radius: 12px;
-            padding: 26px 24px;
-            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.05);
+            padding: 16px 20px;
+            margin: 20px 0 10px;
+            white-space: pre-wrap;
         }
-        .sidebar-title {
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-            color: var(--crimson-dark);
-            margin-bottom: 20px;
-            border-bottom: 1px solid var(--border-subtle);
-            padding-bottom: 12px;
+        .q-card {
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            background: #FFFFFF;
+            padding: 16px 18px 14px;
+            margin-bottom: 12px;
+            transition: border-color .15s ease, box-shadow .15s ease;
         }
-        .sidebar-item {
-            margin-bottom: 20px;
-            padding-bottom: 18px;
-            border-bottom: 1px solid var(--border-subtle);
+        .q-card.answered { border-color: #BFE3CF; box-shadow: 0 0 0 1px rgba(30,122,78,.08); }
+        .q-card.salah { border-color: #F3C2C6; }
+        .q-head {
+            display: flex; align-items: flex-start; gap: 10px;
+            margin-bottom: 10px;
         }
-        .sidebar-item:last-child {
-            margin-bottom: 0;
-            padding-bottom: 0;
-            border-bottom: none;
+        .q-no {
+            flex: 0 0 auto;
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 30px; height: 30px; padding: 0 8px;
+            border-radius: 999px;
+            background: var(--crimson-dark); color: #FFF8EC;
+            font-weight: 700; font-size: 13px;
+            margin-top: 3px;
         }
-        .sidebar-item span {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            color: var(--gold-text);
-            display: block;
-            margin-bottom: 5px;
-        }
-        .sidebar-item h4 {
-            font-family: 'Playfair Display', serif;
-            font-size: 17px;
+        .q-point { flex: 0 0 auto; font-size: 12px; color: var(--gold-solid); font-weight: 700; white-space: nowrap; margin-top: 9px; }
+        .q-text {
+            flex: 1 1 auto; min-width: 0;
+            font-family: 'Amiri', serif;
+            font-size: 21px; line-height: 1.85; font-weight: 700;
             color: var(--text-dark);
             margin: 0;
-            line-height: 1.42;
-            font-weight: 700;
         }
-
-        .newsletter-box {
-            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
-            border: 1.5px solid var(--gold-accent);
+        .options { display: grid; gap: 8px; }
+        .opt { position: relative; display: block; cursor: pointer; }
+        .opt input {
+            position: absolute; opacity: 0; pointer-events: none;
+        }
+        .opt-body {
+            display: flex; align-items: flex-start; gap: 10px;
+            border: 1.5px solid var(--border-light);
             border-radius: 12px;
-            padding: 22px 24px;
-            color: #ffffff;
-            margin-top: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 6px 20px rgba(104, 19, 26, 0.12);
+            background: #FFFDFB;
+            padding: 10px 12px;
+            transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
         }
-        .newsletter-box div span {
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.4px;
-            color: #E8C788;
-            display: block;
+        .opt:hover .opt-body { border-color: #D9C6A8; }
+        .opt input:focus-visible + .opt-body { box-shadow: 0 0 0 3px rgba(184,134,59,.22); }
+        .opt input:checked + .opt-body {
+            border-color: var(--crimson-dark);
+            background: #FBF3EC;
+            box-shadow: 0 0 0 1px rgba(104,19,26,.12);
         }
-        .newsletter-box div h4 {
-            margin: 5px 0 0 0;
-            font-family: 'Playfair Display', serif;
-            font-size: 17px;
-            font-weight: 700;
-            color: #ffffff;
-        }
-        .arrow-btn {
-            width: 34px;
-            height: 34px;
-            border: 1.5px solid var(--gold-accent);
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #E8C788;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-shrink: 0;
-            font-weight: 700;
-        }
-
-        /* FOOTER */
-        .footer {
-            text-align: center;
-            padding: 24px 0 8px 0;
-            margin-top: 32px;
-            font-size: 12.5px;
-            color: #786F6B;
-            border-top: 1px solid var(--border-subtle);
-        }
-
-        /* MENU BAWAH KHUSUS HP */
-        .bottom-nav {
-            display: none;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(10px);
-            border-top: 1px solid var(--border-subtle);
-            box-shadow: 0 -4px 20px rgba(104, 19, 26, 0.08);
-            border-top-left-radius: 22px;
-            border-top-right-radius: 22px;
-            z-index: 9999;
-            padding: 10px 5px 18px 5px;
-            justify-content: space-around;
-            align-items: center;
-        }
-        .bottom-nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            color: #7D736F;
-            text-decoration: none;
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            flex: 1;
-            padding: 8px 0;
-            transition: all 0.25s;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .bottom-nav-item i {
-            font-size: 19px;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            transition: all 0.25s;
-        }
-        .bottom-nav-item.active, .bottom-nav-item:hover, .bottom-nav-item:active {
-            color: var(--crimson-dark);
-        }
-        .bottom-nav-item.active i, .bottom-nav-item:hover i, .bottom-nav-item:active i {
-            background-color: var(--ivory-header);
-            color: var(--crimson-dark);
-        }
-
-        /* =========================================
-           TIMER / LOCK SCREEN GAYA DATAKU
-           ========================================= */
-        #timerSection {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 32px 16px;
-            flex: 1;
-            margin-bottom: 20px;
-        }
-        .timer-card {
-            background-color: #ffffff;
-            border-radius: 16px;
-            padding: 44px 36px;
-            text-align: center;
-            box-shadow: 0 10px 36px rgba(104, 19, 26, 0.08);
+        .opt-letter {
+            flex: 0 0 auto;
+            width: 28px; height: 28px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--ivory-header); color: var(--crimson-dark);
+            font-family: 'Amiri', serif; font-size: 17px; font-weight: 700;
             border: 1px solid var(--border-light);
-            border-top: 4px solid var(--crimson-dark);
-            max-width: 540px;
-            width: 100%;
+        }
+        .opt input:checked + .opt-body .opt-letter {
+            background: var(--crimson-dark); color: #FFF8EC; border-color: var(--crimson-dark);
+        }
+        .opt-text {
+            font-family: 'Amiri', serif;
+            font-size: 20px; line-height: 1.7; color: var(--text-dark);
+            padding-top: 2px;
         }
 
-        .lock-icon-container {
-            width: 78px;
-            height: 78px;
-            background-color: #FBE9EA;
-            border: 2px solid var(--gold-accent);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0 auto 22px auto;
-            color: var(--crimson-dark);
-            font-size: 30px;
+        /* BAR BAWAH */
+        .mc-bar {
+            position: sticky; bottom: 0; z-index: 40;
+            margin: 16px -30px -28px;
+            padding: 13px 30px;
+            background: rgba(255,255,255,.97);
+            border-top: 1px solid var(--border-light);
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 -8px 22px rgba(104,19,26,.08);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            flex-wrap: wrap;
         }
+        .mc-count { font-size: 14px; font-weight: 700; color: var(--crimson-dark); }
+        .mc-count .num { color: var(--crimson-dark); }
 
-        .timer-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--crimson-dark);
-            margin: 0 0 10px 0;
+        /* TOMBOL */
+        button.primary, a.primary {
+            appearance: none; border: 0; cursor: pointer;
+            font-family: 'Amiri', 'Inter', sans-serif;
+            font-size: 17px; font-weight: 700;
+            color: #FFF8EC; background: var(--crimson-dark);
+            padding: 12px 26px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            text-decoration: none;
+            transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
         }
-        .timer-subtitle {
-            font-size: 15px;
-            color: var(--text-muted);
-            font-weight: 500;
-            line-height: 1.65;
-            margin: 0 0 22px 0;
-        }
-        .timer-subtitle strong {
-            color: var(--text-dark);
-            font-weight: 700;
-        }
+        button.primary:hover:not(:disabled), a.primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(104,19,26,.22); }
+        button.primary:disabled { opacity: .42; cursor: not-allowed; }
 
-        .countdown-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            gap: 14px;
-            margin-top: 22px;
+        /* ALERT */
+        .alert {
+            display: none; align-items: flex-start; gap: 10px;
+            padding: 13px 15px; border-radius: 12px;
+            font-size: 15px; line-height: 1.7; margin-top: 14px;
         }
-        .cd-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+        .alert.show { display: flex; }
+        .alert.error { background: #FDECEC; color: #8F1D24; border: 1px solid #F3C2C6; }
+        .alert.success { background: #EAF6EF; color: #155C3C; border: 1px solid #BFE3CF; }
+        .alert.info { background: var(--ivory-tint); color: var(--text-muted); border: 1px solid var(--border-light); }
+        .alert i { margin-top: 5px; }
+
+        /* INSYA */
+        .task-sub {
+            font-family: 'Amiri', serif;
+            font-size: clamp(22px, 3.6vw, 30px); line-height: 1.6; font-weight: 700;
+            color: #FFFFFF; margin: 0 0 14px;
         }
-        .cd-value {
-            background-color: var(--ivory-header);
-            color: var(--crimson-dark);
-            font-family: 'Playfair Display', serif;
-            font-size: 28px;
-            font-weight: 700;
-            width: 64px;
-            height: 64px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        .textarea-box {
+            border: 1.5px solid var(--border-light);
             border-radius: 14px;
-            box-shadow: 0 2px 6px rgba(104, 19, 26, 0.06);
-            border: 1.5px solid var(--gold-accent);
+            background: #FFFDFB;
+            transition: border-color .15s ease, box-shadow .15s ease;
         }
-        .cd-label {
-            font-size: 10px;
-            font-weight: 700;
-            color: var(--gold-text);
-            text-transform: uppercase;
-            margin-top: 8px;
-            letter-spacing: 1.5px;
+        .textarea-box:focus-within {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 4px rgba(184, 134, 59, .14);
         }
-        .cd-colon {
-            font-size: 26px;
-            color: var(--gold-accent);
-            font-weight: 900;
-            padding-top: 12px;
-            margin: 0 -4px;
+        textarea {
+            display: block; width: 100%; min-height: 380px; resize: vertical;
+            border: 0; outline: none; background: transparent;
+            padding: 20px 22px;
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+            font-size: 23px; line-height: 2.05; color: var(--text-dark);
+            direction: rtl; text-align: right;
         }
+        textarea::placeholder { color: #B3A79C; font-size: 20px; }
+        .editor-foot {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px 16px; margin-top: 10px; font-size: 13.5px; color: var(--text-muted);
+        }
+        .counter-num { font-weight: 800; color: var(--crimson-dark); }
+        .copy-note { display: inline-flex; align-items: center; gap: 7px; }
+        .copy-note i { color: var(--gold-solid); }
+        .submit-row { display: flex; justify-content: flex-end; margin-top: 20px; }
 
-        .btn-reload {
-            background-color: var(--crimson-dark);
-            color: #ffffff;
-            padding: 13px 26px;
-            border-radius: 25px;
-            font-family: 'Inter', sans-serif;
-            font-size: 14.5px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            border: 1.5px solid var(--gold-accent);
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 4px 12px rgba(104, 19, 26, 0.18);
-            width: 100%;
-            margin-top: 26px;
+        /* STATE TENGAH */
+        .center-state { text-align: center; padding: 44px 24px 48px; }
+        .center-state .icon-wrap {
+            width: 68px; height: 68px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            color: var(--crimson-dark); font-size: 26px; margin-bottom: 16px;
         }
-        .btn-reload:hover {
-            background-color: var(--crimson-mid);
-            transform: translateY(-2px);
+        .center-state h2 {
+            font-family: 'Amiri', 'Playfair Display', serif;
+            color: var(--crimson-dark); font-size: 28px; margin: 0 0 8px;
         }
+        .center-state h2:last-child { margin-bottom: 0; }
+        .center-state p { color: var(--text-muted); font-size: 15.5px; line-height: 1.8; margin: 0 auto 18px; max-width: 48ch; }
+        .spinner {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 3px solid var(--border-light); border-top-color: var(--crimson-dark);
+            animation: spin .8s linear infinite; display: inline-block; margin-bottom: 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .hidden { display: none !important; }
 
-        .badge-closed {
-            background-color: var(--ivory-header);
-            color: var(--crimson-dark);
-            border: 1px solid #D4C5B0;
-            padding: 9px 24px;
-            border-radius: 999px;
-            font-size: 13.5px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 18px;
+        .success-box { text-align: center; padding: 44px 24px 46px; }
+        .success-box .check {
+            width: 76px; height: 76px; border-radius: 50%;
+            background: #EAF6EF; color: #1E7A4E;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 32px; margin-bottom: 16px; border: 1px solid #BFE3CF;
         }
-
-        #pageLoadingIndicator {
-            text-align: center;
-            padding: 90px 20px;
-            font-size: 15px;
-            color: var(--text-muted);
-            flex: 1;
+        .success-box h2 { font-family: 'Amiri', serif; color: var(--crimson-dark); margin: 0 0 8px; font-size: 30px; }
+        .success-box p { color: var(--text-muted); font-size: 15.5px; line-height: 1.8; margin: 0 auto 6px; max-width: 48ch; }
+        .success-meta { display: inline-flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+        .success-meta span {
+            font-size: 13px; font-weight: 600; color: var(--crimson-dark);
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            padding: 7px 12px; border-radius: 999px;
         }
 
-        /* =========================================
-           RESPONSIVE TABLET & HP
-           ========================================= */
-        @media screen and (max-width: 900px) {
-            body { padding-bottom: 86px; }
-            .container { padding: 14px 14px 28px 14px; }
-            .bottom-nav { display: flex; }
-            .nav-links, .nav-search-btn { display: none; }
-            .navbar { justify-content: space-between; margin-bottom: 16px; }
-            .logo-img { height: 120px; margin: -14px 0; }
-
-            .main-grid { grid-template-columns: 1fr; gap: 22px; }
-            .hero-section { padding: 26px 20px; }
-            .hero-title { font-size: 26px; }
-            .hero-desc { max-width: 100%; font-size: 13.5px; }
-            .data-section { padding: 20px 16px; }
-            .sidebar { padding: 20px 18px; }
-
-            .timer-card { padding: 32px 20px; }
-            .countdown-wrapper { gap: 10px; }
-            .cd-value { font-size: 24px; width: 56px; height: 56px; }
-            .cd-colon { font-size: 24px; }
+        footer {
+            direction: ltr;
+            margin-top: 22px; text-align: center; font-size: 12px; color: #8A807C;
         }
 
-        /* TAMPILAN KHUSUS HP UNTUK KARTU SEMESTER & TABEL */
-        @media screen and (max-width: 768px) {
-            .semester-header {
-                padding: 14px 16px;
-                gap: 10px;
-                flex-wrap: nowrap;
-            }
-            .semester-grad-icon,
-            .semester-divider {
-                display: none;
-            }
-            .semester-left {
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 6px;
-                flex: 1;
-                min-width: 0;
-            }
-            .semester-pill {
-                font-size: 13px;
-                padding: 4px 12px;
-            }
-            .prodi-title {
-                font-size: 15px;
-                white-space: nowrap;
-                line-height: 1.25;
-            }
-            .semester-right {
-                gap: 8px;
-                flex-shrink: 0;
-            }
-            .matkul-count-badge {
-                font-size: 12px;
-                padding: 6px 11px;
-            }
-            .semester-icon {
-                font-size: 15px;
-            }
+        @media print { footer, .footer { display: none !important; } }
 
-            .semester-body {
-                padding: 4px 14px 10px 14px;
-            }
-            .table-responsive {
-                overflow-x: hidden;
-                width: 100%;
-            }
-            .semester-table {
-                min-width: 0 !important;
-                width: 100% !important;
-                display: block;
-                margin-top: 0;
-                border-top: none;
-            }
-            .semester-table thead {
-                display: none;
-            }
-            .semester-table tbody {
-                display: block;
-                width: 100%;
-            }
-            .semester-table tr {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 12px;
-                padding: 14px 0;
-                border-bottom: 1px solid var(--border-subtle);
-                width: 100%;
-            }
-            .semester-table tr:last-child {
-                border-bottom: none;
-            }
-            .semester-table td {
-                padding: 0;
-                border: none;
-            }
-            .semester-table td.col-matkul {
-                flex: 1;
-                min-width: 0;
-            }
-            .semester-table td.col-prodi-dosen {
-                display: none;
-            }
-            .semester-table td.col-aksi {
-                flex-shrink: 0;
-                width: 114px;
-            }
-
-            .matkul-name {
-                font-size: 14.5px;
-                font-weight: 700;
-                color: var(--text-dark);
-                line-height: 1.35;
-                word-wrap: break-word;
-            }
-            .mobile-meta {
-                display: block;
-                margin-top: 4px;
-            }
-            .mobile-prodi {
-                font-size: 12px;
-                font-weight: 600;
-                color: var(--gold-text);
-                line-height: 1.35;
-            }
-            .mobile-dosen {
-                font-size: 12px;
-                font-weight: 400;
-                color: var(--text-muted);
-                line-height: 1.35;
-                margin-top: 1px;
-            }
-
-            .semester-table td.col-aksi .btn-wrapper {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                width: 100%;
-            }
-            .semester-table td.col-aksi .btn-download,
-            .semester-table td.col-aksi .btn-disabled {
-                display: block;
-                width: 100%;
-                padding: 7px 8px;
-                font-size: 11.5px;
-            }
+        @media (max-width: 720px) {
+            .wrap { padding: 12px 14px 44px; }
+            .identity { grid-template-columns: 1fr; gap: 12px; }
+            .hero { padding: 20px 18px 18px; }
+            .body { padding: 18px 16px 22px; }
+            .brand img { height: 120px; margin: -14px 0; }
+            .mc-bar { margin: 14px -16px -22px; padding: 12px 16px; border-radius: 0 0 18px 18px; }
+            .mc-bar button.primary { flex: 1 1 auto; }
+            .mc-count { font-size: 13px; }
+            textarea { font-size: 21px; min-height: 320px; padding: 16px; }
+            .q-text { font-size: 20px; }
+            .opt-text { font-size: 19px; }
+            .passage { font-size: 18px; padding: 14px 14px; }
+            .submit-row button.primary { width: 100%; }
         }
-            @media print { footer, .footer { display: none !important; } }
     </style>
 </head>
 <body>
-
-    <!-- WADAH NOTIFIKASI TOAST -->
-    <div id="toast-container"></div>
-
-    <div class="container">
-        <!-- HEADER NAVBAR WEB -->
-        <div class="navbar">
-            <a href="index.html" class="logo-area">
-                <img src="logo.webp" alt="Logo Dataku" class="logo-img" width="465" height="330" decoding="async">
-            </a>
-            <div class="nav-links">
-                <a href="index.html">Beranda</a>
-                <a href="sertifikat.html">Sertifikat</a>
-                <a href="ujian.html" class="active">Ujian</a>
-                <a href="pengumuman.html">Pengumuman</a>
-                <a href="spmb.html">INFO SPMB</a>
-            </div>
-            <div class="nav-actions">
-                <button id="btnRefresh" onclick="refreshData()" class="btn-refresh-server" title="Perbarui Data dari Server (Berlaku untuk Semua Perangkat)">
-                    <i class="fas fa-sync-alt"></i>
-                </button>
-                <button class="nav-search-btn" onclick="document.getElementById('searchInput').focus()">
-                    <i class="fas fa-search"></i> CARI UJIAN
-                </button>
-            </div>
-        </div>
-
-        <!-- Indikator Loading Awal -->
-        <div id="pageLoadingIndicator">
-            <i class="fas fa-circle-notch fa-spin fa-2x" style="color: #68131A; margin-bottom: 15px; display: block;"></i>
-            Memeriksa jadwal akses portal Dataku...
-        </div>
-
-        <!-- SECTION TIMER / LOCK SCREEN -->
-        <div id="timerSection" style="display: none;">
-            <div class="timer-card">
-                <div class="lock-icon-container">
-                    <i class="fas fa-lock"></i>
-                </div>
-                <h2 class="timer-title">Jadwal Ujian</h2>
-                
-                <p class="timer-subtitle" id="timerMessage"></p>
-                
-                <div id="countdownContainer"></div>
-            </div>
-        </div>
-
-        <!-- MAIN GRID (Data Ujian) -->
-        <div class="main-grid" id="mainGridArea" style="display: none;">
-            <div class="main-content">
-                <div class="hero-section">
-                    <span class="hero-tag">Layanan Akademik</span>
-                    <h1 class="hero-title">Portal Tautan Ujian</h1>
-                    <hr class="hero-divider">
-                    <p class="hero-desc">Pilih kartu semester dan program studi di bawah ini untuk melihat daftar mata kuliah dan tautan ujian, atau gunakan kolom pencarian untuk mempersempit berdasarkan Mata Kuliah atau Dosen.</p>
-                    
-                    <input type="text" id="searchInput" class="search-box" placeholder="Ketik Mata Kuliah, Dosen, atau Program Studi..." oninput="filterTableClient()">
-                </div>
-
-                <div class="data-section" id="areaTabel">
-                    <h2 class="section-title">Daftar Semester &amp; Program Studi</h2>
-                    <!-- Wadah Kartu per Semester & Program Studi -->
-                    <div id="semesterContainer"></div>
-                    <div id="loading"><i class="fas fa-spinner fa-spin"></i> Memuat jadwal ujian dari database Dataku...</div>
-                    <div id="emptyState">Jadwal ujian saat ini belum tersedia.</div>
-                </div>
-            </div>
-
-            <div class="sidebar-wrapper">
-                <div class="sidebar">
-                    <div class="sidebar-title">Informasi Menarik Lainnya</div>
-                    <div class="sidebar-item"><span>01 / Regulasi</span><h4>Panduan Asimetri Tahapan Penyelesaian Konflik</h4></div>
-                    <div class="sidebar-item"><span>02 / Linguistik</span><h4>Kompilasi Materi dan Hasil Keputusan Munas 2026</h4></div>
-                    <div class="sidebar-item"><span>03 / Akademik</span><h4>Pembaruan Status Akreditasi Unggul Institusi</h4></div>
-                </div>
-                <div class="newsletter-box">
-                    <div><span>Langganan Buletin</span><h4>Info Mingguan Kita</h4></div>
-                    <div class="arrow-btn">→</div>
-                </div>
-            </div>
-        </div>
-
-        <footer class="footer">
-            2026 — Dataku · Abdul Hakim, S.H., M.A.
-        </footer>
-    </div>
-
-    <!-- MENU BAWAH KHUSUS HP -->
-    <nav class="bottom-nav">
-        <a href="sertifikat.html" class="bottom-nav-item">
-            <i class="fas fa-certificate"></i><span>Sertifikat</span>
+<div class="wrap">
+    <header class="navbar">
+        <a href="index.html" class="brand" aria-label="Dataku">
+            <img src="logo.webp" alt="Logo Dataku" width="465" height="330">
         </a>
-        <a href="ujian.html" class="bottom-nav-item active">
-            <i class="fas fa-file-alt"></i><span>Ujian</span>
-        </a>
-        <a href="pengumuman.html" class="bottom-nav-item">
-            <i class="fas fa-bullhorn"></i><span>Pengumuman</span>
-        </a>
-        <a href="spmb.html" class="bottom-nav-item">
-            <i class="fas fa-user-graduate"></i><span>INFO SPMB</span>
-        </a>
-    </nav>
+    </header>
 
-    <script>
-        // URL API Google Web App Anda
-        const API_URL = "https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec";
-        let globalDataUjian = [];
-        let countdownInterval;
-        let isDataFetched = false;
+    <main class="card">
+        <!-- LOADING -->
+        <section id="stateLoading" class="center-state">
+            <div class="spinner" aria-hidden="true"></div>
+            <p style="margin:0">جارٍ تحميل الأسئلة…</p>
+        </section>
 
-        // ==========================================
-        // KONSTANTA & FUNGSI CACHE (1 TAHUN & GLOBAL VERSION)
-        // ==========================================
-        const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 Tahun
-        const KEY_TIMER_CACHE = "sijillat_timer_schedule_cache";
-        const KEY_EXAM_CACHE = "sijillat_exam_data_cache";
-        const KEY_GLOBAL_VERSION = "sijillat_global_cache_version";
+        <!-- ERROR -->
+        <section id="stateError" class="center-state hidden">
+            <div class="icon-wrap"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h2>تعذّر تحميل الاختبار</h2>
+            <p id="errorText">تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.</p>
+            <button class="primary" id="btnReload" type="button"><i class="fa-solid fa-rotate-right"></i> إعادة المحاولة</button>
+        </section>
 
-        function escapeHTML(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
+        <!-- DITUTUP -->
+        <section id="stateClosed" class="center-state hidden">
+            <div class="icon-wrap"><i class="fa-solid fa-lock"></i></div>
+            <h2>الاختبار مغلق حالياً</h2>
+        </section>
 
-        function showToast(type, message) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'toast-item';
-            const iconClass = type === 'success' ? 'fa-check' : 'fa-exclamation-circle';
-            const statusClass = type === 'success' ? 'toast-success' : 'toast-error';
-
-            toast.innerHTML = `
-                <div class="toast-icon ${statusClass}">
-                    <i class="fas ${iconClass}"></i>
+        <!-- TAHAP 1: PILIHAN GANDA -->
+        <section id="stateMc" class="hidden">
+            <div class="hero">
+                <span class="eyebrow"><i class="fa-solid fa-pen-nib"></i> القسم الأول: اختيار من متعدد</span>
+                <h1 class="task-title" id="mJudul">الاختبار</h1>
+                <div class="badges">
+                    <span class="badge" id="mBadgeJumlah"><i class="fa-solid fa-list-ol"></i> <span>—</span></span>
+                    <span class="badge" id="mBadgeDerajat"><i class="fa-solid fa-star"></i> <span>—</span></span>
                 </div>
-                <div class="toast-text">${escapeHTML(message)}</div>
-            `;
-            container.appendChild(toast);
-
-            setTimeout(() => toast.classList.add('show'), 10);
-            setTimeout(() => {
-                toast.classList.remove('show');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        function getCachedData(key) {
-            const cachedItem = localStorage.getItem(key);
-            if (!cachedItem) return null;
-
-            try {
-                const parsed = JSON.parse(cachedItem);
-                const now = new Date().getTime();
-                if (now - parsed.timestamp > CACHE_DURATION) {
-                    localStorage.removeItem(key);
-                    return null;
-                }
-                return parsed.data;
-            } catch (e) {
-                localStorage.removeItem(key);
-                return null;
-            }
-        }
-
-        function setCachedData(key, data, versionOverride = null) {
-            const cacheObj = {
-                timestamp: new Date().getTime(),
-                data: data
-            };
-            try {
-                localStorage.setItem(key, JSON.stringify(cacheObj));
-                const versionToSave = versionOverride || (data && data.cacheVersion);
-                if (versionToSave) {
-                    localStorage.setItem(KEY_GLOBAL_VERSION, versionToSave.toString());
-                }
-            } catch (e) {
-                console.error("Gagal menyimpan cache:", e);
-            }
-        }
-
-        function hapusSemuaCacheLokal() {
-            localStorage.removeItem(KEY_TIMER_CACHE);
-            localStorage.removeItem(KEY_EXAM_CACHE);
-            localStorage.removeItem(KEY_GLOBAL_VERSION);
-        }
-
-        // ==========================================
-        // FUNGSI TOMBOL PERBARUI DATA DARI SERVER (SEMUA PERANGKAT)
-        // ==========================================
-        async function refreshData() {
-            const btn = document.getElementById('btnRefresh');
-            const icon = btn.querySelector('i');
-            
-            icon.classList.add('fa-spin');
-            btn.disabled = true;
-
-            try {
-                hapusSemuaCacheLokal();
-                isDataFetched = false;
-
-                const timestamp = new Date().getTime();
-                const timerResponse = await fetch(`${API_URL}?action=ambilDataTimer&forceRefresh=true&t=${timestamp}`, {
-                    method: "GET",
-                    redirect: "follow",
-                    cache: "no-store"
-                });
-                const timerResult = await timerResponse.json();
-
-                if (timerResult.status === "success") {
-                    setCachedData(KEY_TIMER_CACHE, timerResult, timerResult.cacheVersion);
-
-                    const examResponse = await fetch(`${API_URL}?action=ambilSemuaDataUjian&t=${timestamp}`, {
-                        method: "GET",
-                        redirect: "follow",
-                        cache: "no-store"
-                    });
-                    const examResult = await examResponse.json();
-                    if (examResult.status === "success") {
-                        setCachedData(KEY_EXAM_CACHE, examResult, timerResult.cacheVersion);
-                    }
-
-                    processTimerResult(timerResult);
-                    showToast('success', 'Data berhasil diperbarui dari server dan berlaku untuk semua perangkat!');
-                } else {
-                    showToast('error', 'Gagal memperbarui data: ' + (timerResult.message || 'Error Server'));
-                }
-            } catch (error) {
-                showToast('error', 'Gagal menghubungi server. Periksa koneksi internet Anda.');
-            } finally {
-                icon.classList.remove('fa-spin');
-                btn.disabled = false;
-            }
-        }
-
-        // ==========================================
-        // FUNGSI SINKRONISASI VERSI CACHE OTOMATIS ANTARPERANGKAT
-        // ==========================================
-        async function cekSinkronisasiServer() {
-            const localVersion = localStorage.getItem(KEY_GLOBAL_VERSION);
-            if (!localVersion) return;
-
-            try {
-                const res = await fetch(`${API_URL}?action=cek_versi&t=${new Date().getTime()}`, {
-                    method: "GET",
-                    redirect: "follow",
-                    cache: "no-store"
-                });
-                const info = await res.json();
-
-                if (info.status === "success" && info.cacheVersion && info.cacheVersion.toString() !== localVersion.toString()) {
-                    hapusSemuaCacheLokal();
-                    isDataFetched = false;
-
-                    const timestamp = new Date().getTime();
-                    const timerResponse = await fetch(`${API_URL}?action=ambilDataTimer&t=${timestamp}`, {
-                        method: "GET",
-                        redirect: "follow",
-                        cache: "no-store"
-                    });
-                    const timerResult = await timerResponse.json();
-
-                    if (timerResult.status === "success") {
-                        setCachedData(KEY_TIMER_CACHE, timerResult, info.cacheVersion);
-                        processTimerResult(timerResult);
-                        showToast('success', 'Data otomatis diperbarui mengikuti pembaruan terbaru dari server!');
-                    }
-                }
-            } catch (e) {
-                // Abaikan jika perangkat sedang gangguan jaringan
-            }
-        }
-
-        window.onload = function() {
-            fetchTimerScheduleWithCache();
-        };
-
-        document.addEventListener('visibilitychange', function() {
-            if (document.visibilityState === 'visible') {
-                cekSinkronisasiServer();
-            }
-        });
-
-        // FUNGSI PARSING TANGGAL INDONESIA YANG LEBIH AMAN
-        function parseIndonesianDateTimer(dateStr) {
-            if (!dateStr || typeof dateStr !== 'string') return new Date(NaN); 
-
-            if (dateStr.includes("/") || dateStr.includes("-")) {
-                let parsed = new Date(dateStr);
-                if (!isNaN(parsed.getTime())) return parsed;
-                
-                if (dateStr.includes("/")) {
-                    let parts = dateStr.split("/");
-                    if(parts.length === 3) {
-                        return new Date(parts[2], parseInt(parts[1]) - 1, parts[0]);
-                    }
-                }
-            }
-            
-            const months = {
-                "Januari": "January", "Februari": "February", "Maret": "March",
-                "April": "April", "Mei": "May", "Juni": "June",
-                "Juli": "July", "Agustus": "August", "September": "September",
-                "Oktober": "October", "November": "November", "Desember": "December"
-            };
-            
-            let engDateStr = dateStr;
-            for (let id in months) {
-                engDateStr = engDateStr.replace(new RegExp(id, 'gi'), months[id]); 
-            }
-            return new Date(engDateStr);
-        }
-
-        // FUNGSI MEMUAT JADWAL DENGAN PENGECEKAN CACHE
-        function fetchTimerScheduleWithCache() {
-            const cachedResult = getCachedData(KEY_TIMER_CACHE);
-
-            if (cachedResult) {
-                processTimerResult(cachedResult);
-                cekSinkronisasiServer();
-            } else {
-                fetch(`${API_URL}?action=ambilDataTimer&t=${new Date().getTime()}`, { method: "GET", redirect: "follow", cache: "no-store" })
-                    .then(response => response.json())
-                    .then(result => {
-                        if(result.status === "success") {
-                            setCachedData(KEY_TIMER_CACHE, result);
-                        }
-                        processTimerResult(result);
-                    })
-                    .catch(error => {
-                        document.getElementById('pageLoadingIndicator').style.display = 'none';
-                        document.getElementById('timerSection').style.display = 'flex';
-                        document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Gagal menghubungi server. Periksa koneksi Anda.</span>`;
-                    });
-            }
-        }
-
-        function processTimerResult(result) {
-            document.getElementById('pageLoadingIndicator').style.display = 'none';
-
-            if(result.status === "success") {
-                if (result.data && result.data.length > 1) {
-                    let bukaStr = result.data[1][0]; 
-                    let tutupStr = result.data[1][1]; 
-                    
-                    let bukaDate = parseIndonesianDateTimer(bukaStr);
-                    let tutupDate = parseIndonesianDateTimer(tutupStr);
-                    
-                    if (isNaN(bukaDate.getTime()) || isNaN(tutupDate.getTime())) {
-                        document.getElementById('timerSection').style.display = 'flex';
-                        document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Format tanggal tidak dikenali.</span>`;
-                        return;
-                    }
-
-                    tutupDate.setHours(23, 59, 59, 999);
-                    checkTimeStatus(bukaDate, tutupDate, bukaStr, tutupStr);
-                } else {
-                    tampilkanPortalUjian();
-                }
-            } else {
-                document.getElementById('timerSection').style.display = 'flex';
-                document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Error API: Pastikan Script di-Deploy Ulang.</span>`;
-            }
-        }
-
-        // FUNGSI LOGIKA WAKTU DAN HITUNG MUNDUR
-        function checkTimeStatus(bukaDate, tutupDate, bukaStr, tutupStr) {
-            if (countdownInterval) clearInterval(countdownInterval);
-
-            const container = document.getElementById('countdownContainer');
-            const targetTime = bukaDate.getTime();
-            const endTime = tutupDate.getTime();
-            const safeBuka = escapeHTML(bukaStr);
-            const safeTutup = escapeHTML(tutupStr);
-
-            function update() {
-                const now = new Date().getTime();
-                
-                if (now < targetTime) {
-                    document.getElementById('timerSection').style.display = 'flex';
-                    document.getElementById('mainGridArea').style.display = 'none';
-                    
-                    document.getElementById('timerMessage').innerHTML = `Portal ujian belum dibuka.<br>Jadwal akses: <strong>${safeBuka}</strong> s.d. <strong>${safeTutup}</strong>.`;
-                    
-                    const distance = targetTime - now;
-                    
-                    container.innerHTML = `
-                        <div class="countdown-wrapper">
-                            <div class="cd-box"><div class="cd-value" id="cdHari">00</div><div class="cd-label">Hari</div></div>
-                            <div class="cd-colon">:</div>
-                            <div class="cd-box"><div class="cd-value" id="cdJam">00</div><div class="cd-label">Jam</div></div>
-                            <div class="cd-colon">:</div>
-                            <div class="cd-box"><div class="cd-value" id="cdMenit">00</div><div class="cd-label">Menit</div></div>
-                            <div class="cd-colon">:</div>
-                            <div class="cd-box"><div class="cd-value" id="cdDetik">00</div><div class="cd-label">Detik</div></div>
-                        </div>
-                    `;
-
-                    const d = Math.floor(distance / (1000 * 60 * 60 * 24));
-                    const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                    const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                    const s = Math.floor((distance % (1000 * 60)) / 1000);
-                    
-                    document.getElementById('cdHari').innerText = d.toString().padStart(2, '0');
-                    document.getElementById('cdJam').innerText = h.toString().padStart(2, '0');
-                    document.getElementById('cdMenit').innerText = m.toString().padStart(2, '0');
-                    document.getElementById('cdDetik').innerText = s.toString().padStart(2, '0');
-                } 
-                else if (now >= targetTime && now <= endTime) {
-                    if(countdownInterval) clearInterval(countdownInterval);
-                    
-                    if(document.getElementById('timerSection').style.display !== 'none') {
-                        container.innerHTML = `
-                            <button onclick="location.reload()" class="btn-reload">
-                                <i class="fas fa-sync-alt"></i> Portal Telah Dibuka! Klik Untuk Muat Ulang
-                            </button>
-                        `;
-                    } else {
-                        tampilkanPortalUjian();
-                    }
-                } 
-                else {
-                    if(countdownInterval) clearInterval(countdownInterval);
-                    document.getElementById('timerSection').style.display = 'flex';
-                    document.getElementById('mainGridArea').style.display = 'none';
-                    
-                    document.getElementById('timerMessage').innerHTML = `Mohon maaf, portal telah ditutup.<br>Periode akses: <strong>${safeBuka}</strong> s.d. <strong>${safeTutup}</strong>.`;
-                    
-                    container.innerHTML = `
-                        <div class="badge-closed">
-                            <i class="fas fa-ban"></i> Portal Ujian Telah Ditutup
-                        </div>
-                    `;
-                }
-            }
-
-            update();
-            countdownInterval = setInterval(update, 1000);
-            
-            const currentNow = new Date().getTime();
-            if (currentNow >= targetTime && currentNow <= endTime) {
-                 document.getElementById('timerSection').style.display = 'none';
-                 tampilkanPortalUjian();
-            }
-        }
-
-        // =====================================
-        // FUNGSI MEMUAT DATA TABEL UJIAN DENGAN CACHE
-        // =====================================
-        function tampilkanPortalUjian() {
-            document.getElementById('mainGridArea').style.display = 'grid';
-            
-            if(isDataFetched) return;
-            isDataFetched = true;
-
-            const cachedResult = getCachedData(KEY_EXAM_CACHE);
-
-            if (cachedResult) {
-                handleExamDataResult(cachedResult);
-            } else {
-                document.getElementById("loading").style.display = "block";
-                fetch(`${API_URL}?action=ambilSemuaDataUjian&t=${new Date().getTime()}`, { method: "GET", redirect: "follow", cache: "no-store" })
-                    .then(response => response.json())
-                    .then(result => {
-                        if(result.status === "success" && result.data) {
-                            setCachedData(KEY_EXAM_CACHE, result);
-                        } else if (Array.isArray(result)) {
-                            setCachedData(KEY_EXAM_CACHE, { status: "success", data: result });
-                        }
-                        handleExamDataResult(result);
-                    })
-                    .catch(error => {
-                        document.getElementById("loading").innerHTML = "Terjadi kesalahan jaringan saat mengambil jadwal ujian.";
-                    });
-            }
-        }
-
-        function handleExamDataResult(result) {
-            if(result.status === "success" && result.data) {
-                globalDataUjian = urutkanDataUjian(result.data);
-                susunTabel(globalDataUjian, false); 
-            } else {
-                if (Array.isArray(result)) {
-                    globalDataUjian = urutkanDataUjian(result);
-                    susunTabel(globalDataUjian, false); 
-                } else {
-                    document.getElementById("loading").innerHTML = "Gagal memuat jadwal ujian.";
-                }
-            }
-        }
-
-        // Urutkan berdasarkan: 1. Nomor Semester -> 2. Nama Program Studi -> 3. Nama Mata Kuliah
-        function urutkanDataUjian(data) {
-            let dataTersaring = data.filter(function(row) {
-                let linkUts = (row[9] || "").toString().trim();
-                let linkUas = (row[10] || "").toString().trim();
-                return (linkUts !== "" && linkUts !== "#N/A") || (linkUas !== "" && linkUas !== "#N/A");
-            });
-
-            return dataTersaring.sort(function(a, b) {
-                let semesterA = (a[4] || "").toString();
-                let semesterB = (b[4] || "").toString();
-                
-                let numA = parseInt((semesterA.match(/\d+/) || ["99"])[0], 10);
-                let numB = parseInt((semesterB.match(/\d+/) || ["99"])[0], 10);
-                
-                if (numA !== numB) {
-                    return numA - numB;
-                }
-
-                let prodiA = (a[7] || "").toString().trim().toLowerCase();
-                let prodiB = (b[7] || "").toString().trim().toLowerCase();
-                if (prodiA < prodiB) return -1;
-                if (prodiA > prodiB) return 1;
-                
-                let matkulA = (a[2] || "").toString().toLowerCase();
-                let matkulB = (b[2] || "").toString().toLowerCase();
-                if (matkulA < matkulB) return -1;
-                if (matkulA > matkulB) return 1;
-                
-                return 0;
-            });
-        }
-
-        function filterTableClient() {
-            let kataKunci = document.getElementById("searchInput").value.toLowerCase().trim();
-            
-            if (kataKunci === "") {
-                susunTabel(globalDataUjian, false);
-                return;
-            }
-
-            let hasilFilter = globalDataUjian.filter(function(row) {
-                let matkul = row[2] ? row[2].toString().toLowerCase() : "";
-                let dosen = row[5] ? row[5].toString().toLowerCase() : "";
-                let prodi = row[7] ? row[7].toString().toLowerCase() : "";
-                return matkul.includes(kataKunci) || dosen.includes(kataKunci) || prodi.includes(kataKunci);
-            });
-
-            susunTabel(hasilFilter, true);
-        }
-
-        function toggleSemester(headerElement) {
-            const card = headerElement.parentElement;
-            card.classList.toggle("active");
-        }
-
-        function susunTabel(dataArray, isSearch = false) {
-            let container = document.getElementById("semesterContainer");
-            let emptyState = document.getElementById("emptyState");
-            let loadingText = document.getElementById("loading");
-
-            loadingText.style.display = "none";
-            container.innerHTML = ""; 
-
-            if (!dataArray || dataArray.length === 0) {
-                emptyState.style.display = "block";
-                return;
-            }
-
-            emptyState.style.display = "none";
-
-            // Kelompokkan data berdasarkan Semester & Program Studi secara terpisah
-            let grupKartu = {};
-            dataArray.forEach(function(row) {
-                let semRaw = row[4] ? row[4].toString().trim() : "Lainnya";
-                let matchNum = semRaw.match(/\d+/);
-                let labelSemester = matchNum ? `Semester ${matchNum[0]}` : (semRaw.toLowerCase().includes("semester") ? semRaw : `Semester ${semRaw}`);
-                
-                let prodiRaw = row[7] ? row[7].toString().trim() : "Program Studi Umum";
-                let keyGrup = `${labelSemester}___${prodiRaw}`;
-                
-                if (!grupKartu[keyGrup]) {
-                    grupKartu[keyGrup] = {
-                        semester: labelSemester,
-                        prodi: prodiRaw,
-                        items: []
-                    };
-                }
-                grupKartu[keyGrup].items.push(row);
-            });
-
-            let htmlCards = "";
-            Object.keys(grupKartu).forEach(function(keyGrup) {
-                let grup = grupKartu[keyGrup];
-                let daftarMatkul = grup.items;
-                let activeClass = isSearch ? "active" : "";
-
-                // Bedakan tema warna antara Ahwal Al-Syakhshiyyah (theme-as) dan Pendidikan Bahasa Arab (theme-pba)
-                let isAhwal = grup.prodi.toLowerCase().includes("ahwal");
-                let themeClass = isAhwal ? "theme-as" : "theme-pba";
-                let prodiColor = isAhwal ? "#734C12" : "#68131A";
-
-                let rowsHTML = "";
-                daftarMatkul.forEach(function(row) {
-                    let matkul = escapeHTML(row[2] ? row[2].toString() : "-");
-                    let dosen = escapeHTML(row[5] ? row[5].toString() : "-");
-                    let prodi = escapeHTML(row[7] ? row[7].toString() : "-");
-                    let linkUTS = row[9] ? row[9].toString().trim() : "";
-                    let linkUAS = row[10] ? row[10].toString().trim() : "";
-
-                    let btnUTS = (linkUTS !== "" && linkUTS !== "#N/A")
-                        ? `<a href="${escapeHTML(linkUTS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UTS</a>`
-                        : `<span class="btn-disabled">UTS Belum Ada</span>`;
-                    let btnUAS = (linkUAS !== "" && linkUAS !== "#N/A")
-                        ? `<a href="${escapeHTML(linkUAS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UAS</a>`
-                        : `<span class="btn-disabled">UAS Belum Ada</span>`;
-
-                    rowsHTML += `
-                        <tr>
-                            <td class="col-matkul">
-                                <div class="matkul-name">${matkul}</div>
-                                <div class="mobile-meta">
-                                    <div class="mobile-prodi">${prodi}</div>
-                                    <div class="mobile-dosen">${dosen}</div>
-                                </div>
-                            </td>
-                            <td class="col-prodi-dosen">
-                                <span style="color:${prodiColor}; font-size:13px; font-weight:700;">${prodi}</span><br>
-                                <span style="font-size:13px; color:#574E4B; display: inline-block; margin-top: 2px;">${dosen}</span>
-                            </td>
-                            <td class="col-aksi">
-                                <div class="btn-wrapper">${btnUTS} ${btnUAS}</div>
-                            </td>
-                        </tr>
-                    `;
-                });
-
-                htmlCards += `
-                    <div class="semester-card ${themeClass} ${activeClass}">
-                        <div class="semester-header" onclick="toggleSemester(this)">
-                            <div class="semester-left">
-                                <div class="semester-grad-icon">
-                                    <i class="fas fa-graduation-cap"></i>
-                                </div>
-                                <span class="semester-pill">${escapeHTML(grup.semester)}</span>
-                                <span class="semester-divider"></span>
-                                <h3 class="prodi-title">${escapeHTML(grup.prodi)}</h3>
-                            </div>
-                            <div class="semester-right">
-                                <span class="matkul-count-badge">${daftarMatkul.length} Mata Kuliah</span>
-                                <i class="fas fa-chevron-down semester-icon"></i>
-                            </div>
-                        </div>
-                        <div class="semester-body">
-                            <div class="table-responsive">
-                                <table class="semester-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Mata Kuliah</th>
-                                            <th>Program Studi &amp; Dosen</th>
-                                            <th>Link Pengerjaan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        ${rowsHTML}
-                                    </tbody>
-                                </table>
-                            </div>
+            </div>
+            <div class="body">
+                <div class="identity">
+                    <div class="field">
+                        <label for="inpNama">الاسم الكامل</label>
+                        <div class="suggest-wrap">
+                            <input id="inpNama" type="text" autocomplete="off" placeholder="اكتب اسمك الكامل" maxlength="160">
+                            <div id="saranPeserta" class="suggest hidden" role="listbox" aria-label="الأسماء المقترحة"></div>
                         </div>
                     </div>
-                `;
+                    <div class="field">
+                        <label for="inpId">رقم التسجيل</label>
+                        <input id="inpId" type="text" readonly aria-readonly="true">
+                    </div>
+                    <div class="field">
+                        <label for="inpNim">رقم القيد</label>
+                        <input id="inpNim" type="text" inputmode="numeric" autocomplete="off" placeholder="رقم القيد الجامعي" maxlength="60">
+                    </div>
+                    <div class="field">
+                        <label for="inpSemester">الفصل الدراسي / المستوى</label>
+                        <input id="inpSemester" type="text" inputmode="numeric" autocomplete="off" placeholder="مثال: 3" maxlength="40">
+                    </div>
+                </div>
+
+                <p class="instruction" id="mcHint">
+                    اكتب اسمك الكامل ثم اختر اسمك من القائمة المقترحة،
+                    ليظهر رقم التسجيل ثم تظهر الأسئلة.
+                </p>
+
+                <div id="areaSandi" class="sandi-card hidden">
+                    <div class="sandi-icon"><i class="fa-solid fa-lock"></i></div>
+                    <h3 class="sandi-title">أدخل كلمة السر لفتح الأسئلة</h3>
+                    <div class="sandi-row">
+                        <input id="inpSandi" type="password" autocomplete="off" placeholder="كلمة السر" maxlength="100" aria-label="كلمة السر">
+                        <button class="primary" id="btnBukaSoal" type="button">
+                            <i class="fa-solid fa-lock-open"></i> <span id="btnBukaSoalText">دخول</span>
+                        </button>
+                    </div>
+                    <div class="alert" id="sandiAlert" role="alert"></div>
+                </div>
+
+                <div id="areaSoal" class="hidden">
+                    <p class="instruction">
+                        اختر الإجابة الصحيحة لكل سؤال من الأسئلة الآتية.
+                    </p>
+
+                    <div id="soalList"></div>
+
+                    <div class="alert" id="mcAlert" role="alert"></div>
+
+                    <div class="mc-bar">
+                        <span class="mc-count" id="mcCountText">تمت الإجابة على 0 من 0</span>
+                        <button class="primary" id="btnKirimPg" type="button" disabled>
+                            <i class="fa-solid fa-paper-plane"></i> <span id="btnKirimPgText">إرسال الإجابات</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUKSES -->
+        <section id="stateSuccess" class="success-box hidden">
+            <div class="check"><i class="fa-solid fa-check"></i></div>
+            <h2>تم إرسال اختبارك بنجاح</h2>
+            <p id="successText">شكراً لك، لقد تم حفظ إجابات الاختبار بنجاح.</p>
+            <div class="success-meta" id="successMeta"></div>
+            <p style="margin-top:18px;font-size:14px">يمكنك إغلاق هذه الصفحة الآن.</p>
+        </section>
+    </main>
+
+    <footer>Dataku · Abdul Hakim, S.H., M.A.</footer>
+</div>
+
+<script src="/pengunjung.js" defer></script>
+<script>
+(function () {
+    'use strict';
+
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwPmvYCEVUPlS84LPQKbniAO-KVxVcP2Nx5V_6LT9kOG-3d8pMVZnNdli1FdffIfEB4/exec';
+    const REFRESH_MS = 60000;
+
+    const $ = function (id) { return document.getElementById(id); };
+    const el = {
+        loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
+        mc: $('stateMc'), success: $('stateSuccess'),
+        errorText: $('errorText'), btnReload: $('btnReload'),
+        mJudul: $('mJudul'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
+        inpNama: $('inpNama'), inpId: $('inpId'), inpNim: $('inpNim'), inpSemester: $('inpSemester'),
+        saran: $('saranPeserta'),
+        areaSoal: $('areaSoal'), mcHint: $('mcHint'),
+        areaSandi: $('areaSandi'), inpSandi: $('inpSandi'), btnBukaSoal: $('btnBukaSoal'),
+        btnBukaSoalText: $('btnBukaSoalText'), sandiAlert: $('sandiAlert'),
+        soalList: $('soalList'), mcAlert: $('mcAlert'), mcCountText: $('mcCountText'),
+        btnKirimPg: $('btnKirimPg'), btnKirimPgText: $('btnKirimPgText'),
+        successText: $('successText'), successMeta: $('successMeta')
+    };
+
+    let cfg = null;
+    let soal = [];
+    let jawaban = {};            // { no: 'A' }
+    let totalPoin = 0;
+    let selesai = false;
+    let terkirimPg = false;
+    let tiket = '';               // tiket sesi dari bukaSoal (wajib untuk kirimPg)
+    let soalTerbuka = false;      // sandi sudah benar & soal sudah dimuat
+    let sedangBukaSoal = false;
+    let saranTimer = null;
+    const cacheSaran = new Map();   // kueri (lowercase) → hasil saran
+    let pemanasanPeserta = false;   // panggilan pemanas cache server (sekali per halaman)
+
+    // status pengiriman
+    let sedangKirimPg = false;
+    let mcMulai = 0;
+
+    // ====== UTIL ======
+    function esc(teks) {
+        return String(teks === undefined || teks === null ? '' : teks).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function tampilkan(nama) {
+        ['loading', 'error', 'closed', 'mc', 'success'].forEach(function (k) {
+            el[k].classList.toggle('hidden', k !== nama);
+        });
+    }
+
+    function tampilAlert(box, pesan, jenis) {
+        box.className = 'alert show ' + (jenis || 'info');
+        box.innerHTML = '<i class="fa-solid ' +
+            (jenis === 'error' ? 'fa-circle-exclamation' : jenis === 'success' ? 'fa-circle-check' : 'fa-circle-info') +
+            '"></i><span>' + esc(pesan) + '</span>';
+    }
+
+    function sembunyiAlert(box) {
+        box.className = 'alert';
+        box.innerHTML = '';
+    }
+
+    function keTutup() {
+        tampilkan('closed');
+    }
+
+    function hitungKata(teks) {
+        if (!teks) return 0;
+        const bersih = String(teks)
+            .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+            .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ');
+        const kata = bersih.match(/[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]+/g);
+        return kata ? kata.length : 0;
+    }
+
+    // ====== MUAT INFO & SOAL ======
+    function muatAwal() {
+        tampilkan('loading');
+        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (info) {
+                if (!info || info.status !== 'success') throw new Error('info');
+                if (!info.bolehMulai) { keTutup(info.alasan); return; }
+
+                cfg = info;
+                soal = [];
+                jawaban = {};
+                soalTerbuka = false;
+                tiket = '';
+
+                document.title = (info.namaUjian || 'الاختبار') + ' | Dataku';
+                el.mJudul.textContent = info.namaUjian || 'الاختبار';
+                totalPoin = Number(info.totalPoin) || 0;
+                el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + (Number(info.jumlahSoal) || 0);
+                el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
+
+                tampilkan('mc');
+                perbaruiTampilanSoal(false);
+                perbaruiMc();
+                // pemanas cache daftar peserta di server (sekali per halaman, tidak menunggu)
+                if (!pemanasanPeserta) {
+                    pemanasanPeserta = true;
+                    fetch(API_URL + '?action=cariPeserta&q=aaa&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).catch(function () {});
+                }
+            }).catch(function () {
+                el.errorText.textContent = 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+                tampilkan('error');
             });
-            
-            container.innerHTML = htmlCards;
+    }
+
+    function renderSoal() {
+        let html = '';
+        let teksSebelumnya = null;
+        const huruf = ['A', 'B', 'C', 'D'];
+        const hurufArab = { A: 'أ', B: 'ب', C: 'ج', D: 'د' };
+
+        soal.forEach(function (s) {
+            const teks = String(s.teks || '').trim();
+            if (teks !== teksSebelumnya) {
+                if (teks) html += '<div class="passage" lang="ar" dir="rtl">' + esc(teks) + '</div>';
+                teksSebelumnya = teks;
+            }
+            html += '<article class="q-card" id="q-' + esc(s.no) + '" data-no="' + esc(s.no) + '">' +
+                '<div class="q-head">' +
+                    '<span class="q-no">' + esc(s.no) + '</span>' +
+                    '<div class="q-text" lang="ar" dir="rtl">' + esc(s.pertanyaan) + '</div>' +
+                '</div>' +
+                '<div class="options">';
+            huruf.forEach(function (h) {
+                const isi = (s.opsi && s.opsi[h]) ? s.opsi[h] : '';
+                html += '<label class="opt">' +
+                    '<input type="radio" name="q_' + esc(s.no) + '" value="' + h + '" data-no="' + esc(s.no) + '">' +
+                    '<span class="opt-body">' +
+                        '<span class="opt-letter">' + hurufArab[h] + '</span>' +
+                        '<span class="opt-text" lang="ar" dir="rtl">' + esc(isi) + '</span>' +
+                    '</span>' +
+                '</label>';
+            });
+            html += '</div></article>';
+        });
+        el.soalList.innerHTML = html;
+        perbaruiTampilanSoal(false);
+    }
+
+    // Soal hanya tampil setelah رقم التسجيل muncul DAN sandi benar
+    function perbaruiTampilanSoal(gulir) {
+        const adaId = el.inpId.value.trim() !== '';
+        const soalSiap = adaId && soalTerbuka && soal.length > 0;
+        el.areaSandi.classList.toggle('hidden', !adaId || soalSiap);
+        el.areaSoal.classList.toggle('hidden', !soalSiap);
+        el.mcHint.classList.toggle('hidden', adaId);
+        if (soalSiap && gulir) {
+            setTimeout(function () {
+                el.areaSoal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 80);
+        } else if (adaId && !soalSiap && gulir) {
+            setTimeout(function () {
+                el.areaSandi.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.inpSandi.focus();
+            }, 80);
         }
-    </script>
-    <script src="/pengunjung.js" defer></script>
+    }
+
+    el.soalList.addEventListener('change', function (ev) {
+        const t = ev.target;
+        if (!t || t.type !== 'radio') return;
+        const no = t.getAttribute('data-no');
+        if (!no) return;
+        jawaban[no] = t.value;
+        const kartu = document.getElementById('q-' + no);
+        if (kartu) kartu.classList.add('answered');
+        sembunyiAlert(el.mcAlert);
+        perbaruiMc();
+    });
+
+    function identitasMcLengkap() {
+        return el.inpNama.value.trim() !== '' && el.inpId.value.trim() !== '' &&
+               el.inpNim.value.trim() !== '' && el.inpSemester.value.trim() !== '';
+    }
+
+    // ====== SARAN NAMA PESERTA (mulai 1 huruf → muncul nama yang sesuai) ======
+
+    function tutupSaran() {
+        el.saran.classList.add('hidden');
+        el.saran.innerHTML = '';
+    }
+
+    function pilihPeserta(nama, id) {
+        el.inpNama.value = nama;
+        el.inpId.value = id;
+        tutupSaran();
+        sembunyiAlert(el.mcAlert);
+        sembunyiAlert(el.sandiAlert);
+        el.inpSandi.value = '';
+        perbaruiTampilanSoal(true);
+        perbaruiMc();
+    }
+
+    // ====== GERBANG SANDI SOAL ======
+    function bukaSoal() {
+        if (sedangBukaSoal) return;
+        const sandi = el.inpSandi.value;
+        if (sandi.trim() === '') {
+            tampilAlert(el.sandiAlert, 'كلمة السر مطلوبة.', 'error');
+            return;
+        }
+        sedangBukaSoal = true;
+        el.btnBukaSoal.disabled = true;
+        el.btnBukaSoalText.textContent = 'جارٍ التحقق…';
+        el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-circle-notch fa-spin';
+        sembunyiAlert(el.sandiAlert);
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'bukaSoal', sandi: sandi }),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            sedangBukaSoal = false;
+            el.btnBukaSoal.disabled = false;
+            el.btnBukaSoalText.textContent = 'دخول';
+            el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-lock-open';
+            if (res && res.status === 'success') {
+                tiket = res.tiket || '';
+                soal = res.soal || [];
+                if (!soal.length) {
+                    tampilAlert(el.sandiAlert, 'لا توجد أسئلة.', 'error');
+                    return;
+                }
+                totalPoin = soal.reduce(function (a, s) { return a + (Number(s.poin) || 1); }, 0);
+                el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + soal.length;
+                el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
+                renderSoal();
+                jawaban = {};
+                perbaruiMc();
+                soalTerbuka = true;
+                mcMulai = Date.now();
+                el.inpSandi.value = '';
+                perbaruiTampilanSoal(true);
+                return;
+            }
+            if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
+            tampilAlert(el.sandiAlert, (res && res.message) || 'كلمة السر غير صحيحة.', 'error');
+            el.inpSandi.select();
+        }).catch(function () {
+            sedangBukaSoal = false;
+            el.btnBukaSoal.disabled = false;
+            el.btnBukaSoalText.textContent = 'دخول';
+            el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-lock-open';
+            tampilAlert(el.sandiAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+        });
+    }
+
+    el.btnBukaSoal.addEventListener('click', bukaSoal);
+    el.inpSandi.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); bukaSoal(); }
+    });
+
+    function jadwalkanCariPeserta() {
+        if (saranTimer) clearTimeout(saranTimer);
+        const q = el.inpNama.value.trim();
+        if (q === '') { tutupSaran(); return; }
+        const kunci = q.toLowerCase();
+        if (cacheSaran.has(kunci)) {
+            tampilkanSaran(cacheSaran.get(kunci));
+            return;
+        }
+        tampilkanMemuatSaran();
+        saranTimer = setTimeout(function () { saranTimer = null; cariPeserta(q); }, 120);
+    }
+
+    function tampilkanMemuatSaran() {
+        el.saran.innerHTML = '<div class="suggest-empty">جارٍ البحث…</div>';
+        el.saran.classList.remove('hidden');
+    }
+
+    function tampilkanSaran(hasil) {
+        if (!hasil.length) {
+            el.saran.innerHTML = '<div class="suggest-empty">لا توجد نتائج مطابقة</div>';
+            el.saran.classList.remove('hidden');
+            return;
+        }
+        el.saran.innerHTML = hasil.map(function (p) {
+            return '<div class="suggest-item" role="option" data-arab="' + esc(p.arab) + '" data-id="' + esc(p.id) + '">' +
+                '<span class="suggest-main">' + esc(p.latin) + '</span>' +
+                '<span class="suggest-sub" lang="ar" dir="rtl">' + esc(p.arab) + '</span>' +
+                '</div>';
+        }).join('');
+        el.saran.classList.remove('hidden');
+    }
+
+    function cariPeserta(q) {
+        const kunci = q.toLowerCase();
+        fetch(API_URL + '?action=cariPeserta&q=' + encodeURIComponent(q) + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                const hasil = (res && res.status === 'success' && Array.isArray(res.hasil)) ? res.hasil : [];
+                cacheSaran.set(kunci, hasil);
+                if (el.inpNama.value.trim().toLowerCase() !== kunci) return; // input sudah berubah
+                tampilkanSaran(hasil);
+            })
+            .catch(function () { tutupSaran(); });
+    }
+
+    el.saran.addEventListener('pointerdown', function (ev) {
+        const item = ev.target.closest ? ev.target.closest('.suggest-item') : null;
+        if (!item) return;
+        ev.preventDefault();
+        pilihPeserta(item.getAttribute('data-arab'), item.getAttribute('data-id'));
+    });
+
+    el.inpNama.addEventListener('input', function () {
+        // Nama diubah manual → kosongkan رقم التسجيل dan tutup kembali soal sampai memilih nama & sandi lagi
+        el.inpId.value = '';
+        sembunyiAlert(el.mcAlert);
+        sembunyiAlert(el.sandiAlert);
+        if (soalTerbuka || tiket) {
+            soalTerbuka = false;
+            tiket = '';
+            jawaban = {};
+            perbaruiKataSoalReset();
+        }
+        perbaruiTampilanSoal(false);
+        perbaruiMc();
+        jadwalkanCariPeserta();
+    });
+
+    function perbaruiKataSoalReset() {
+        if (soal.length) renderSoal();
+    }
+    el.inpNama.addEventListener('blur', function () {
+        setTimeout(tutupSaran, 180);
+    });
+    el.inpId.addEventListener('input', function () { sembunyiAlert(el.mcAlert); perbaruiTampilanSoal(false); perbaruiMc(); });
+    [el.inpNim, el.inpSemester].forEach(function (inp) {
+        inp.addEventListener('input', function () { sembunyiAlert(el.mcAlert); perbaruiMc(); });
+    });
+
+    function jumlahTerjawab() {
+        let n = 0;
+        soal.forEach(function (s) { if (jawaban[s.no]) n++; });
+        return n;
+    }
+
+    function perbaruiMc() {
+        const terjawab = jumlahTerjawab();
+        el.mcCountText.textContent = 'تمت الإجابة على ' + terjawab + ' من ' + soal.length;
+        const siap = !sedangKirimPg && terjawab === soal.length && identitasMcLengkap();
+        el.btnKirimPg.disabled = !siap;
+        if (sedangKirimPg) {
+            el.btnKirimPgText.textContent = 'جارٍ الإرسال…';
+            el.btnKirimPg.querySelector('i').className = 'fa-solid fa-circle-notch fa-spin';
+        } else {
+            el.btnKirimPgText.textContent = 'إرسال الإجابات';
+            el.btnKirimPg.querySelector('i').className = 'fa-solid fa-paper-plane';
+        }
+    }
+
+
+
+    function kirimPg() {
+        if (sedangKirimPg || terkirimPg || !cfg) return;
+        if (!identitasMcLengkap()) {
+            tampilAlert(el.mcAlert, 'يجب إدخال الاسم الكامل ورقم التسجيل ورقم القيد والفصل الدراسي.', 'error');
+            return;
+        }
+        let belum = [];
+        soal.forEach(function (s) { if (!jawaban[s.no]) belum.push(String(s.no)); });
+        if (belum.length) {
+            tampilAlert(el.mcAlert, 'يجب الإجابة على جميع الأسئلة. الأسئلة الناقصة: ' + belum.join('، '), 'error');
+            const pertama = document.getElementById('q-' + belum[0]);
+            if (pertama) pertama.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+        sembunyiAlert(el.mcAlert);
+        sedangKirimPg = true;
+        perbaruiMc();
+
+        const payload = {
+            action: 'kirimPg',
+            nama: el.inpNama.value.trim(),
+            noPendaftaran: el.inpId.value.trim(),
+            nim: el.inpNim.value.trim(),
+            semester: el.inpSemester.value.trim(),
+            tiket: tiket,
+            jawaban: jawaban,
+            meta: { durasiDetik: Math.round((Date.now() - mcMulai) / 1000) }
+        };
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            sedangKirimPg = false;
+            perbaruiMc();
+            if (res && res.status === 'success') {
+                terkirimPg = true;
+                tampilkanSukses(res);
+                return;
+            }
+            if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
+            if (res && res.code === 'SANDI') {
+                // sesi/tiket kedaluwarsa → minta sandi lagi
+                tiket = '';
+                soalTerbuka = false;
+                perbaruiTampilanSoal(true);
+                tampilAlert(el.sandiAlert, res.message || 'انتهت الجلسة، يرجى إدخال كلمة السر مرة أخرى.', 'error');
+                return;
+            }
+            tampilAlert(el.mcAlert, (res && res.message) || 'تعذّر إرسال الإجابات. حاول مرة أخرى.', 'error');
+        }).catch(function () {
+            sedangKirimPg = false;
+            perbaruiMc();
+            tampilAlert(el.mcAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+        });
+    }
+
+    el.btnKirimPg.addEventListener('click', kirimPg);
+
+    function tampilkanSukses(res) {
+        tampilkan('success');
+        [el.inpNama, el.inpId, el.inpNim, el.inpSemester, el.inpSandi, el.btnBukaSoal].forEach(function (i) { i.disabled = true; });
+        el.successText.textContent = 'شكراً لك، ' + el.inpNama.value.trim() + '. لقد تم حفظ إجابات الاختبار بنجاح.';
+        el.successMeta.innerHTML = '';
+        const items = [];
+        items.push('رقم التسجيل: ' + el.inpId.value.trim());
+        items.push('الاسم: ' + el.inpNama.value.trim());
+        items.push('رقم القيد: ' + el.inpNim.value.trim());
+        items.push('الفصل الدراسي: ' + el.inpSemester.value.trim());
+        items.forEach(function (t) {
+            const s = document.createElement('span');
+            s.textContent = t;
+            el.successMeta.appendChild(s);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    el.btnReload.addEventListener('click', muatAwal);
+
+    // ====== Cek berkala: kalau admin menutup ujian ======
+    setInterval(function () {
+        if (selesai) return;
+        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (info) {
+                if (info && info.status === 'success' && info.statusUjian === 'TUTUP' && !selesai) {
+                    keTutup(info.alasan || 'الاختبار مغلق حالياً.');
+                }
+            })
+            .catch(function () { /* coba lagi nanti */ });
+    }, REFRESH_MS);
+
+    // Peringatan bila halaman ditutup sebelum selesai
+    window.addEventListener('beforeunload', function (ev) {
+        if (selesai) return;
+        const adaProgres = Object.keys(jawaban).length > 0 || el.inpNama.value.trim() !== '';
+        if (adaProgres || terkirimPg) {
+            ev.preventDefault();
+            ev.returnValue = '';
+        }
+    });
+
+    muatAwal();
+})();
+</script>
 </body>
 </html>

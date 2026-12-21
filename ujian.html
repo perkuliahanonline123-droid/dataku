@@ -383,18 +383,19 @@
             .opt-text { font-size: 19px; }
             .passage { font-size: 18px; padding: 14px 14px; }
             .submit-row button.primary { width: 100%; }
-            /* badge hero di HP: tersusun rapi (Batas satu baris penuh, Sisa di kiri, badge Arab di kanan) */
+            /* badge hero di HP: 4 baris penuh yang sejajar & rapi */
             .badges { flex-direction: column; align-items: stretch; gap: 8px; }
-            .badges-kiri { width: 100%; gap: 8px; }
-            .badges-kiri .badge {
-                font-size: 12px; padding: 7px 11px; line-height: 1.45;
-                align-items: flex-start; white-space: normal; max-width: 100%;
+            .badges-kiri, .badges-kanan {
+                display: flex; flex-direction: column; gap: 8px;
+                width: 100%; margin-left: 0; flex-wrap: nowrap;
             }
-            .badges-kiri .badge i { margin-top: 2px; }
-            .badges-kiri #mBadgeBatas { flex: 1 1 100%; }
-            .badges-kiri #mBadgeSisa { flex: 0 0 auto; }
-            .badges-kanan { width: 100%; margin-left: 0; justify-content: flex-start; gap: 8px; }
-            .badges-kanan .badge { font-size: 12.5px; padding: 7px 11px; }
+            .badges .badge {
+                width: 100%; justify-content: flex-start; border-radius: 12px;
+                padding: 9px 12px; font-size: 12.5px; line-height: 1.4;
+                white-space: nowrap; overflow: hidden; box-sizing: border-box;
+            }
+            .badges .badge i { flex: 0 0 auto; margin-top: 0; }
+            .badges .badge span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         }
     </style>
 </head>
@@ -530,6 +531,8 @@
     let timerBukaSoal = null;
     let timerSisa = null;
     let batasSelesaiMs = 0;
+    let infoJadwalTerakhir = null;
+    const layarHp = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
     const TEKS_HINT = 'اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي لتظهر الأسئلة.';
     let saranTimer = null;
     const cacheSaran = new Map();   // kueri (lowercase) → hasil saran
@@ -597,14 +600,20 @@
         }
     }
 
+    function teksBatasWaktu(info) {
+        if (layarHp && layarHp.matches && info.selesaiSingkat) return info.selesaiSingkat;
+        return info.selesaiTeks || info.selesai || '';
+    }
+
     function aturJadwalBadge(info) {
+        infoJadwalTerakhir = info;
         if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
         batasSelesaiMs = 0;
         const iso = info && info.selesaiISO ? info.selesaiISO : '';
         const t = iso ? new Date(iso).getTime() : NaN;
         if (!isNaN(t)) {
             batasSelesaiMs = t;
-            el.mBadgeBatas.querySelector('span').textContent = 'Batas: ' + (info.selesaiTeks || info.selesai || '');
+            el.mBadgeBatas.querySelector('span').textContent = 'Batas: ' + teksBatasWaktu(info);
             el.mBadgeBatas.classList.remove('hidden');
             el.mBadgeSisa.classList.remove('hidden');
             perbaruiSisaWaktu();
@@ -613,6 +622,16 @@
             el.mBadgeBatas.classList.add('hidden');
             el.mBadgeSisa.classList.add('hidden');
         }
+    }
+
+    if (layarHp) {
+        const ubahLayar = function () {
+            if (infoJadwalTerakhir && batasSelesaiMs) {
+                el.mBadgeBatas.querySelector('span').textContent = 'Batas: ' + teksBatasWaktu(infoJadwalTerakhir);
+            }
+        };
+        if (layarHp.addEventListener) layarHp.addEventListener('change', ubahLayar);
+        else if (layarHp.addListener) layarHp.addListener(ubahLayar);
     }
 
     function hitungKata(teks) {

@@ -376,6 +376,7 @@ function infoPublik_() {
     selesaiISO: selesaiDate ? selesaiDate.toISOString() : '',
     mulaiTeks: mulaiDate ? formatTanggalIndo_(mulaiDate) : '',
     selesaiTeks: selesaiDate ? formatTanggalIndo_(selesaiDate) : '',
+    selesaiSingkat: selesaiDate ? formatTanggalSingkat_(selesaiDate) : '',
     alasan: admin.status === 'TUTUP' ? (admin.alasan || 'الاختبار مغلق حالياً.') : (soal.length === 0 ? 'لا توجد أسئلة.' : ''),
     waktuServer: new Date().toISOString(),
   };
@@ -576,6 +577,15 @@ function parseWaktu_(nilai) {
 }
 
 function pad2_(n) { return ('0' + n).slice(-2); }
+
+/** Contoh hasil: "Sen, 21 Des 2026 · 22.00 WIB" (untuk layar HP) */
+function formatTanggalSingkat_(tgl) {
+  const hari = ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const p = function (f) { return Utilities.formatDate(tgl, TZ, f); };
+  return hari[Number(p('u')) % 7] + ', ' + Number(p('d')) + ' ' + bulan[Number(p('M')) - 1] +
+    ' ' + p('yyyy') + ' · ' + p('HH.mm') + ' WIB';
+}
 
 /** Contoh hasil: "Senin, 21 Desember 2026 pukul 23.59 WIB" */
 function formatTanggalIndo_(tgl) {

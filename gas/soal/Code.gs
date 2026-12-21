@@ -8,7 +8,7 @@
  *
  *  Sheet:
  *   - "Soal"        : No. | Teks | Pertanyaan | Opsi A..D | Kunci Jawaban | Poin
- *   - "Admin"       : Kunci | Nilai | Keterangan  → Status (BUKA/TUTUP), NamaUjian
+ *   - "Admin"       : Kunci | Nilai | Keterangan  → Status, Mulai, Selesai (jadwal WIB), NamaUjian, teks hero
  *   - "Peserta Tes" : No. | No. Pendaftaran | الاسم الكامل | Nama Lengkap
  *   - "Jawaban"     : dibuat otomatis; 1 baris per peserta — merekam SEMUA jawaban (tanpa NIM)
  *
@@ -40,9 +40,14 @@ const ADMIN_TEKS = [
   ['LabelNilaiMaksimal',  'الدرجة الكاملة',               'Label badge nilai maksimal'],
 ];
 
+const ADMIN_JADWAL = [
+  ['Mulai',   '', 'Jadwal buka otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
+  ['Selesai', '', 'Jadwal tutup otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
+];
+
 const ADMIN_AWAL = [
   ['Status', 'BUKA', 'BUKA atau TUTUP — tutup untuk menghentikan pengerjaan soal'],
-].concat(ADMIN_TEKS);
+].concat(ADMIN_JADWAL, ADMIN_TEKS);
 
 const HEADER_JAWABAN = [
   'Waktu', 'No. Pendaftaran', 'Semester', 'الاسم الكامل', 'Nama Lengkap', 'Token',
@@ -244,7 +249,13 @@ function bacaAdmin_() {
       if (r[0]) peta[String(r[0]).trim()] = r[1];
     });
   }
-  // Tambahkan baris teks yang belum ada (untuk sheet Admin lama) + ambil nilainya
+  // Tambahkan baris jadwal / teks yang belum ada (untuk sheet Admin lama)
+  ADMIN_JADWAL.forEach(function (row) {
+    if (peta[row[0]] === undefined) {
+      shA.appendRow([row[0], row[1], row[2]]);
+      peta[row[0]] = row[1];
+    }
+  });
   const teks = {};
   ADMIN_TEKS.forEach(function (row) {
     const kunci = row[0], bawaan = row[1];
@@ -255,14 +266,34 @@ function bacaAdmin_() {
     const nilai = String(peta[kunci] === null || peta[kunci] === undefined ? '' : peta[kunci]).trim();
     teks[kunci] = nilai !== '' ? nilai : bawaan;
   });
-  const status = String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA';
+
+  // Status efektif: Status manual + jadwal Mulai/Selesai (WIB)
+  const statusManual = String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA';
+  const mulai = parseWaktu_(peta['Mulai']);
+  const selesai = parseWaktu_(peta['Selesai']);
+  const sekarang = new Date();
+  let status = statusManual;
+  let alasan = '';
+  if (statusManual === 'TUTUP') {
+    alasan = 'الاختبار مغلق حالياً.';
+  } else if (mulai && sekarang.getTime() < mulai.getTime()) {
+    status = 'TUTUP';
+    alasan = 'لم يبدأ الاختبار بعد.';
+  } else if (selesai && sekarang.getTime() > selesai.getTime()) {
+    status = 'TUTUP';
+    alasan = 'انتهى وقت الاختبار.';
+  }
+
   return {
     status: status,
     buka: status === 'BUKA',
+    alasan: alasan,
     namaUjian: teks['NamaUjian'],
     keteranganAtas: teks['KeteranganAtas'],
     labelJumlahSoal: teks['LabelJumlahSoal'],
     labelNilaiMaksimal: teks['LabelNilaiMaksimal'],
+    mulai: mulai ? Utilities.formatDate(mulai, TZ, 'yyyy-MM-dd HH:mm') : '',
+    selesai: selesai ? Utilities.formatDate(selesai, TZ, 'yyyy-MM-dd HH:mm') : '',
   };
 }
 
@@ -308,14 +339,16 @@ function infoPublik_() {
     bolehMulai: admin.buka && soal.length > 0,
     jumlahSoal: soal.length,
     totalPoin: soal.reduce(function (a, s) { return a + s.poin; }, 0),
-    alasan: admin.status === 'TUTUP' ? 'الاختبار مغلق حالياً.' : (soal.length === 0 ? 'لا توجد أسئلة.' : ''),
+    mulai: admin.mulai,
+    selesai: admin.selesai,
+    alasan: admin.status === 'TUTUP' ? (admin.alasan || 'الاختبار مغلق حالياً.') : (soal.length === 0 ? 'لا توجد أسئلة.' : ''),
     waktuServer: new Date().toISOString(),
   };
 }
 
 function ambilSoalPublik_() {
   const admin = bacaAdmin_();
-  if (!admin.buka) return { status: 'error', code: 'TUTUP', message: 'الاختبار مغلق حالياً.' };
+  if (!admin.buka) return { status: 'error', code: 'TUTUP', message: admin.alasan || 'الاختبار مغلق حالياً.' };
   const soal = bacaSoal_();
   return {
     status: 'success',
@@ -474,6 +507,24 @@ function adminUpdate_(body) {
   }
 
   if (body.status !== undefined)      set('Status', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
+  if (body.mulai !== undefined) {
+    const teksWaktu = String(body.mulai).trim();
+    if (teksWaktu === '') { set('Mulai', ''); }
+    else {
+      const dt = parseWaktu_(teksWaktu);
+      if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format Mulai harus YYYY-MM-DD HH:mm' };
+      set('Mulai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+    }
+  }
+  if (body.selesai !== undefined) {
+    const teksWaktu = String(body.selesai).trim();
+    if (teksWaktu === '') { set('Selesai', ''); }
+    else {
+      const dt = parseWaktu_(teksWaktu);
+      if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format Selesai harus YYYY-MM-DD HH:mm' };
+      set('Selesai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+    }
+  }
   if (body.namaUjian !== undefined)   set('NamaUjian', String(body.namaUjian).trim());
   if (body.keteranganAtas !== undefined)      set('KeteranganAtas', String(body.keteranganAtas).trim());
   if (body.labelJumlahSoal !== undefined)     set('LabelJumlahSoal', String(body.labelJumlahSoal).trim());
@@ -482,6 +533,20 @@ function adminUpdate_(body) {
 }
 
 /* ============================ UTILITAS ============================ */
+
+/** Baca waktu dari sel sheet (teks "YYYY-MM-DD HH:mm" atau objek Date) sebagai WIB. Null bila kosong/tidak valid. */
+function parseWaktu_(nilai) {
+  if (nilai === null || nilai === undefined || nilai === '') return null;
+  if (nilai instanceof Date) return isNaN(nilai.getTime()) ? null : nilai;
+  const s = String(nilai).trim().replace('T', ' ');
+  if (s === '') return null;
+  const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ ](\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const rapi = m[1] + '-' + pad2_(m[2]) + '-' + pad2_(m[3]) + ' ' + pad2_(m[4]) + ':' + m[5];
+  try { return Utilities.parseDate(rapi, TZ, 'yyyy-MM-dd HH:mm'); } catch (e) { return null; }
+}
+
+function pad2_(n) { return ('0' + n).slice(-2); }
 
 function waktuSekarang_() {
   return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss') + ' WIB';

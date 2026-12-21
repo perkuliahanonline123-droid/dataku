@@ -406,7 +406,7 @@
         <!-- DITUTUP -->
         <section id="stateClosed" class="center-state hidden">
             <div class="icon-wrap"><i class="fa-solid fa-lock"></i></div>
-            <h2>الاختبار مغلق حالياً</h2>
+            <h2 id="closedTitle">الاختبار مغلق حالياً</h2>
         </section>
 
         <!-- TAHAP 1: PILIHAN GANDA -->
@@ -482,7 +482,7 @@
     const el = {
         loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
         mc: $('stateMc'), success: $('stateSuccess'),
-        errorText: $('errorText'), btnReload: $('btnReload'),
+        errorText: $('errorText'), btnReload: $('btnReload'), closedTitle: $('closedTitle'),
         mJudul: $('mJudul'), mAtas: $('mAtas'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
         inpNama: $('inpNama'), inpSemester: $('inpSemester'),
         saran: $('saranPeserta'),
@@ -537,7 +537,8 @@
         box.innerHTML = '';
     }
 
-    function keTutup() {
+    function keTutup(pesan) {
+        el.closedTitle.textContent = pesan || 'الاختبار مغلق حالياً.';
         tampilkan('closed');
     }
 
@@ -872,6 +873,7 @@
             perbaruiMc();
             if (res && res.status === 'success') {
                 terkirimPg = true;
+                selesai = true;
                 tampilkanSukses(res);
                 return;
             }
@@ -910,12 +912,20 @@
 
     // ====== Cek berkala: kalau admin menutup ujian ======
     setInterval(function () {
-        if (selesai) return;
+        if (selesai || terkirimPg) return;
         fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
             .then(function (r) { return r.json(); })
             .then(function (info) {
-                if (info && info.status === 'success' && info.statusUjian === 'TUTUP' && !selesai) {
-                    keTutup(info.alasan || 'الاختبار مغلق حالياً.');
+                if (!info || info.status !== 'success' || selesai || terkirimPg) return;
+                const sedangDiUjian = !el.mc.classList.contains('hidden');
+                const sedangDitutup = !el.closed.classList.contains('hidden');
+                if (!info.bolehMulai) {
+                    // ditutup admin atau jadwal Selesai lewat
+                    if (sedangDiUjian) keTutup(info.alasan || 'الاختبار مغلق حالياً.');
+                    else if (sedangDitutup) el.closedTitle.textContent = info.alasan || 'الاختبار مغلق حالياً.';
+                } else if (sedangDitutup) {
+                    // jadwal Mulai tiba (atau admin membuka lagi) → muat ulang halaman ujian
+                    muatAwal();
                 }
             })
             .catch(function () { /* coba lagi nanti */ });

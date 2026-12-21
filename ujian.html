@@ -383,6 +383,18 @@
             .opt-text { font-size: 19px; }
             .passage { font-size: 18px; padding: 14px 14px; }
             .submit-row button.primary { width: 100%; }
+            /* badge hero di HP: tersusun rapi (Batas satu baris penuh, Sisa di kiri, badge Arab di kanan) */
+            .badges { flex-direction: column; align-items: stretch; gap: 8px; }
+            .badges-kiri { width: 100%; gap: 8px; }
+            .badges-kiri .badge {
+                font-size: 12px; padding: 7px 11px; line-height: 1.45;
+                align-items: flex-start; white-space: normal; max-width: 100%;
+            }
+            .badges-kiri .badge i { margin-top: 2px; }
+            .badges-kiri #mBadgeBatas { flex: 1 1 100%; }
+            .badges-kiri #mBadgeSisa { flex: 0 0 auto; }
+            .badges-kanan { width: 100%; margin-left: 0; justify-content: flex-start; gap: 8px; }
+            .badges-kanan .badge { font-size: 12.5px; padding: 7px 11px; }
         }
     </style>
 </head>

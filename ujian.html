@@ -92,6 +92,7 @@
             color: #FFFFFF;
         }
         .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .badge.urgent { background: #7A1017; border-color: #E8C788; }
         .badge {
             display: inline-flex; align-items: center; gap: 7px;
             font-size: 12.5px; font-weight: 600;
@@ -415,8 +416,10 @@
                 <span class="eyebrow"><i class="fa-solid fa-pen-nib"></i> <span id="mAtas">القسم الأول: اختيار من متعدد</span></span>
                 <h1 class="task-title" id="mJudul">الاختبار</h1>
                 <div class="badges">
+                    <span class="badge hidden" id="mBadgeBatas"><i class="fa-regular fa-clock"></i> <span>—</span></span>
                     <span class="badge" id="mBadgeJumlah"><i class="fa-solid fa-list-ol"></i> <span>—</span></span>
                     <span class="badge" id="mBadgeDerajat"><i class="fa-solid fa-star"></i> <span>—</span></span>
+                    <span class="badge hidden" id="mBadgeSisa"><i class="fa-solid fa-hourglass-half"></i> <span>—</span></span>
                 </div>
             </div>
             <div class="body">
@@ -484,6 +487,7 @@
         mc: $('stateMc'), success: $('stateSuccess'),
         errorText: $('errorText'), btnReload: $('btnReload'), closedTitle: $('closedTitle'),
         mJudul: $('mJudul'), mAtas: $('mAtas'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
+        mBadgeBatas: $('mBadgeBatas'), mBadgeSisa: $('mBadgeSisa'),
         inpNama: $('inpNama'), inpSemester: $('inpSemester'),
         saran: $('saranPeserta'),
         areaSoal: $('areaSoal'), mcHint: $('mcHint'),
@@ -503,6 +507,8 @@
     let soalTerbuka = false;      // soal sudah dimuat
     let sedangBukaSoal = false;
     let timerBukaSoal = null;
+    let timerSisa = null;
+    let batasSelesaiMs = 0;
     const TEKS_HINT = 'اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي لتظهر الأسئلة.';
     let saranTimer = null;
     const cacheSaran = new Map();   // kueri (lowercase) → hasil saran
@@ -539,7 +545,53 @@
 
     function keTutup(pesan) {
         el.closedTitle.textContent = pesan || 'الاختبار مغلق حالياً.';
+        if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
         tampilkan('closed');
+    }
+
+    // ====== BADGE BATAS & SISA WAKTU ======
+    function formatSisaWaktu(ms) {
+        if (ms <= 0) return 'Waktu habis';
+        const totalDetik = Math.floor(ms / 1000);
+        const hari = Math.floor(totalDetik / 86400);
+        const jam = Math.floor((totalDetik % 86400) / 3600);
+        const menit = Math.floor((totalDetik % 3600) / 60);
+        const detik = totalDetik % 60;
+        if (hari > 0) return 'Sisa ' + hari + ' hari ' + jam + ' jam';
+        if (jam > 0) return 'Sisa ' + jam + ' jam ' + menit + ' menit';
+        if (menit > 0) return 'Sisa ' + menit + ' menit ' + detik + ' detik';
+        return 'Sisa ' + detik + ' detik';
+    }
+
+    function perbaruiSisaWaktu() {
+        if (!batasSelesaiMs) return;
+        const sisa = batasSelesaiMs - Date.now();
+        el.mBadgeSisa.querySelector('span').textContent = formatSisaWaktu(sisa);
+        el.mBadgeSisa.classList.toggle('urgent', sisa > 0 && sisa <= 30 * 60 * 1000);
+        if (sisa <= 0) {
+            if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
+            if (!selesai && !terkirimPg && !el.mc.classList.contains('hidden')) {
+                keTutup('انتهى وقت الاختبار.');
+            }
+        }
+    }
+
+    function aturJadwalBadge(info) {
+        if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
+        batasSelesaiMs = 0;
+        const iso = info && info.selesaiISO ? info.selesaiISO : '';
+        const t = iso ? new Date(iso).getTime() : NaN;
+        if (!isNaN(t)) {
+            batasSelesaiMs = t;
+            el.mBadgeBatas.querySelector('span').textContent = 'Batas: ' + (info.selesaiTeks || info.selesai || '');
+            el.mBadgeBatas.classList.remove('hidden');
+            el.mBadgeSisa.classList.remove('hidden');
+            perbaruiSisaWaktu();
+            if (batasSelesaiMs > Date.now()) timerSisa = setInterval(perbaruiSisaWaktu, 1000);
+        } else {
+            el.mBadgeBatas.classList.add('hidden');
+            el.mBadgeSisa.classList.add('hidden');
+        }
     }
 
     function hitungKata(teks) {
@@ -576,6 +628,7 @@
                 totalPoin = Number(info.totalPoin) || 0;
                 el.mBadgeJumlah.querySelector('span').textContent = labelJumlah + ': ' + (Number(info.jumlahSoal) || 0);
                 el.mBadgeDerajat.querySelector('span').textContent = labelMaks + ': ' + totalPoin;
+                aturJadwalBadge(info);
 
                 tampilkan('mc');
                 perbaruiTampilanSoal(false);
@@ -893,6 +946,7 @@
     el.btnKirimPg.addEventListener('click', kirimPg);
 
     function tampilkanSukses(res) {
+        if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
         tampilkan('success');
         [el.inpNama, el.inpSemester].forEach(function (i) { i.disabled = true; });
         el.successText.textContent = 'شكراً لك، ' + el.inpNama.value.trim() + '. لقد تم حفظ إجابات الاختبار بنجاح.';

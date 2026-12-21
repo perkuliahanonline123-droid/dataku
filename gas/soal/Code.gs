@@ -329,6 +329,8 @@ function bacaSoal_() {
 function infoPublik_() {
   const admin = bacaAdmin_();
   const soal = bacaSoal_();
+  const mulaiDate = parseWaktu_(admin.mulai);
+  const selesaiDate = parseWaktu_(admin.selesai);
   return {
     status: 'success',
     namaUjian: admin.namaUjian,
@@ -341,6 +343,10 @@ function infoPublik_() {
     totalPoin: soal.reduce(function (a, s) { return a + s.poin; }, 0),
     mulai: admin.mulai,
     selesai: admin.selesai,
+    mulaiISO: mulaiDate ? mulaiDate.toISOString() : '',
+    selesaiISO: selesaiDate ? selesaiDate.toISOString() : '',
+    mulaiTeks: mulaiDate ? formatTanggalIndo_(mulaiDate) : '',
+    selesaiTeks: selesaiDate ? formatTanggalIndo_(selesaiDate) : '',
     alasan: admin.status === 'TUTUP' ? (admin.alasan || 'الاختبار مغلق حالياً.') : (soal.length === 0 ? 'لا توجد أسئلة.' : ''),
     waktuServer: new Date().toISOString(),
   };
@@ -547,6 +553,16 @@ function parseWaktu_(nilai) {
 }
 
 function pad2_(n) { return ('0' + n).slice(-2); }
+
+/** Contoh hasil: "Senin, 21 Desember 2026 pukul 23.59 WIB" */
+function formatTanggalIndo_(tgl) {
+  const hari = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const p = function (f) { return Utilities.formatDate(tgl, TZ, f); };
+  return hari[Number(p('u')) % 7] + ', ' + Number(p('d')) + ' ' + bulan[Number(p('M')) - 1] +
+    ' ' + p('yyyy') + ' pukul ' + p('HH.mm') + ' WIB';
+}
 
 function waktuSekarang_() {
   return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss') + ' WIB';

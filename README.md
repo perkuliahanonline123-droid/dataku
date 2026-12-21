@@ -96,6 +96,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - **Tanpa tahap insya'**: setelah `kirimPg` sukses langsung tampil layar sukses.
 - Soal dimuat **otomatis** setelah Nama + Semester terisi — tanpa sandi (`action: bukaSoal` → `tiket` sesi 6 jam + daftar soal; `kirimPg` wajib `tiket`; GET `ambilSoal` terbuka untuk uji manual).
 - Sheet **`Jawaban`** (13 kolom): `Waktu`, `No. Pendaftaran`, `Semester`, `الاسم الكامل`, `Nama Lengkap`, `Token`, `Jumlah Benar`, `Jumlah Soal`, `Nilai`, `Nilai Maksimal`, `Jawaban PG` (`1=A; 2=C; …`), `Rincian PG` (JSON per soal: `no`, `pilih`, `teksPilih`, `kunci`, `benar`, `poin`), `Durasi PG (detik)`. Semua jawaban peserta direkam, bukan hanya nilai. Kolom NIM dihapus; header sheet lama dimigrasi otomatis berdasarkan nama kolom.
+- Hero menampilkan badge **Batas: …… WIB** (dari `Selesai`) dan **Sisa …** yang diperbarui tiap detik (dari `selesaiISO`/`selesaiTeks` di `getInfo`); saat habis langsung tertutup.
 - Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti halaman lain.
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).
 

@@ -31,7 +31,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | Halaman | Endpoint (Apps Script) | Action |
 |---|---|---|
 | `spmb.html` | `AKfycbzX…` | `ambilDataSPMB` |
-| `ujian.html` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate` (GET `ambilSoal` perlu `sandi`) |
+| `ujian.html` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate` |
 | `pengumuman.html` | `AKfycbzX…` | `ambilSemuaDataPengumuman` |
 | `sertifikat.html` | `AKfycbzX…` | `ambilDataSertifikat` |
 | `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
@@ -86,10 +86,10 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Identitas peserta di halaman hanya **الاسم الكامل** (dengan saran nama dari `Peserta Tes`) dan **الفصل الدراسي / المستوى** (Semester, diisi peserta). No. Pendaftaran & NIM tidak ditampilkan/diminta lagi; No. Pendaftaran tetap diambil otomatis bila nama dipilih dari saran (disimpan di sheet `Jawaban`).
 - Sheet **`Peserta Tes`**: `No.` | `No. Pendaftaran` | `الاسم الكامل` | `Nama Lengkap`. Saran nama muncul sejak 1 huruf (maks. 12 hasil, aksi `cariPeserta`; cache server 5 menit + cache browser).
 - Soal PG dari sheet **`Soal`** (`No.`, `Teks`, `Pertanyaan`, `Opsi A`–`D`, `Kunci Jawaban`, `Poin`); kunci tidak dikirim ke browser, penilaian di server.
-- Sheet **`Admin`**: `Status` (`BUKA`/`TUTUP`), `NamaUjian`, `Sandi` (sandi untuk membuka soal; bawaan `spmb2026`, bisa diubah kapan saja; dapat juga lewat `adminUpdate` dengan `sandi:"hakim.92"` dan `sandiSoal`).
+- Sheet **`Admin`**: `Status` (`BUKA`/`TUTUP`), `NamaUjian`. (Baris `Sandi` lama tidak dipakai lagi — gerbang sandi dihapus.)
 - Soal baru dikirim ke browser setelah peserta memilih nama (رقم التسجيل terisi) **dan** memasukkan sandi yang benar (`action: bukaSoal` → `tiket` sesi 6 jam + daftar soal; `kirimPg` mewajibkan tiket).
 - **Tanpa tahap insya'**: setelah `kirimPg` sukses langsung tampil layar sukses.
-- Gate sandi muncul setelah Nama + Semester terisi; soal tampil setelah sandi benar (aksi `bukaSoal` → `tiket` sesi 6 jam; `kirimPg` wajib `tiket`).
+- Soal dimuat **otomatis** setelah Nama + Semester terisi — tanpa sandi (`action: bukaSoal` → `tiket` sesi 6 jam + daftar soal; `kirimPg` wajib `tiket`; GET `ambilSoal` terbuka untuk uji manual).
 - Sheet **`Jawaban`** (13 kolom): `Waktu`, `No. Pendaftaran`, `Semester`, `الاسم الكامل`, `Nama Lengkap`, `Token`, `Jumlah Benar`, `Jumlah Soal`, `Nilai`, `Nilai Maksimal`, `Jawaban PG` (`1=A; 2=C; …`), `Rincian PG` (JSON per soal: `no`, `pilih`, `teksPilih`, `kunci`, `benar`, `poin`), `Durasi PG (detik)`. Semua jawaban peserta direkam, bukan hanya nilai. Kolom NIM dihapus; header sheet lama dimigrasi otomatis berdasarkan nama kolom.
 - Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti halaman lain.
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).

@@ -161,26 +161,7 @@
             background: var(--ivory-tint); border: 1px solid var(--border-light);
             border-radius: 12px; padding: 12px 16px; margin: 0 0 18px;
         }
-        .sandi-card {
-            margin: 6px 0 14px; padding: 22px 20px 18px; text-align: center;
-            border: 1px solid var(--border-light); border-radius: 14px; background: #FFFDFB;
-        }
-        .sandi-icon {
-            width: 52px; height: 52px; border-radius: 50%; display: inline-flex;
-            align-items: center; justify-content: center;
-            background: var(--ivory-tint); color: var(--crimson-dark);
-            border: 1px solid var(--border-light); font-size: 20px; margin-bottom: 10px;
-        }
-        .sandi-title { font-family: 'Amiri', serif; font-size: 24px; color: var(--crimson-dark); margin: 0 0 14px; }
-        .sandi-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 480px; margin: 0 auto; }
-        .sandi-row input {
-            flex: 1 1 220px; min-width: 0; font-family: inherit; font-size: 16px;
-            padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border-light);
-            background: #FFFFFF; outline: none; text-align: center;
-        }
-        .sandi-row input:focus { border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(184,134,59,.16); }
-        .sandi-row button.primary { padding: 11px 22px; }
-        .sandi-card .alert { text-align: right; }
+
 
         /* SOAL */
         .passage {
@@ -454,21 +435,10 @@
                 </div>
 
                 <p class="instruction" id="mcHint">
-                    اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي،
-                    ثم أدخل كلمة السر لفتح الأسئلة.
+                    اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي لتظهر الأسئلة.
                 </p>
 
-                <div id="areaSandi" class="sandi-card hidden">
-                    <div class="sandi-icon"><i class="fa-solid fa-lock"></i></div>
-                    <h3 class="sandi-title">أدخل كلمة السر لفتح الأسئلة</h3>
-                    <div class="sandi-row">
-                        <input id="inpSandi" type="password" autocomplete="off" placeholder="كلمة السر" maxlength="100" aria-label="كلمة السر">
-                        <button class="primary" id="btnBukaSoal" type="button">
-                            <i class="fa-solid fa-lock-open"></i> <span id="btnBukaSoalText">دخول</span>
-                        </button>
-                    </div>
-                    <div class="alert" id="sandiAlert" role="alert"></div>
-                </div>
+                <div class="alert" id="mcAlert" role="alert"></div>
 
                 <div id="areaSoal" class="hidden">
                     <p class="instruction">
@@ -476,8 +446,6 @@
                     </p>
 
                     <div id="soalList"></div>
-
-                    <div class="alert" id="mcAlert" role="alert"></div>
 
                     <div class="mc-bar">
                         <span class="mc-count" id="mcCountText">تمت الإجابة على 0 من 0</span>
@@ -519,8 +487,6 @@
         inpNama: $('inpNama'), inpSemester: $('inpSemester'),
         saran: $('saranPeserta'),
         areaSoal: $('areaSoal'), mcHint: $('mcHint'),
-        areaSandi: $('areaSandi'), inpSandi: $('inpSandi'), btnBukaSoal: $('btnBukaSoal'),
-        btnBukaSoalText: $('btnBukaSoalText'), sandiAlert: $('sandiAlert'),
         soalList: $('soalList'), mcAlert: $('mcAlert'), mcCountText: $('mcCountText'),
         btnKirimPg: $('btnKirimPg'), btnKirimPgText: $('btnKirimPgText'),
         successText: $('successText'), successMeta: $('successMeta')
@@ -534,8 +500,10 @@
     let terkirimPg = false;
     let idPesertaTerpilih = '';   // No. Pendaftaran dari saran nama (internal, tidak ditampilkan)
     let tiket = '';               // tiket sesi dari bukaSoal (wajib untuk kirimPg)
-    let soalTerbuka = false;      // sandi sudah benar & soal sudah dimuat
+    let soalTerbuka = false;      // soal sudah dimuat
     let sedangBukaSoal = false;
+    let timerBukaSoal = null;
+    const TEKS_HINT = 'اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي لتظهر الأسئلة.';
     let saranTimer = null;
     const cacheSaran = new Map();   // kueri (lowercase) → hasil saran
     let pemanasanPeserta = false;   // panggilan pemanas cache server (sekali per halaman)
@@ -651,22 +619,28 @@
         perbaruiTampilanSoal(false);
     }
 
-    // Soal hanya tampil setelah Nama + Semester terisi DAN sandi benar
+    // Soal tampil otomatis setelah Nama + Semester terisi (tanpa sandi)
     function perbaruiTampilanSoal(gulir) {
         const adaIdentitas = el.inpNama.value.trim() !== '' && el.inpSemester.value.trim() !== '';
         const soalSiap = adaIdentitas && soalTerbuka && soal.length > 0;
-        el.areaSandi.classList.toggle('hidden', !adaIdentitas || soalSiap);
         el.areaSoal.classList.toggle('hidden', !soalSiap);
-        el.mcHint.classList.toggle('hidden', adaIdentitas);
-        if (soalSiap && gulir) {
-            setTimeout(function () {
-                el.areaSoal.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 80);
-        } else if (adaIdentitas && !soalSiap && gulir) {
-            setTimeout(function () {
-                el.areaSandi.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.inpSandi.focus();
-            }, 80);
+        el.mcHint.classList.toggle('hidden', soalSiap);
+        if (timerBukaSoal) { clearTimeout(timerBukaSoal); timerBukaSoal = null; }
+        if (!adaIdentitas) {
+            el.mcHint.textContent = TEKS_HINT;
+            return;
+        }
+        if (soalSiap) {
+            if (gulir) {
+                setTimeout(function () {
+                    el.areaSoal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 80);
+            }
+            return;
+        }
+        if (!terkirimPg && !sedangBukaSoal) {
+            el.mcHint.textContent = 'جارٍ تحضير الأسئلة…';
+            timerBukaSoal = setTimeout(function () { timerBukaSoal = null; bukaSoal(); }, 600);
         }
     }
 
@@ -696,72 +670,56 @@
     function pilihPeserta(nama, id) {
         el.inpNama.value = nama;
         idPesertaTerpilih = id || '';
+        tutupSaran();
         sembunyiAlert(el.mcAlert);
-        sembunyiAlert(el.sandiAlert);
-        el.inpSandi.value = '';
         perbaruiTampilanSoal(true);
         perbaruiMc();
     }
 
-    // ====== GERBANG SANDI SOAL ======
+    // ====== MUAT SOAL OTOMATIS (tanpa sandi) ======
     function bukaSoal() {
-        if (sedangBukaSoal) return;
-        const sandi = el.inpSandi.value;
-        if (sandi.trim() === '') {
-            tampilAlert(el.sandiAlert, 'كلمة السر مطلوبة.', 'error');
-            return;
-        }
+        if (sedangBukaSoal || soalTerbuka || terkirimPg) return;
+        if (!cfg || !cfg.bolehMulai || !identitasMcLengkap()) return;
         sedangBukaSoal = true;
-        el.btnBukaSoal.disabled = true;
-        el.btnBukaSoalText.textContent = 'جارٍ التحقق…';
-        el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-circle-notch fa-spin';
-        sembunyiAlert(el.sandiAlert);
+        sembunyiAlert(el.mcAlert);
+        el.mcHint.classList.remove('hidden');
+        el.mcHint.textContent = 'جارٍ تحضير الأسئلة…';
 
         fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'bukaSoal', sandi: sandi }),
+            body: JSON.stringify({ action: 'bukaSoal' }),
             redirect: 'follow', cache: 'no-store'
         }).then(function (r) { return r.json(); }).then(function (res) {
             sedangBukaSoal = false;
-            el.btnBukaSoal.disabled = false;
-            el.btnBukaSoalText.textContent = 'دخول';
-            el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-lock-open';
             if (res && res.status === 'success') {
                 tiket = res.tiket || '';
                 soal = res.soal || [];
                 if (!soal.length) {
-                    tampilAlert(el.sandiAlert, 'لا توجد أسئلة.', 'error');
+                    tampilAlert(el.mcAlert, 'لا توجد أسئلة.', 'error');
+                    el.mcHint.textContent = TEKS_HINT;
                     return;
                 }
                 totalPoin = soal.reduce(function (a, s) { return a + (Number(s.poin) || 1); }, 0);
                 el.mBadgeJumlah.querySelector('span').textContent = 'عدد الأسئلة: ' + soal.length;
                 el.mBadgeDerajat.querySelector('span').textContent = 'الدرجة الكاملة: ' + totalPoin;
-                renderSoal();
                 jawaban = {};
-                perbaruiMc();
                 soalTerbuka = true;
                 mcMulai = Date.now();
-                el.inpSandi.value = '';
+                renderSoal();
+                perbaruiMc();
                 perbaruiTampilanSoal(true);
                 return;
             }
             if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
-            tampilAlert(el.sandiAlert, (res && res.message) || 'كلمة السر غير صحيحة.', 'error');
-            el.inpSandi.select();
+            tampilAlert(el.mcAlert, (res && res.message) || 'تعذّر فتح الأسئلة. حاول مرة أخرى.', 'error');
+            el.mcHint.textContent = TEKS_HINT;
         }).catch(function () {
             sedangBukaSoal = false;
-            el.btnBukaSoal.disabled = false;
-            el.btnBukaSoalText.textContent = 'دخول';
-            el.btnBukaSoal.querySelector('i').className = 'fa-solid fa-lock-open';
-            tampilAlert(el.sandiAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+            tampilAlert(el.mcAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+            el.mcHint.textContent = TEKS_HINT;
         });
     }
-
-    el.btnBukaSoal.addEventListener('click', bukaSoal);
-    el.inpSandi.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter') { ev.preventDefault(); bukaSoal(); }
-    });
 
     function jadwalkanCariPeserta() {
         if (saranTimer) clearTimeout(saranTimer);
@@ -817,10 +775,9 @@
     });
 
     el.inpNama.addEventListener('input', function () {
-        // Nama diubah manual → lepas id peserta & tutup kembali soal sampai identitas + sandi diisi lagi
+        // Nama diubah manual → lepas id peserta & tutup kembali soal sampai identitas diisi lagi
         idPesertaTerpilih = '';
         sembunyiAlert(el.mcAlert);
-        sembunyiAlert(el.sandiAlert);
         if (soalTerbuka || tiket) {
             soalTerbuka = false;
             tiket = '';
@@ -840,7 +797,6 @@
     });
     el.inpSemester.addEventListener('input', function () {
         sembunyiAlert(el.mcAlert);
-        sembunyiAlert(el.sandiAlert);
         if (soalTerbuka || tiket) {
             soalTerbuka = false;
             tiket = '';
@@ -916,11 +872,7 @@
             }
             if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
             if (res && res.code === 'SANDI') {
-                // sesi/tiket kedaluwarsa → minta sandi lagi
-                tiket = '';
-                soalTerbuka = false;
-                perbaruiTampilanSoal(true);
-                tampilAlert(el.sandiAlert, res.message || 'انتهت الجلسة، يرجى إدخال كلمة السر مرة أخرى.', 'error');
+                tampilAlert(el.mcAlert, res.message || 'انتهت الجلسة، يرجى إعادة تحميل الصفحة.', 'error');
                 return;
             }
             tampilAlert(el.mcAlert, (res && res.message) || 'تعذّر إرسال الإجابات. حاول مرة أخرى.', 'error');
@@ -935,7 +887,7 @@
 
     function tampilkanSukses(res) {
         tampilkan('success');
-        [el.inpNama, el.inpSemester, el.inpSandi, el.btnBukaSoal].forEach(function (i) { i.disabled = true; });
+        [el.inpNama, el.inpSemester].forEach(function (i) { i.disabled = true; });
         el.successText.textContent = 'شكراً لك، ' + el.inpNama.value.trim() + '. لقد تم حفظ إجابات الاختبار بنجاح.';
         el.successMeta.innerHTML = '';
         const items = [];

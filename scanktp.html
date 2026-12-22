@@ -410,7 +410,6 @@
         <div class="adm-alert" id="adminFormAlert"></div>
 
         <div class="adm-actions">
-          <button class="btn-adm-ghost" id="adminReload" type="button">Muat ulang</button>
           <button class="btn-adm-save" id="adminSave" type="submit">Simpan Perubahan</button>
         </div>
       </form>
@@ -601,7 +600,7 @@
     form: $('adminForm'), statusInfo: $('adminStatusInfo'),
     batasUsia: $('admBatasUsia'), lanjutanWA: $('admLanjutanWA'),
     linkWALaki: $('admLinkWALaki'), linkWAPerempuan: $('admLinkWAPerempuan'),
-    formAlert: $('adminFormAlert'), reload: $('adminReload')
+    formAlert: $('adminFormAlert')
   };
   var adminSandi = '';
   var menyimpan = false;
@@ -719,7 +718,6 @@
   adm.loginBtn.addEventListener('click', loginAdmin);
   adm.sandiInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); loginAdmin(); } });
   adm.form.addEventListener('submit', simpanAdmin);
-  adm.reload.addEventListener('click', muatInfo);
 })();
 </script>
 

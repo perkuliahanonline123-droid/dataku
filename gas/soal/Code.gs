@@ -160,8 +160,8 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  let body = {};
   try {
-    let body = {};
     try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
     catch (err) { return json_({ status: 'error', message: 'صيغة البيانات غير صحيحة' }); }
 
@@ -186,6 +186,13 @@ function doPost(e) {
 
 function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
 
+/** Pastikan sheet punya cukup kolom agar getRange / getColumnWidth tidak error "columns out of bounds". */
+function pastikanKolom_(sh, minimal) {
+  if (!sh) return;
+  const ada = sh.getMaxColumns();
+  if (ada < minimal) sh.insertColumnsAfter(ada, minimal - ada);
+}
+
 function pastikanStruktur_() {
   const ss = ss_();
 
@@ -194,6 +201,8 @@ function pastikanStruktur_() {
     shS = ss.insertSheet(SHEET_SOAL);
     shS.getRange(1, 1, 1, 9).setValues([['No.', 'Teks', 'Pertanyaan', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Kunci Jawaban', 'Poin']]).setFontWeight('bold');
     shS.setFrozenRows(1);
+  } else {
+    pastikanKolom_(shS, 9);
   }
 
   let shA = ss.getSheetByName(SHEET_ADMIN);
@@ -203,12 +212,15 @@ function pastikanStruktur_() {
     shA.getRange(2, 1, ADMIN_AWAL.length, 3).setValues(ADMIN_AWAL);
     shA.setColumnWidth(1, 150); shA.setColumnWidth(2, 360); shA.setColumnWidth(3, 420);
     shA.setFrozenRows(1);
-  } else if (shA.getLastRow() > 1) {
-    // Bersihkan baris lama yang sudah tidak dipakai (insya & sandi sudah dihapus)
-    const usang = ['JudulInsya', 'Sandi'];
-    const kunci = shA.getRange(2, 1, shA.getLastRow() - 1, 1).getValues();
-    for (let i = kunci.length - 1; i >= 0; i--) {
-      if (usang.indexOf(String(kunci[i][0]).trim()) >= 0) shA.deleteRow(i + 2);
+  } else {
+    pastikanKolom_(shA, 3);
+    if (shA.getLastRow() > 1) {
+      // Bersihkan baris lama yang sudah tidak dipakai (insya & sandi sudah dihapus)
+      const usang = ['JudulInsya', 'Sandi'];
+      const kunci = shA.getRange(2, 1, shA.getLastRow() - 1, 1).getValues();
+      for (let i = kunci.length - 1; i >= 0; i--) {
+        if (usang.indexOf(String(kunci[i][0]).trim()) >= 0) shA.deleteRow(i + 2);
+      }
     }
   }
 
@@ -219,6 +231,7 @@ function pastikanStruktur_() {
     shP.setColumnWidth(1, 60); shP.setColumnWidth(2, 300); shP.setColumnWidth(3, 300);
     shP.setFrozenRows(1);
   } else {
+    pastikanKolom_(shP, 3);
     const kolomP = Math.max(shP.getLastColumn(), 3);
     const barisHeader = shP.getRange(1, 1, 1, kolomP).getDisplayValues()[0].map(function (x) { return String(x).trim(); });
     const headerUtamaSama = barisHeader[0] === 'No.' && barisHeader[1] === 'الاسم الكامل' && barisHeader[2] === 'Nama Lengkap';
@@ -244,6 +257,7 @@ function pastikanStruktur_() {
     shJ.setFrozenRows(1);
     shJ.setColumnWidth(13, 600);
   } else {
+    pastikanKolom_(shJ, 13);
     // Migrasi otomatis: kalau header beda dengan layout terbaru, petakan berdasarkan nama kolom
     const kolomLama = Math.max(shJ.getLastColumn(), HEADER_JAWABAN.length);
     const headerLama = shJ.getRange(1, 1, 1, kolomLama).getDisplayValues()[0].map(function (x) { return String(x).trim(); });

@@ -108,6 +108,12 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - **Panel admin di halaman**: tautan kecil "Admin" di footer `ujian.html` → masukkan sandi admin `hakim.92` → form untuk mengatur `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `NamaUjian`, `KeteranganAtas`, `LabelJumlahSoal`, `LabelNilaiMaksimal`, plus info status efektif saat ini. Menyimpan memakai `adminUpdate`; membaca pengaturan memakai `adminInfo` (keduanya wajib sandi admin). Setelah panel ditutup, halaman peserta dimuat ulang bila ada perubahan.
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).
 
+## Portal Ujian lama (`exam.html`)
+
+- Sumber Apps Script (endpoint bersama `AKfycbzX…`, juga dipakai pengumuman/sertifikat/spmb): `gas/portal/Code.gs` — kode asli + tambahan `doPost` untuk admin.
+- Panel admin di halaman: klik nama **Abdul Hakim, S.H., M.A.** di footer → sandi `hakim.92` → atur **Tanggal Buka** & **Tanggal Tutup** portal ujian (sheet `Admin Aplikasi` di spreadsheet `1850L0U9iiZoXXnVPM_-07uLc-q1rZfBnMBnXTl5E8T0`, sel A2:B2, disimpan sebagai teks tanggal Indonesia mis. `14 Januari 2027`).
+- Aksi POST: `adminInfo` (baca jadwal) & `adminUpdate` (simpan; memvalidasi tanggal, tutup ≥ buka, lalu mereset `GLOBAL_CACHE_VERSION` + menghapus cache agar semua perangkat langsung memakai jadwal baru). Respons sukses berisi `data.buka/tutup` (yyyy-mm-dd) & `bukaTeks/tutupTeks`.
+
 ## Scan KTP (`scanktp.html`)
 
 - Sumber Apps Script: `gas/scanktp/Code.gs` (deployment `AKfycbwjw…`). Spreadsheet data `1-PbY2CYRBgNWxWppqKXv4R2kBjotc_1c6MfDymn97mI`, folder Drive `1kkwUNiFIUu9tj1QeD-iYFwOToeuzp_S0`.

@@ -130,7 +130,7 @@
             '<div class="dataku-menu-head">' +
                 '<a class="dataku-menu-brand" href="index.html" aria-label="Dataku — Beranda">' +
                     '<img src="/logo.webp" alt="Logo Dataku">' +
-                    '<span class="dataku-menu-brand-text"><strong>Dataku</strong><small>Portal Akademik</small></span>' +
+                    '<span class="dataku-menu-brand-text"><strong>Dataku</strong><small>Pusat Informasi</small></span>' +
                 '</a>' +
                 '<button type="button" class="dataku-menu-close" id="datakuMenuClose" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>' +
             '</div>' +

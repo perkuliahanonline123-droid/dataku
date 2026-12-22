@@ -335,8 +335,16 @@
             font-size: 12px;
             color: #8A807C;
         }
-        footer .admin-link { color: #8A807C; text-decoration: underline; margin-left: 6px; }
-        footer .admin-link:hover { color: var(--crimson-dark); }
+        footer .admin-link {
+            display: inline-flex; align-items: center; gap: 4px;
+            margin-left: 8px; padding: 3px 10px;
+            font-size: 11px; font-weight: 600; letter-spacing: .2px;
+            color: #8A807C; text-decoration: none;
+            border: 1px solid var(--border-light); border-radius: 999px;
+            background: #FFFFFF; vertical-align: middle; line-height: 1.4;
+            transition: color .15s ease, border-color .15s ease;
+        }
+        footer .admin-link:hover { color: var(--crimson-dark); border-color: var(--gold-accent); }
 
         /* PANEL ADMIN */
         .admin-overlay {
@@ -569,7 +577,7 @@
         </section>
     </main>
 
-    <footer>Dataku · Abdul Hakim, S.H., M.A. <a href="#" class="admin-link" id="adminLink">Admin</a></footer>
+    <footer>Dataku · Abdul Hakim, S.H., M.A. <a href="#" class="admin-link" id="adminLink" title="Panel admin"><span aria-hidden="true">&#9881;</span> Admin</a></footer>
 
     <!-- PANEL ADMIN: RIWAYAT KIRIMAN MAHASISWA -->
     <div class="admin-overlay hidden" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">

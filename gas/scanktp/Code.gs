@@ -258,10 +258,7 @@ function prosesScanDanSimpan_(payload) {
   // 2. Cek batas usia (bila diaktifkan admin di sheet Pengaturan)
   //    Baik yang memenuhi maupun tidak memenuhi tetap disimpan — ke sheet berbeda.
   const pengaturan = bacaPengaturanScan_();
-  let infoUsia = { lolos: true, umurTeks: '-' };
-  if (pengaturan.batasUsiaAktif) {
-    infoUsia = periksaBatasUsia_(dataKTP.tanggal_lahir);
-  }
+  const infoUsia = periksaBatasUsia_(dataKTP.tanggal_lahir);
   const lolos = pengaturan.batasUsiaAktif ? !!infoUsia.lolos : true;
   const statusUsia = pengaturan.batasUsiaAktif
     ? (lolos ? 'MEMENUHI' : 'TIDAK MEMENUHI')
@@ -300,7 +297,7 @@ function prosesScanDanSimpan_(payload) {
     dataKTP.kewarganegaraan || 'WNI',
     dataKTP.berlaku_hingga || 'SEUMUR HIDUP',
     fileUrl,
-    pengaturan.batasUsiaAktif && infoUsia ? infoUsia.umurTeks : '-',
+    infoUsia && infoUsia.umurTeks ? infoUsia.umurTeks : '-',
     statusUsia
   ]);
 
@@ -309,11 +306,10 @@ function prosesScanDanSimpan_(payload) {
     return {
       status: 'error',
       code: 'USIA',
-      message: infoUsia.pesan + ' Data tetap tersimpan di sheet "' + namaSheet + '".',
+      message: infoUsia.pesan,
       tersimpan: true,
       sheet: namaSheet,
       fileUrl: fileUrl,
-      data: dataKTP,
       usia: infoUsia
     };
   }
@@ -332,7 +328,7 @@ function prosesScanDanSimpan_(payload) {
     fileUrl: fileUrl,
     tersimpan: true,
     sheet: namaSheet,
-    usia: pengaturan.batasUsiaAktif && infoUsia ? infoUsia : null,
+    usia: infoUsia,
     lanjutan: {
       aktif: lanjutanAktif,
       link: lanjutanAktif ? linkGrup : '',
@@ -407,25 +403,23 @@ function periksaBatasUsia_(tanggalLahirTeks) {
   if (!lahir) {
     return {
       lolos: false,
+      umurSaatIni: null,
       umurTeks: '-',
-      pesan: 'Tanggal lahir tidak terbaca. Syarat usia maksimal ' + BATAS_UMUR_TAHUN +
-             ' tahun pada 1 Juli ' + acuanTahun + ' tidak dapat diverifikasi.'
+      pesan: 'Tanggal lahir tidak terbaca.'
     };
   }
   const sekarang = new Date();
   const umurSaatIni = hitungUmur_(lahir, sekarang);
   const umurAcuan = hitungUmur_(lahir, new Date(acuanTahun, 6, 1));
 
-  // Batas lahir paling awal = 1 Juli (acuanTahun - 22). Lahir sebelum itu berarti usia > 22 tahun pada 1 Juli acuan.
-  const batasLahir = new Date(acuanTahun - BATAS_UMUR_TAHUN, 6, 1);
-  if (lahir.getTime() < batasLahir.getTime()) {
+  // Lolos bila usia (tahun genap) pada 1 Juli acuan tidak lebih dari 22 tahun
+  if (umurAcuan > BATAS_UMUR_TAHUN) {
     return {
       lolos: false,
       umurSaatIni: umurSaatIni,
       umurAcuan: umurAcuan,
       umurTeks: umurSaatIni + ' tahun',
-      pesan: 'Tidak memenuhi syarat usia: maksimal ' + BATAS_UMUR_TAHUN + ' tahun pada 1 Juli ' + acuanTahun +
-             '. Tanggal lahir: ' + formatTanggalIndo_(lahir) + ', usia saat ini ' + umurSaatIni + ' tahun.'
+      pesan: 'Usia saat ini ' + umurSaatIni + ' tahun.'
     };
   }
   return {

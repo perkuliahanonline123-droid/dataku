@@ -39,7 +39,7 @@ const HEADER_DATA = [
   'Timestamp', 'NIK', 'Nama', 'Tempat Lahir', 'Tanggal Lahir',
   'Jenis Kelamin', 'Alamat', 'RT/RW', 'Kel/Desa',
   'Kecamatan', 'Agama', 'Status Perkawinan', 'Pekerjaan',
-  'Kewarganegaraan', 'Berlaku Hingga', 'Link File KTP', 'Usia pada 1 Juli Acuan', 'Status Usia'
+  'Kewarganegaraan', 'Berlaku Hingga', 'Link File KTP', 'Usia Saat Ini', 'Status Usia'
 ];
 
 /* ============================ ROUTING ============================ */
@@ -98,6 +98,21 @@ function pastikanSheetPengaturan_() {
   return sh;
 }
 
+function perbaruiHeaderSheet_(sh) {
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    return;
+  }
+  const kolom = Math.max(sh.getLastColumn(), HEADER_DATA.length);
+  const header = sh.getRange(1, 1, 1, kolom).getDisplayValues()[0];
+  for (let i = 0; i < header.length; i++) {
+    if (String(header[i]).trim() === 'Usia pada 1 Juli Acuan') {
+      sh.getRange(1, i + 1).setValue('Usia Saat Ini');
+    }
+  }
+}
+
 function pastikanKeduaSheetData_(ss) {
   // Bersihkan sheet lama "DATA_KTP" (sudah digantikan Data KTP Memenuhi / Tidak Memenuhi)
   const shLama = ss.getSheetByName('DATA_KTP');
@@ -109,9 +124,8 @@ function pastikanKeduaSheetData_(ss) {
       sh = ss.insertSheet(nama);
       sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
       sh.setFrozenRows(1);
-    } else if (sh.getLastRow() === 0) {
-      sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
-      sh.setFrozenRows(1);
+    } else {
+      perbaruiHeaderSheet_(sh);
     }
   });
 }
@@ -225,14 +239,8 @@ function adminUpdate_(payload) {
 
 function ambilSheetData_(ss, nama) {
   let sh = ss.getSheetByName(nama);
-  if (!sh) {
-    sh = ss.insertSheet(nama);
-    sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-  } else if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
-    sh.setFrozenRows(1);
-  }
+  if (!sh) sh = ss.insertSheet(nama);
+  perbaruiHeaderSheet_(sh);
   return sh;
 }
 
@@ -385,6 +393,13 @@ function teksAcuanUsia_() {
   return '1 Juli ' + acuan.getFullYear();
 }
 
+function hitungUmur_(lahir, pada) {
+  let umur = pada.getFullYear() - lahir.getFullYear();
+  const ultah = new Date(pada.getFullYear(), lahir.getMonth(), lahir.getDate());
+  if (pada.getTime() < ultah.getTime()) umur -= 1;
+  return umur;
+}
+
 function periksaBatasUsia_(tanggalLahirTeks) {
   const acuan = hitungAcuanUsia_();
   const acuanTahun = acuan.getFullYear();
@@ -392,26 +407,33 @@ function periksaBatasUsia_(tanggalLahirTeks) {
   if (!lahir) {
     return {
       lolos: false,
+      umurTeks: '-',
       pesan: 'Tanggal lahir tidak terbaca. Syarat usia maksimal ' + BATAS_UMUR_TAHUN +
              ' tahun pada 1 Juli ' + acuanTahun + ' tidak dapat diverifikasi.'
     };
   }
-  // Batas lahir paling awal = 1 Juli (acuanTahun - 22). Lahir sebelum itu berarti usia > 22 tahun.
-  const batasLahir = new Date(acuanTahun - BATAS_UMUR_TAHUN, 6, 1);
-  let umur = acuanTahun - lahir.getFullYear();
-  const ultahTahunIni = new Date(acuanTahun, lahir.getMonth(), lahir.getDate());
-  if (acuan.getTime() < ultahTahunIni.getTime()) umur -= 1;
+  const sekarang = new Date();
+  const umurSaatIni = hitungUmur_(lahir, sekarang);
+  const umurAcuan = hitungUmur_(lahir, new Date(acuanTahun, 6, 1));
 
+  // Batas lahir paling awal = 1 Juli (acuanTahun - 22). Lahir sebelum itu berarti usia > 22 tahun pada 1 Juli acuan.
+  const batasLahir = new Date(acuanTahun - BATAS_UMUR_TAHUN, 6, 1);
   if (lahir.getTime() < batasLahir.getTime()) {
-    const teksUmur = umur > BATAS_UMUR_TAHUN ? (umur + ' tahun') : ('lebih dari ' + BATAS_UMUR_TAHUN + ' tahun');
     return {
       lolos: false,
-      umurTeks: teksUmur + ' (per 1 Juli ' + acuanTahun + ')',
+      umurSaatIni: umurSaatIni,
+      umurAcuan: umurAcuan,
+      umurTeks: umurSaatIni + ' tahun',
       pesan: 'Tidak memenuhi syarat usia: maksimal ' + BATAS_UMUR_TAHUN + ' tahun pada 1 Juli ' + acuanTahun +
-             '. Tanggal lahir: ' + formatTanggalIndo_(lahir) + ' (' + teksUmur + ').'
+             '. Tanggal lahir: ' + formatTanggalIndo_(lahir) + ', usia saat ini ' + umurSaatIni + ' tahun.'
     };
   }
-  return { lolos: true, umurTeks: umur + ' tahun (per 1 Juli ' + acuanTahun + ')' };
+  return {
+    lolos: true,
+    umurSaatIni: umurSaatIni,
+    umurAcuan: umurAcuan,
+    umurTeks: umurSaatIni + ' tahun'
+  };
 }
 
 /* ============================ OCR KTP (Drive OCR) ============================ */

@@ -343,83 +343,6 @@
     <a id="waLink" class="btn-wa" href="#" target="_blank" rel="noopener"><span id="waBtnText">💬 Gabung Grup WhatsApp</span></a>
   </div>
 
-  <form id="formKTP">
-    <div class="form-group">
-      <label for="nik">NIK (16 Digit)</label>
-      <input type="text" id="nik" readonly>
-    </div>
-
-    <div class="form-group">
-      <label for="nama">Nama Lengkap</label>
-      <input type="text" id="nama" readonly>
-    </div>
-
-    <div class="row-2">
-      <div class="form-group">
-        <label for="tempat_lahir">Tempat Lahir</label>
-        <input type="text" id="tempat_lahir" readonly>
-      </div>
-      <div class="form-group">
-        <label for="tanggal_lahir">Tanggal Lahir</label>
-        <input type="text" id="tanggal_lahir" placeholder="DD-MM-YYYY" readonly>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label for="jenis_kelamin">Jenis Kelamin</label>
-      <input type="text" id="jenis_kelamin" readonly>
-    </div>
-
-    <div class="form-group">
-      <label for="alamat">Alamat</label>
-      <input type="text" id="alamat" readonly>
-    </div>
-
-    <div class="row-2">
-      <div class="form-group">
-        <label for="rt_rw">RT / RW</label>
-        <input type="text" id="rt_rw" readonly>
-      </div>
-      <div class="form-group">
-        <label for="kel_desa">Kelurahan / Desa</label>
-        <input type="text" id="kel_desa" readonly>
-      </div>
-    </div>
-
-    <div class="row-2">
-      <div class="form-group">
-        <label for="kecamatan">Kecamatan</label>
-        <input type="text" id="kecamatan" readonly>
-      </div>
-      <div class="form-group">
-        <label for="agama">Agama</label>
-        <input type="text" id="agama" readonly>
-      </div>
-    </div>
-
-    <div class="row-2">
-      <div class="form-group">
-        <label for="status_perkawinan">Status Perkawinan</label>
-        <input type="text" id="status_perkawinan" readonly>
-      </div>
-      <div class="form-group">
-        <label for="kewarganegaraan">Kewarganegaraan</label>
-        <input type="text" id="kewarganegaraan" readonly>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label for="pekerjaan">Pekerjaan</label>
-      <input type="text" id="pekerjaan" readonly>
-    </div>
-
-    <div class="form-group">
-      <label for="berlaku_hingga">Berlaku Hingga</label>
-      <input type="text" id="berlaku_hingga" readonly>
-    </div>
-
-    <button type="button" id="btnReset" class="btn btn-reset">Reset / Scan KTP Lain</button>
-  </form>
     </div>
   </main>
 
@@ -450,7 +373,7 @@
             <option value="AKTIF">AKTIF — terapkan syarat usia</option>
             <option value="NONAKTIF">NONAKTIF — tanpa syarat usia</option>
           </select>
-          <div class="adm-help" id="admHelpUsia">Bila AKTIF: usia maksimal 22 tahun pada 1 Juli acuan (scan 1 Agustus – 30 Juni dihitung 1 Juli tahun berikutnya). Pemohon yang melebihi batas ditolak sebelum disimpan.</div>
+          <div class="adm-help" id="admHelpUsia">Bila AKTIF: usia maksimal 22 tahun pada 1 Juli acuan (scan 1 Agustus – 30 Juni dihitung 1 Juli tahun berikutnya). Pemohon yang melebihi batas ditolak, tetapi datanya tetap tersimpan di sheet Data KTP Tidak Memenuhi. Usia yang dicatat adalah usia saat ini.</div>
         </div>
 
         <div class="adm-field">
@@ -492,8 +415,6 @@
   const previewWrap = document.getElementById('previewWrap');
   const previewImg  = document.getElementById('previewImg');
   const statusBox   = document.getElementById('statusBox');
-  const formKTP     = document.getElementById('formKTP');
-  const btnReset    = document.getElementById('btnReset');
   const waLanjutan  = document.getElementById('waLanjutan');
   const waLink      = document.getElementById('waLink');
   const waTitle     = document.getElementById('waTitle');
@@ -520,12 +441,6 @@
   }
 
   let timerInterval = null;
-
-  const fields = [
-    'nik', 'nama', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin',
-    'alamat', 'rt_rw', 'kel_desa', 'kecamatan',
-    'agama', 'status_perkawinan', 'pekerjaan', 'kewarganegaraan', 'berlaku_hingga'
-  ];
 
   function stopTimer() {
     if (timerInterval) {
@@ -574,7 +489,6 @@
     const file = e.target.files[0];
     if (!file) return;
 
-    formKTP.reset();
     sembunyiLanjutanWA();
     setStatus('loading', '⏳ Menyiapkan foto KTP...');
 
@@ -602,14 +516,6 @@
 
       if (result.status === 'success') {
         hideStatus();
-        if (result.data) {
-          fields.forEach(key => {
-            const el = document.getElementById(key);
-            if (el && result.data[key] !== undefined) {
-              el.value = result.data[key];
-            }
-          });
-        }
         tampilkanLanjutanWA(result.lanjutan);
       } else {
         sembunyiLanjutanWA();
@@ -624,14 +530,6 @@
 
   inputKamera.addEventListener('change', handleFileSelect);
   inputUpload.addEventListener('change', handleFileSelect);
-
-  btnReset.addEventListener('click', () => {
-    hideStatus();
-    sembunyiLanjutanWA();
-    formKTP.reset();
-    previewImg.src = '';
-    previewWrap.style.display = 'none';
-  });
 
   function compressFast(file, maxWidth, quality) {
     return new Promise((resolve, reject) => {

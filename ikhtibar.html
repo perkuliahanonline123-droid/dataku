@@ -1230,9 +1230,16 @@
                 const versi = opts.versi || info.cacheVersion || (infoCacheTerakhir && infoCacheTerakhir.version) || '';
                 simpanCacheInfoUjian(info, versi);
                 modeOffline = false;
-                terapkanInfoUjian(infoSesuaiWaktu(info));
+                if (!opts.silent) terapkanInfoUjian(infoSesuaiWaktu(info));
                 return info;
             });
+    }
+
+    // Apakah peserta sedang berada di layar pengerjaan (identitas/soal sudah terisi)
+    function sedangMengerjakanUjian() {
+        return !!cfg && !el.mc.classList.contains('hidden') &&
+            (el.inpNama.value.trim() !== '' || el.inpSemester.value.trim() !== '' ||
+                soalTerbuka || Object.keys(jawaban).length > 0);
     }
 
     function cekVersiDanPerbarui(versiLokal) {
@@ -1243,7 +1250,24 @@
                 const versiServer = res.cacheVersion ? String(res.cacheVersion) : '';
                 const versiLama = versiLokal ? String(versiLokal) : '';
                 if (versiServer && versiServer !== versiLama) {
-                    return ambilInfoServer({ versi: versiServer }).catch(function () { return null; });
+                    // Ambil info baru tanpa mereset layar peserta yang sedang mengerjakan
+                    return ambilInfoServer({ versi: versiServer, silent: true }).then(function (info) {
+                        const normal = infoSesuaiWaktu(info);
+                        if (sedangMengerjakanUjian() && normal.bolehMulai) {
+                            // Ujian masih buka: cukup perbarui info jadwal/teks di latar belakang;
+                            // soal, jawaban, tiket, dan durasi yang sedang berjalan tidak disentuh.
+                            cfg = Object.assign({}, cfg, normal);
+                            infoJadwalTerakhir = normal;
+                            document.title = (normal.namaUjian || 'الاختبار') + ' | Dataku';
+                            el.mJudul.textContent = normal.namaUjian || 'الاختبار';
+                            el.mAtas.textContent = normal.keteranganAtas || 'القسم الأول: اختيار من متعدد';
+                            aturJadwalBadge(normal);
+                            return null;
+                        }
+                        // Di luar layar pengerjaan, atau ujian sudah ditutup: terapkan seperti biasa
+                        terapkanInfoUjian(normal);
+                        return null;
+                    }).catch(function () { return null; });
                 }
                 // Versi sama: perbarui status buka/tutup bila jadwal Mulai/Selesai sudah terlewati
                 const cache = bacaCacheInfoUjian();

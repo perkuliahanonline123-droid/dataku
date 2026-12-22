@@ -520,7 +520,17 @@
         tampilkanLanjutanWA(result.lanjutan, result.usia);
       } else {
         sembunyiLanjutanWA();
-        setStatus('error', '❌ ' + (result.message || 'Gagal membaca KTP. Silakan coba lagi.'));
+        let pesan = result.message || 'Gagal membaca KTP. Silakan coba lagi.';
+        // Pesan penolakan usia selalu diringkas: "Usia saat ini X tahun."
+        if (result.code === 'USIA') {
+          if (result.usia && result.usia.umurSaatIni !== null && result.usia.umurSaatIni !== undefined) {
+            pesan = 'Usia saat ini ' + result.usia.umurSaatIni + ' tahun.';
+          } else {
+            const m = String(pesan).match(/Usia saat ini\s+(\d+)\s+tahun/i);
+            pesan = m ? ('Usia saat ini ' + m[1] + ' tahun.') : pesan;
+          }
+        }
+        setStatus('error', '❌ ' + pesan);
       }
     } catch (err) {
       setStatus('error', '❌ Terjadi kesalahan saat memproses KTP. Silakan coba lagi.');

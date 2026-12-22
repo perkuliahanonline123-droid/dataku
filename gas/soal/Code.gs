@@ -18,7 +18,8 @@
  *    GET  ?action=cariPeserta&q=...    (mulai 1 huruf; saran nama otomatis)
  *    POST { action:"bukaSoal" }        → { tiket, soal:[...] }  (tanpa sandi)
  *    POST { action:"kirimPg", nama, semester, tiket, jawaban:{ "<no>":"A" }, meta }
- *    POST { action:"adminUpdate", sandi, status?, namaUjian? }
+ *    POST { action:"adminUpdate", sandi, status?, mulai?, selesai?, namaUjian?, keteranganAtas?, labelJumlahSoal?, labelNilaiMaksimal? }
+ *    POST { action:"adminInfo", sandi }  → pengaturan Admin saat ini (untuk panel admin di halaman)
  *
  *  Catatan: Kunci Jawaban TIDAK pernah dikirim ke browser; penilaian di server.
  * ============================================================
@@ -82,6 +83,7 @@ function doPost(e) {
     if (action === 'bukaSoal')    return json_(bukaSoal_(body));
     if (action === 'kirimPg')     return json_(prosesKirimPg_(body));
     if (action === 'adminUpdate') return json_(adminUpdate_(body));
+    if (action === 'adminInfo')   return json_(adminInfo_(body));
     return json_({ status: 'error', message: 'إجراء غير معروف' });
   } catch (err) {
     const detail = (body && body.debug) ? String(err) : undefined;
@@ -517,6 +519,42 @@ function prosesKirimPg_(body) {
 }
 
 /* ============================ ADMIN ============================ */
+
+/** Ambil pengaturan Admin mentah (khusus panel admin; wajib sandi admin). */
+function adminInfo_(body) {
+  if (String((body && body.sandi) || '') !== SANDI_ADMIN) {
+    return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
+  }
+  const { shA } = pastikanStruktur_();
+  const peta = {};
+  if (shA.getLastRow() > 1) {
+    shA.getRange(2, 1, shA.getLastRow() - 1, 2).getValues().forEach(function (r) {
+      if (r[0]) peta[String(r[0]).trim()] = r[1];
+    });
+  }
+  const info = infoPublik_();
+  return {
+    status: 'success',
+    data: {
+      statusManual: String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA',
+      mulai: info.mulai || '',
+      selesai: info.selesai || '',
+      namaUjian: info.namaUjian || '',
+      keteranganAtas: info.keteranganAtas || '',
+      labelJumlahSoal: info.labelJumlahSoal || '',
+      labelNilaiMaksimal: info.labelNilaiMaksimal || '',
+    },
+    efektif: {
+      statusUjian: info.statusUjian,
+      bolehMulai: info.bolehMulai,
+      alasan: info.alasan,
+      mulaiTeks: info.mulaiTeks,
+      selesaiTeks: info.selesaiTeks,
+      jumlahSoal: info.jumlahSoal,
+      totalPoin: info.totalPoin,
+    }
+  };
+}
 
 function adminUpdate_(body) {
   if (String((body && body.sandi) || '') !== SANDI_ADMIN) {

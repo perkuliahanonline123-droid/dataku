@@ -97,6 +97,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Sheet **`Jawaban`** (12 kolom): `Waktu`, `Semester`, `الاسم الكامل`, `Nama Lengkap`, `Token`, `Jumlah Benar`, `Jumlah Soal`, `Nilai`, `Nilai Maksimal`, `Jawaban PG` (`1=A; 2=C; …`), `Rincian PG` (JSON per soal: `no`, `pilih`, `teksPilih`, `kunci`, `benar`, `poin`), `Durasi PG (detik)`. Semua jawaban peserta direkam, bukan hanya nilai. Nama yang sudah pernah mengirim tidak bisa mengirim lagi; header sheet lama dimigrasi otomatis berdasarkan nama kolom.
 - Hero menampilkan badge **Batas: …… WIB** (dari `Selesai`) dan **Sisa …** yang diperbarui tiap detik (dari `selesaiISO`/`selesaiTeks` di `getInfo`, versi singkat `selesaiSingkat` dipakai di HP); di HP keempat badge ditumpuk penuh satu kolom; saat habis langsung tertutup.
 - Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti halaman lain.
+- **Panel admin di halaman**: tautan kecil "Admin" di footer `ujian.html` → masukkan sandi admin `hakim.92` → form untuk mengatur `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `NamaUjian`, `KeteranganAtas`, `LabelJumlahSoal`, `LabelNilaiMaksimal`, plus info status efektif saat ini. Menyimpan memakai `adminUpdate`; membaca pengaturan memakai `adminInfo` (keduanya wajib sandi admin). Setelah panel ditutup, halaman peserta dimuat ulang bila ada perubahan.
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).
 
 ## Catatan keamanan

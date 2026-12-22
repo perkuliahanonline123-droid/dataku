@@ -366,8 +366,70 @@
             direction: ltr;
             margin-top: 22px; text-align: center; font-size: 12px; color: #8A807C;
         }
+        footer .admin-link { color: #8A807C; text-decoration: underline; margin-left: 6px; }
+        footer .admin-link:hover { color: var(--crimson-dark); }
 
-        @media print { footer, .footer { display: none !important; } }
+        /* PANEL ADMIN */
+        .admin-overlay {
+            position: fixed; inset: 0; z-index: 80; direction: ltr;
+            background: rgba(30, 26, 26, .58);
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 24px 14px; overflow-y: auto;
+        }
+        .admin-card {
+            width: 100%; max-width: 640px; background: #FFF; direction: ltr;
+            border-radius: 18px; border: 1px solid var(--border-light);
+            box-shadow: 0 24px 60px rgba(15, 10, 10, .25); overflow: hidden;
+        }
+        .admin-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 16px 20px; background: var(--crimson-dark); color: #FFF8EC;
+            border-bottom: 4px solid var(--gold-accent);
+        }
+        .admin-head h2 { margin: 0; font-family: 'Playfair Display', serif; font-size: 19px; }
+        .admin-close {
+            appearance: none; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1);
+            color: #FFF8EC; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; flex: 0 0 auto;
+        }
+        .admin-body { padding: 20px 22px 24px; text-align: left; }
+        .admin-login { max-width: 360px; margin: 6px auto; text-align: center; }
+        .admin-login p { color: var(--text-muted); font-size: 14px; margin: 0 0 14px; line-height: 1.55; }
+        .admin-login input, .adm-field input, .adm-field select {
+            width: 100%; font-family: inherit; font-size: 15px; padding: 10px 12px;
+            border-radius: 10px; border: 1px solid var(--border-light); background: #FFFDFB;
+            color: var(--text-dark); outline: none;
+        }
+        .admin-login input:focus, .adm-field input:focus, .adm-field select:focus {
+            border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(184,134,59,.16);
+        }
+        .admin-login .primary { font-family: 'Inter', sans-serif; font-size: 14px; padding: 11px 24px; margin-top: 10px; }
+        .admin-login .alert { margin: 0 0 4px; font-size: 13.5px; }
+        .adm-field { margin-bottom: 13px; }
+        .adm-field label {
+            display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em;
+            text-transform: uppercase; color: var(--gold-solid); margin-bottom: 5px;
+        }
+        .adm-field .adm-help { font-size: 12px; color: #8A807C; margin-top: 4px; line-height: 1.4; }
+        .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .adm-status {
+            font-size: 13px; background: var(--ivory-tint); border: 1px solid var(--border-light);
+            border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; line-height: 1.6; color: var(--text-muted);
+        }
+        .adm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .adm-actions button.primary { font-family: 'Inter', sans-serif; font-size: 14px; padding: 11px 22px; }
+        .adm-actions .btn-ghost {
+            appearance: none; border: 1px solid var(--border-light); background: #FFF; color: var(--crimson-dark);
+            font-family: inherit; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 999px; cursor: pointer;
+        }
+        .admin-body .alert { margin-top: 12px; font-size: 13.5px; }
+        @media (max-width: 560px) {
+            .adm-grid { grid-template-columns: 1fr; gap: 0; }
+            .admin-body { padding: 16px 14px 20px; }
+            .admin-head { padding: 14px 16px; }
+            .admin-head h2 { font-size: 16px; }
+        }
+
+        @media print { footer, .footer, .admin-overlay { display: none !important; } }
 
         @media (max-width: 720px) {
             .wrap { padding: 12px 14px 44px; }
@@ -492,7 +554,77 @@
         </section>
     </main>
 
-    <footer>Dataku · Abdul Hakim, S.H., M.A.</footer>
+    <footer>Dataku · Abdul Hakim, S.H., M.A. <a href="#" class="admin-link" id="adminLink">Admin</a></footer>
+</div>
+
+<!-- PANEL ADMIN: PENGATURAN UJIAN -->
+<div class="admin-overlay hidden" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="admin-card">
+        <div class="admin-head">
+            <h2 id="adminTitle">Panel Admin — Pengaturan Ujian</h2>
+            <button class="admin-close" id="adminClose" type="button" aria-label="Tutup panel admin"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="admin-body">
+            <div id="adminLogin" class="admin-login">
+                <p>Masukkan sandi admin untuk mengatur buka/tutup, jadwal, judul, dan teks ujian.</p>
+                <input id="adminSandiInput" type="password" autocomplete="off" placeholder="Sandi admin">
+                <div class="alert error" id="adminLoginAlert" role="alert"></div>
+                <button class="primary" id="adminLoginBtn" type="button"><i class="fa-solid fa-lock-open"></i> Buka</button>
+            </div>
+
+            <form id="adminForm" class="hidden" autocomplete="off">
+                <div class="adm-status" id="adminStatusInfo">Memuat pengaturan…</div>
+
+                <div class="adm-field" style="max-width:260px">
+                    <label for="admStatus">Status</label>
+                    <select id="admStatus">
+                        <option value="BUKA">BUKA</option>
+                        <option value="TUTUP">TUTUP</option>
+                    </select>
+                    <div class="adm-help">TUTUP manual selalu menang atas jadwal Mulai/Selesai.</div>
+                </div>
+
+                <div class="adm-grid">
+                    <div class="adm-field">
+                        <label for="admMulai">Mulai (WIB)</label>
+                        <input id="admMulai" type="datetime-local">
+                        <div class="adm-help">Kosongkan bila tidak dibatasi.</div>
+                    </div>
+                    <div class="adm-field">
+                        <label for="admSelesai">Selesai (WIB)</label>
+                        <input id="admSelesai" type="datetime-local">
+                        <div class="adm-help">Batas akhir pengerjaan; kosongkan bila tidak dibatasi.</div>
+                    </div>
+                </div>
+
+                <div class="adm-field">
+                    <label for="admNamaUjian">Judul ujian (NamaUjian)</label>
+                    <input id="admNamaUjian" type="text" dir="rtl" lang="ar">
+                </div>
+                <div class="adm-field">
+                    <label for="admKeteranganAtas">Keterangan atas (KeteranganAtas)</label>
+                    <input id="admKeteranganAtas" type="text" dir="rtl" lang="ar">
+                </div>
+                <div class="adm-grid">
+                    <div class="adm-field">
+                        <label for="admLabelJumlah">Label jumlah soal</label>
+                        <input id="admLabelJumlah" type="text" dir="rtl" lang="ar">
+                    </div>
+                    <div class="adm-field">
+                        <label for="admLabelMaks">Label nilai maksimal</label>
+                        <input id="admLabelMaks" type="text" dir="rtl" lang="ar">
+                    </div>
+                </div>
+
+                <div class="alert" id="adminFormAlert" role="alert"></div>
+
+                <div class="adm-actions">
+                    <button class="btn-ghost" id="adminReload" type="button"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
+                    <button class="primary" id="adminSave" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span id="adminSaveText">Simpan Perubahan</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <script src="/pengunjung.js" defer></script>
@@ -1034,6 +1166,180 @@
             ev.returnValue = '';
         }
     });
+
+    // ====== PANEL ADMIN (sandi hakim.92) ======
+    const adm = {
+        overlay: $('adminOverlay'), link: $('adminLink'), close: $('adminClose'),
+        login: $('adminLogin'), sandiInput: $('adminSandiInput'), loginBtn: $('adminLoginBtn'), loginAlert: $('adminLoginAlert'),
+        form: $('adminForm'), statusInfo: $('adminStatusInfo'),
+        status: $('admStatus'), mulai: $('admMulai'), selesai: $('admSelesai'),
+        namaUjian: $('admNamaUjian'), keteranganAtas: $('admKeteranganAtas'),
+        labelJumlah: $('admLabelJumlah'), labelMaks: $('admLabelMaks'),
+        formAlert: $('adminFormAlert'), reload: $('adminReload'), save: $('adminSave'), saveText: $('adminSaveText')
+    };
+    let adminSandi = '';
+    let adminMenyimpan = false;
+    let adminAdaPerubahan = false;
+
+    function adminPost(action, extra) {
+        const payload = Object.assign({ action: action, sandi: adminSandi }, extra || {});
+        return fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); });
+    }
+
+    function admAlert(box, pesan, jenis) {
+        box.className = 'alert show ' + (jenis || 'error');
+        box.innerHTML = '<i class="fa-solid ' + (jenis === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') +
+            '"></i><span>' + esc(pesan) + '</span>';
+    }
+    function admSembunyiAlert(box) { box.className = 'alert'; box.innerHTML = ''; }
+
+    function keInputDatetime(teks) {
+        const s = String(teks || '').trim();
+        const m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+        return m ? (m[1] + 'T' + m[2]) : '';
+    }
+    function dariInputDatetime(nilai) {
+        return String(nilai || '').replace('T', ' ').trim();
+    }
+
+    function bukaAdmin() {
+        adm.overlay.classList.remove('hidden');
+        admSembunyiAlert(adm.loginAlert);
+        admSembunyiAlert(adm.formAlert);
+        if (adminSandi) {
+            adminMuatInfo();
+        } else {
+            adm.login.classList.remove('hidden');
+            adm.form.classList.add('hidden');
+            setTimeout(function () { adm.sandiInput.focus(); }, 60);
+        }
+    }
+
+    function tutupAdmin() {
+        adm.overlay.classList.add('hidden');
+        if (adminAdaPerubahan) {
+            adminAdaPerubahan = false;
+            muatAwal();
+        }
+    }
+
+    function adminLogin() {
+        const sandi = adm.sandiInput.value;
+        if (!sandi) { admAlert(adm.loginAlert, 'Masukkan sandi admin.'); return; }
+        adm.loginBtn.disabled = true;
+        adminSandi = sandi;
+        adminPost('adminInfo').then(function (res) {
+            adm.loginBtn.disabled = false;
+            if (res && res.status === 'success') {
+                adm.sandiInput.value = '';
+                admSembunyiAlert(adm.loginAlert);
+                adm.login.classList.add('hidden');
+                adm.form.classList.remove('hidden');
+                isiFormAdmin(res);
+            } else {
+                adminSandi = '';
+                admAlert(adm.loginAlert, (res && res.message) || 'Sandi admin salah.');
+            }
+        }).catch(function () {
+            adm.loginBtn.disabled = false; adminSandi = '';
+            admAlert(adm.loginAlert, 'Gagal terhubung ke server.');
+        });
+    }
+
+    function adminMuatInfo() {
+        admSembunyiAlert(adm.formAlert);
+        adminPost('adminInfo').then(function (res) {
+            if (res && res.status === 'success') {
+                isiFormAdmin(res);
+            } else if (res && res.code === 'AKSES') {
+                adminSandi = '';
+                adm.form.classList.add('hidden');
+                adm.login.classList.remove('hidden');
+                admAlert(adm.loginAlert, 'Sandi admin tidak valid. Silakan masukkan lagi.');
+            } else {
+                admAlert(adm.formAlert, (res && res.message) || 'Gagal memuat pengaturan.');
+            }
+        }).catch(function () { admAlert(adm.formAlert, 'Gagal terhubung ke server.'); });
+    }
+
+    function isiFormAdmin(res) {
+        const d = res.data || {};
+        adm.status.value = d.statusManual === 'TUTUP' ? 'TUTUP' : 'BUKA';
+        adm.mulai.value = keInputDatetime(d.mulai);
+        adm.selesai.value = keInputDatetime(d.selesai);
+        adm.namaUjian.value = d.namaUjian || '';
+        adm.keteranganAtas.value = d.keteranganAtas || '';
+        adm.labelJumlah.value = d.labelJumlahSoal || '';
+        adm.labelMaks.value = d.labelNilaiMaksimal || '';
+        const e = res.efektif || {};
+        const statusEfektif = e.bolehMulai ? 'BUKA' : 'TUTUP';
+        adm.statusInfo.textContent = 'Status efektif sekarang: ' + statusEfektif +
+            (e.alasan ? ' — ' + e.alasan : '') +
+            ' · ' + (e.jumlahSoal || 0) + ' soal · nilai maksimal ' + (e.totalPoin || 0) +
+            (e.selesaiTeks ? ' · Selesai: ' + e.selesaiTeks : '');
+    }
+
+    function simpanAdmin(ev) {
+        if (ev) ev.preventDefault();
+        if (adminMenyimpan) return;
+        adminMenyimpan = true;
+        adm.save.disabled = true;
+        adm.saveText.textContent = 'Menyimpan…';
+        admSembunyiAlert(adm.formAlert);
+
+        adminPost('adminUpdate', {
+            status: adm.status.value,
+            mulai: dariInputDatetime(adm.mulai.value),
+            selesai: dariInputDatetime(adm.selesai.value),
+            namaUjian: adm.namaUjian.value.trim(),
+            keteranganAtas: adm.keteranganAtas.value.trim(),
+            labelJumlahSoal: adm.labelJumlah.value.trim(),
+            labelNilaiMaksimal: adm.labelMaks.value.trim()
+        }).then(function (res) {
+            adminMenyimpan = false;
+            adm.save.disabled = false;
+            adm.saveText.textContent = 'Simpan Perubahan';
+            if (res && res.status === 'success') {
+                adminAdaPerubahan = true;
+                adminPost('adminInfo').then(function (r2) {
+                    if (r2 && r2.status === 'success') isiFormAdmin(r2);
+                    admAlert(adm.formAlert, 'Pengaturan berhasil disimpan.', 'success');
+                }).catch(function () {
+                    admAlert(adm.formAlert, 'Pengaturan berhasil disimpan.', 'success');
+                });
+                return;
+            }
+            if (res && res.code === 'AKSES') {
+                adminSandi = '';
+                adm.form.classList.add('hidden');
+                adm.login.classList.remove('hidden');
+                admAlert(adm.loginAlert, 'Sesi admin berakhir, masukkan sandi lagi.');
+                return;
+            }
+            admAlert(adm.formAlert, (res && res.message) || 'Gagal menyimpan pengaturan.');
+        }).catch(function () {
+            adminMenyimpan = false;
+            adm.save.disabled = false;
+            adm.saveText.textContent = 'Simpan Perubahan';
+            admAlert(adm.formAlert, 'Gagal terhubung ke server. Periksa koneksi internet.');
+        });
+    }
+
+    adm.link.addEventListener('click', function (ev) { ev.preventDefault(); bukaAdmin(); });
+    adm.close.addEventListener('click', tutupAdmin);
+    adm.overlay.addEventListener('click', function (ev) { if (ev.target === adm.overlay) tutupAdmin(); });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !adm.overlay.classList.contains('hidden')) tutupAdmin();
+    });
+    adm.loginBtn.addEventListener('click', adminLogin);
+    adm.sandiInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); adminLogin(); } });
+    adm.form.addEventListener('submit', simpanAdmin);
+    adm.reload.addEventListener('click', adminMuatInfo);
 
     muatAwal();
 })();

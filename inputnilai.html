@@ -410,9 +410,13 @@
         const LOCAL_CACHE_TIME_KEY = "STAIIS_PORTAL_CACHE_TIME_V1";
         const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 
+        const DRAFT_NILAI_KEY = "dataku_inputnilai_draft_v1";
         let appData = null;
         let selectedCourse = null;
         let toastTimeout = null;
+        let timerDraftNilai = null;
+        let draftNilaiSedangDipulihkan = false;
+        let draftNilaiSudahDipulihkan = false;
 
         function showWaNotification(title, message, isError = false) {
             const toast = document.getElementById('waToast');
@@ -455,7 +459,8 @@
                 });
                 if (previousValue && appData.dosenList.includes(previousValue)) {
                     selectDosen.value = previousValue;
-                    renderCoursesForDosen(previousValue);
+                    // Jangan ganggu layar input nilai yang sedang aktif (mis. saat data latar belakang diperbarui)
+                    if (!selectedCourse) renderCoursesForDosen(previousValue);
                 }
             } else {
                 selectDosen.innerHTML = '<option value="">-- Data Dosen Tidak Ditemukan --</option>';
@@ -464,6 +469,160 @@
 
         function saveToLocalCache(data) {
             try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(data)); localStorage.setItem(LOCAL_CACHE_TIME_KEY, Date.now().toString()); } catch (e) { }
+        }
+
+        // ====== DRAF OTOMATIS NILAI (localStorage) ======
+        function bacaDraftNilai() {
+            try {
+                const raw = localStorage.getItem(DRAFT_NILAI_KEY);
+                if (!raw) return { versi: 1, dosen: "", aktif: "", courses: {} };
+                const d = JSON.parse(raw);
+                if (!d || typeof d !== 'object') return { versi: 1, dosen: "", aktif: "", courses: {} };
+                d.courses = (d.courses && typeof d.courses === 'object') ? d.courses : {};
+                Object.keys(d.courses).forEach(function (k) {
+                    const e = d.courses[k];
+                    if (!e || !Array.isArray(e.grades) || e.grades.length === 0) delete d.courses[k];
+                });
+                return d;
+            } catch (e) { return { versi: 1, dosen: "", aktif: "", courses: {} }; }
+        }
+
+        function hapusDraftNilai() {
+            try { localStorage.removeItem(DRAFT_NILAI_KEY); } catch (e) { }
+        }
+
+        function kunciCourse(c) {
+            if (!c) return "";
+            return [c.kodeMk, c.mataKuliah, c.ta, c.semester, c.prodi]
+                .map(function (x) { return String(x == null ? '' : x); }).join('|');
+        }
+
+        function kumpulkanNilaiTabel() {
+            const hasil = [];
+            Array.from(document.querySelectorAll('#studentTableBody tr')).forEach(function (row) {
+                const nameEl = row.querySelector('.student-name');
+                if (!nameEl) return;
+                const ke = row.querySelector('.input-keaktifan');
+                const tu = row.querySelector('.input-tugas');
+                const ut = row.querySelector('.input-uts');
+                const ua = row.querySelector('.input-uas');
+                const rec = {
+                    nama: nameEl.textContent.trim(),
+                    keaktifan: ke ? ke.value : '',
+                    tugas: tu ? tu.value : '',
+                    uts: ut ? ut.value : '',
+                    uas: ua ? ua.value : ''
+                };
+                if (rec.keaktifan !== '' || rec.tugas !== '' || rec.uts !== '' || rec.uas !== '') hasil.push(rec);
+            });
+            return hasil;
+        }
+
+        function simpanDraftNilai() {
+            if (draftNilaiSedangDipulihkan) return;
+            const d = bacaDraftNilai();
+            const selectEl = document.getElementById('selectDosen');
+            d.dosen = selectEl ? selectEl.value : '';
+            if (selectedCourse) {
+                const key = kunciCourse(selectedCourse);
+                const grades = kumpulkanNilaiTabel();
+                if (grades.length > 0) {
+                    d.courses[key] = {
+                        course: selectedCourse,
+                        grades: grades,
+                        tersimpan: Date.now()
+                    };
+                    d.aktif = key;
+                } else {
+                    delete d.courses[key];
+                    d.aktif = '';
+                }
+            } else {
+                d.aktif = '';
+            }
+            if (Object.keys(d.courses).length === 0) { hapusDraftNilai(); return; }
+            try { localStorage.setItem(DRAFT_NILAI_KEY, JSON.stringify(d)); } catch (e) { }
+        }
+
+        function jadwalSimpanDraftNilai() {
+            if (timerDraftNilai) clearTimeout(timerDraftNilai);
+            timerDraftNilai = setTimeout(function () { timerDraftNilai = null; simpanDraftNilai(); }, 300);
+        }
+
+        function hapusDraftNilaiCourse(course) {
+            const d = bacaDraftNilai();
+            if (course) delete d.courses[kunciCourse(course)];
+            d.aktif = '';
+            if (Object.keys(d.courses).length === 0) { hapusDraftNilai(); return; }
+            try { localStorage.setItem(DRAFT_NILAI_KEY, JSON.stringify(d)); } catch (e) { }
+        }
+
+        function isiNilaiDariDraft(course) {
+            const d = bacaDraftNilai();
+            const entry = d.courses[kunciCourse(course)];
+            if (!entry || !Array.isArray(entry.grades) || entry.grades.length === 0) return 0;
+            const stored = entry.grades;
+            let terisi = 0;
+            Array.from(document.querySelectorAll('#studentTableBody tr')).forEach(function (row, i) {
+                const nameEl = row.querySelector('.student-name');
+                const nama = nameEl ? nameEl.textContent.trim() : '';
+                let rec = (stored[i] && stored[i].nama === nama) ? stored[i] : null;
+                if (!rec) rec = stored.find(function (x) { return x && x.nama === nama; });
+                if (!rec) return;
+                const isi = function (sel, val) {
+                    const inp = row.querySelector(sel);
+                    if (inp && val !== undefined && val !== null) inp.value = val;
+                };
+                isi('.input-keaktifan', rec.keaktifan);
+                isi('.input-tugas', rec.tugas);
+                isi('.input-uts', rec.uts);
+                isi('.input-uas', rec.uas);
+                const ke = row.querySelector('.input-keaktifan');
+                if (ke) calculateTotal(ke);
+                terisi++;
+            });
+            return terisi;
+        }
+
+        function pulihkanDraftNilai() {
+            if (draftNilaiSudahDipulihkan || !appData) return false;
+            const d = bacaDraftNilai();
+            if (Object.keys(d.courses).length === 0) { hapusDraftNilai(); return false; }
+            const selectEl = document.getElementById('selectDosen');
+            const opsiAda = d.dosen && Array.from(selectEl.options).some(function (o) { return o.value === d.dosen; });
+            if (!opsiAda) return false;
+
+            draftNilaiSudahDipulihkan = true;
+            draftNilaiSedangDipulihkan = true;
+            selectEl.value = d.dosen;
+            renderCoursesForDosen(d.dosen);
+            let hasil = false;
+            if (d.aktif && d.courses[d.aktif] && d.courses[d.aktif].course) {
+                const wanted = d.courses[d.aktif].course;
+                const list = (appData.courses || []).filter(function (c) { return c.dosen === d.dosen; });
+                const course = list.find(function (c) { return kunciCourse(c) === d.aktif; }) ||
+                    list.find(function (c) {
+                        return String(c.kodeMk) === String(wanted.kodeMk) &&
+                            String(c.mataKuliah) === String(wanted.mataKuliah) &&
+                            String(c.ta) === String(wanted.ta);
+                    }) ||
+                    list.find(function (c) {
+                        return String(c.kodeMk) === String(wanted.kodeMk) &&
+                            String(c.mataKuliah) === String(wanted.mataKuliah);
+                    });
+                if (course) {
+                    selectCourse(course, true);
+                    hasil = true;
+                }
+            }
+            draftNilaiSedangDipulihkan = false;
+            if (hasil) {
+                simpanDraftNilai();
+                const d2 = bacaDraftNilai();
+                const gr = (d2.aktif && d2.courses[d2.aktif] && d2.courses[d2.aktif].grades) || [];
+                if (gr.length) showWaNotification("Draf Nilai Dipulihkan", "Isian nilai sebelumnya dilanjutkan otomatis dari perangkat ini.");
+            }
+            return hasil;
         }
 
         async function fetchPortalDataFromServer(forceRefreshServer = false) {
@@ -485,13 +644,14 @@
                 try {
                     appData = JSON.parse(cachedStr);
                     populateDosenDropdown(false);
+                    pulihkanDraftNilai();
                     fetch(`${SCRIPT_URL}?action=version&t=${now}`).then(r => r.json()).then(verInfo => {
                         if (verInfo.cacheVersion && (!appData.cacheVersion || verInfo.cacheVersion !== appData.cacheVersion)) fetchPortalDataFromServer(false);
                     }).catch(() => {});
                     return;
                 } catch (e) { localStorage.removeItem(LOCAL_CACHE_KEY); }
             }
-            try { await fetchPortalDataFromServer(false); } catch (err) {
+            try { await fetchPortalDataFromServer(false); pulihkanDraftNilai(); } catch (err) {
                 document.getElementById('selectDosen').innerHTML = '<option value="">-- Gagal Memuat Data --</option>';
                 showWaNotification("Gagal Memuat", "Periksa koneksi internet Anda.", true);
             }
@@ -567,6 +727,7 @@
         function renderCoursesForDosen(dosenName) {
             const listContainer = document.getElementById('courseCardsList');
             const sectionCourses = document.getElementById('sectionCourses');
+            selectedCourse = null;
             document.getElementById('sectionInputNilai').classList.add('hidden');
             document.getElementById('sectionHistory').classList.add('hidden');
             listContainer.innerHTML = '';
@@ -592,9 +753,22 @@
             sectionCourses.classList.remove('hidden');
         }
 
-        document.getElementById('selectDosen').addEventListener('change', function() { renderCoursesForDosen(this.value); });
+        document.getElementById('selectDosen').addEventListener('change', function() {
+            renderCoursesForDosen(this.value);
+            simpanDraftNilai();
+        });
 
-        function selectCourse(course) {
+        document.getElementById('formBatchNilai').addEventListener('input', function() {
+            if (!draftNilaiSedangDipulihkan) jadwalSimpanDraftNilai();
+        });
+
+        window.addEventListener('beforeunload', function() { simpanDraftNilai(); });
+        window.addEventListener('pagehide', function() { simpanDraftNilai(); });
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') simpanDraftNilai();
+        });
+
+        function selectCourse(course, dariDraft) {
             selectedCourse = course;
             document.getElementById('sectionCourses').classList.add('hidden');
             document.getElementById('cardPilihDosen').classList.add('hidden');
@@ -637,8 +811,15 @@
                     tbody.appendChild(tr);
                 });
             }
+            const jumlahTerisi = isiNilaiDariDraft(course);
             document.getElementById('sectionInputNilai').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (!dariDraft && !draftNilaiSedangDipulihkan) {
+                simpanDraftNilai();
+                if (jumlahTerisi > 0) {
+                    showWaNotification("Draf Nilai Dipulihkan", "Isian nilai sebelumnya dilanjutkan otomatis dari perangkat ini.");
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
 
         function calculateTotal(input) {
@@ -647,7 +828,15 @@
             row.querySelector('.total-score').textContent = total.toFixed(1);
         }
 
-        function resetSelection() {
+        function resetSelection(skipDraftSave) {
+            if (!skipDraftSave) {
+                simpanDraftNilai();
+                const d = bacaDraftNilai();
+                d.aktif = '';
+                if (Object.keys(d.courses).length === 0) hapusDraftNilai();
+                else { try { localStorage.setItem(DRAFT_NILAI_KEY, JSON.stringify(d)); } catch (e) { } }
+            }
+            selectedCourse = null;
             document.getElementById('sectionInputNilai').classList.add('hidden');
             document.getElementById('cardPilihDosen').classList.remove('hidden');
             document.getElementById('sectionCourses').classList.remove('hidden');
@@ -673,7 +862,9 @@
 
             try {
                 await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                resetSelection(); showWaNotification("Berhasil!", "Data tersimpan ke 'Database Nilai'.");
+                hapusDraftNilaiCourse(selectedCourse);
+                resetSelection(true);
+                showWaNotification("Berhasil!", "Data tersimpan ke 'Database Nilai'.");
             } catch (err) { showWaNotification("Gagal Menyimpan", "Periksa koneksi internet.", true); } 
             finally { btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up text-lg text-[#E8C788]"></i> <span>Simpan ke Database</span>`; }
         });

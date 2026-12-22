@@ -571,30 +571,68 @@
 
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec?action=ambilDataSPMB";
+        const SPMB_CACHE_KEY = "dataku_spmb_cache_v1";
+        const SPMB_ID_KEY = "dataku_spmb_id_v1";
         let dataPeserta = {};
 
+        function simpanIdSPMB() {
+            try {
+                const el = document.getElementById("inputId");
+                if (!el) return;
+                const v = el.value.trim();
+                if (v) localStorage.setItem(SPMB_ID_KEY, v); else localStorage.removeItem(SPMB_ID_KEY);
+            } catch (e) { }
+        }
+
         window.onload = function() {
-            fetch(API_URL)
+            const inputEl = document.getElementById("inputId");
+            try {
+                const idTersimpan = localStorage.getItem(SPMB_ID_KEY);
+                if (idTersimpan) inputEl.value = idTersimpan;
+            } catch (e) { }
+
+            let adaCache = false;
+            try {
+                const rawCache = localStorage.getItem(SPMB_CACHE_KEY);
+                if (rawCache) {
+                    const cached = JSON.parse(rawCache);
+                    if (Array.isArray(cached)) {
+                        prosesDataSPMB(cached);
+                        adaCache = true;
+                        if (inputEl.value.trim() !== "") cekKelulusan();
+                    }
+                }
+            } catch (e) {
+                try { localStorage.removeItem(SPMB_CACHE_KEY); } catch (_) { }
+            }
+
+            fetch(API_URL, { cache: "no-store" })
                 .then(response => response.json())
                 .then(result => {
-                    if (result.status === "success") {
+                    if (result && result.status === "success" && Array.isArray(result.data)) {
+                        try { localStorage.setItem(SPMB_CACHE_KEY, JSON.stringify(result.data)); } catch (e) { }
                         prosesDataSPMB(result.data);
-                    } else {
+                        if (inputEl.value.trim() !== "") cekKelulusan();
+                    } else if (!adaCache) {
                         document.getElementById("loading").style.display = "none";
                         document.getElementById("errorState").style.display = "block";
                     }
                 })
                 .catch(error => {
-                    document.getElementById("loading").style.display = "none";
-                    document.getElementById("errorState").style.display = "block";
+                    if (!adaCache) {
+                        document.getElementById("loading").style.display = "none";
+                        document.getElementById("errorState").style.display = "block";
+                    }
                     console.error(error);
                 });
         };
 
         function prosesDataSPMB(dataMentah) {
             document.getElementById("loading").style.display = "none";
+            document.getElementById("errorState").style.display = "none";
             document.getElementById("searchArea").style.display = "block";
 
+            dataPeserta = {};
             if (!dataMentah || !Array.isArray(dataMentah)) return;
 
             dataMentah.forEach(function(row, index) {
@@ -616,6 +654,7 @@
                 alert("Silakan masukkan ID Pendaftar terlebih dahulu.");
                 return;
             }
+            simpanIdSPMB();
 
             resultBox.style.display = "block";
 
@@ -633,6 +672,9 @@
         document.getElementById("inputId").addEventListener("keypress", function(event) {
             if (event.key === "Enter") cekKelulusan();
         });
+        document.getElementById("inputId").addEventListener("input", simpanIdSPMB);
+        window.addEventListener("beforeunload", simpanIdSPMB);
+        window.addEventListener("pagehide", simpanIdSPMB);
     </script>
         <script src="/menu.js" defer></script>
     <script src="/pengunjung.js" defer></script>

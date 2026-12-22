@@ -546,7 +546,11 @@
     <script>
         // URL API Google Web App Anda
         const API_URL = "https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec";
+        const SHEETS_KEY = "dataku_sertifikat_sheets_v1";
+        const RESULT_KEY = "dataku_sertifikat_hasil_v1";
+        const FILTER_KEY = "dataku_sertifikat_filter_v1";
         let timerPencarian; 
+        let pilihanSheetTersimpan = "";
 
         function escapeHTML(str) {
             return String(str ?? '')
@@ -557,40 +561,86 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function bacaJSONLokal(key) {
+            try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+        }
+        function tulisJSONLokal(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { }
+        }
+        function simpanFilterSertifikat() {
+            tulisJSONLokal(FILTER_KEY, {
+                sheet: document.getElementById("sheetFilter").value,
+                cari: document.getElementById("searchInput").value
+            });
+        }
+        function simpanHasilSertifikat(sheet, keyword, data) {
+            tulisJSONLokal(RESULT_KEY, { sheet: sheet, keyword: keyword, data: data || [], tersimpan: Date.now() });
+        }
+        function ambilHasilSertifikat() {
+            const c = bacaJSONLokal(RESULT_KEY);
+            return (c && typeof c === "object") ? c : null;
+        }
+
+        function terapkanFilterTersimpan() {
+            const sel = document.getElementById("sheetFilter");
+            const cari = document.getElementById("searchInput");
+            if (pilihanSheetTersimpan && Array.from(sel.options).some(function (o) { return o.value === pilihanSheetTersimpan; })) {
+                sel.value = pilihanSheetTersimpan;
+            }
+            if (sel.value !== "" || cari.value.trim() !== "") filterTable();
+        }
+
         window.onload = function() {
+            const f = bacaJSONLokal(FILTER_KEY) || {};
+            if (f && typeof f.cari === "string") document.getElementById("searchInput").value = f.cari;
+            pilihanSheetTersimpan = (f && typeof f.sheet === "string") ? f.sheet : "";
+
             document.getElementById("loading").style.display = "block";
             document.getElementById("loading").innerHTML = "Menyinkronkan daftar kegiatan dengan database Dataku...";
             document.getElementById("emptyState").style.display = "none";
             document.getElementById("dataTable").style.display = "none";
+
+            const daftarCache = bacaJSONLokal(SHEETS_KEY);
+            const adaCache = Array.isArray(daftarCache) && daftarCache.length > 0;
+            if (adaCache) {
+                susunDropdown(daftarCache);
+                terapkanFilterTersimpan();
+            }
             
-            fetch(`${API_URL}?action=getDaftarSheet`, { method: "GET", redirect: "follow" })
+            fetch(`${API_URL}?action=getDaftarSheet`, { method: "GET", redirect: "follow", cache: "no-store" })
                 .then(response => response.json())
                 .then(result => {
                     if(result.status === "success") {
-                        susunDropdown(result.data);
-                    } else {
+                        const daftar = result.data || [];
+                        tulisJSONLokal(SHEETS_KEY, daftar);
+                        susunDropdown(daftar);
+                        terapkanFilterTersimpan();
+                    } else if (!adaCache) {
                         document.getElementById("loading").innerHTML = "Gagal memuat kegiatan. " + escapeHTML(result.message);
                     }
                 })
                 .catch(error => {
-                    document.getElementById("loading").innerHTML = "Terjadi kesalahan jaringan.";
+                    if (!adaCache) document.getElementById("loading").innerHTML = "Terjadi kesalahan jaringan.";
                     console.error("Error fetching sheets:", error);
                 });
         };
 
         function susunDropdown(daftarSheet) {
             let filterElement = document.getElementById("sheetFilter");
+            const sebelumnya = filterElement.value || pilihanSheetTersimpan;
             filterElement.innerHTML = '<option value="">-- Pilih Kegiatan --</option>'; 
             daftarSheet.forEach(function(nama) {
                 const safeNama = escapeHTML(nama);
                 filterElement.innerHTML += '<option value="' + safeNama + '">' + safeNama + '</option>';
             });
+            if (sebelumnya && daftarSheet.indexOf(sebelumnya) >= 0) filterElement.value = sebelumnya;
             document.getElementById("loading").style.display = "none";
             document.getElementById("emptyState").style.display = "block";
         }
 
         function filterTable() {
             clearTimeout(timerPencarian); 
+            simpanFilterSertifikat();
 
             let namaSheetTarget = document.getElementById("sheetFilter").value;
             let kataKunci = document.getElementById("searchInput").value;
@@ -606,6 +656,7 @@
                 loadingText.innerHTML = "Silakan pilih Kegiatan terlebih dahulu.";
                 return;
             }
+            pilihanSheetTersimpan = namaSheetTarget;
 
             if (kataKunci.trim() === "") {
                 table.style.display = "none";
@@ -623,32 +674,45 @@
                 return;
             }
 
-            table.style.display = "none";
-            emptyState.style.display = "none";
-            loadingText.style.display = "block";
-            loadingText.innerHTML = "Menunggu Anda selesai mengetik...";
+            const cache = ambilHasilSertifikat();
+            const cocokCache = !!(cache && cache.sheet === namaSheetTarget &&
+                String(cache.keyword || "").trim().toLowerCase() === kataKunci.trim().toLowerCase() &&
+                Array.isArray(cache.data));
+            if (cocokCache) {
+                susunTabel(cache.data);
+            } else {
+                table.style.display = "none";
+                emptyState.style.display = "none";
+                loadingText.style.display = "block";
+                loadingText.innerHTML = "Menunggu Anda selesai mengetik...";
+            }
 
             timerPencarian = setTimeout(function() {
-                loadingText.innerHTML = "Sedang mencari data di pangkalan data...";
+                if (!cocokCache) loadingText.innerHTML = "Sedang mencari data di pangkalan data...";
                 
                 const fetchUrl = `${API_URL}?action=ambilDataSertifikat&sheet=${encodeURIComponent(namaSheetTarget)}&keyword=${encodeURIComponent(kataKunci)}`;
                 
-                fetch(fetchUrl, { method: "GET", redirect: "follow" })
+                fetch(fetchUrl, { method: "GET", redirect: "follow", cache: "no-store" })
                     .then(response => response.json())
                     .then(result => {
                         if(result.status === "success") {
-                            susunTabel(result.data);
-                        } else {
+                            simpanHasilSertifikat(namaSheetTarget, kataKunci, result.data || []);
+                            susunTabel(result.data || []);
+                        } else if (!cocokCache) {
                             loadingText.innerHTML = "Gagal memuat data. " + escapeHTML(result.message);
                         }
                     })
                     .catch(error => {
-                        loadingText.innerHTML = "Terjadi kesalahan jaringan.";
+                        if (!cocokCache) loadingText.innerHTML = "Terjadi kesalahan jaringan.";
                         console.error("Error fetching certificates:", error);
                     });
 
             }, 800); 
         }
+
+        document.getElementById("searchInput").addEventListener("input", simpanFilterSertifikat);
+        window.addEventListener("beforeunload", simpanFilterSertifikat);
+        window.addEventListener("pagehide", simpanFilterSertifikat);
 
         function susunTabel(dataArray) {
             let table = document.getElementById("dataTable");

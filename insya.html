@@ -638,6 +638,7 @@
     let batasLewat = false;
     let formDiinisialisasi = false;
     const DRAFT_KEY = 'dataku_insya_draft_v1';
+    const INFO_KEY = 'dataku_insya_info_v1';
     let timerDraft = null;
     let draftSudahDicek = false;
 
@@ -826,6 +827,34 @@
         try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* abaikan */ }
     }
 
+    function simpanInfoOffline(info) {
+        try {
+            localStorage.setItem(INFO_KEY, JSON.stringify({
+                judul: info.judul || '',
+                minimalKata: Number(info.minimalKata) || 700,
+                selesai: info.selesai || info.deadline || '',
+                selesaiTeks: info.selesaiTeks || info.deadlineTeks || '',
+                mulai: info.mulai || '',
+                bolehKirim: !!info.bolehKirim,
+                alasan: info.alasan || '',
+                tersimpan: Date.now()
+            }));
+        } catch (e) { /* abaikan */ }
+    }
+
+    function ambilInfoOffline() {
+        try {
+            const raw = localStorage.getItem(INFO_KEY);
+            if (!raw) return null;
+            const d = JSON.parse(raw);
+            return (d && typeof d === 'object' && d.bolehKirim) ? d : null;
+        } catch (e) { return null; }
+    }
+
+    function hapusInfoOffline() {
+        try { localStorage.removeItem(INFO_KEY); } catch (e) { /* abaikan */ }
+    }
+
     function tampilStatusDraft(ts) {
         if (!el.draftStatusText) return;
         if (!ts) { el.draftStatusText.textContent = 'Draf tersimpan otomatis di perangkat ini'; return; }
@@ -909,6 +938,16 @@
                 terapkanInfo(res, true);
             })
             .catch(function (err) {
+                const infoCache = ambilInfoOffline();
+                if (infoCache) {
+                    // Internet hilang / server tak terjangkau: lanjutkan dari draf & info terakhir
+                    terapkanInfo(infoCache, true);
+                    if (!el.form.classList.contains('hidden')) {
+                        tampilAlert('Tidak ada koneksi internet. Draf Anda tetap aman di perangkat ini dan dapat dilanjutkan; pengiriman akan diproses saat koneksi kembali.', 'info');
+                        setTimeout(sembunyiAlert, 7000);
+                    }
+                    return;
+                }
                 el.errorText.textContent = 'Tidak dapat memuat informasi tugas (' + (err.message || 'jaringan error') + '). Periksa koneksi lalu coba lagi.';
                 tampilkan('error');
             });
@@ -924,6 +963,7 @@
             bolehKirim: !!info.bolehKirim,
             alasan: info.alasan || ''
         };
+        if (cfg.bolehKirim) simpanInfoOffline(info); else hapusInfoOffline();
 
         // Judul
         const arab = /[\u0600-\u06FF]/.test(cfg.judul || '');

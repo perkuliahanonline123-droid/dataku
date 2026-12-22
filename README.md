@@ -74,6 +74,15 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Admin mengubah `Judul`, `Status` (BUKA/TUTUP), `Mulai`, `Selesai`, `MinimalKata` langsung di sheet `Pengaturan`, atau lewat endpoint `adminUpdate` dengan token/sandi admin (`hakim.92`). `Mulai`/`Selesai` format `YYYY-MM-DD HH:mm` WIB — di luar rentang itu peserta melihat layar tertutup (`Tugas belum dimulai` / `Waktu pengerjaan berakhir`); baris `Deadline` lama otomatis diubah menjadi `Selesai`.
 - **Panel admin riwayat**: tautan kecil "Admin" di footer `insya.html` membuka panel berisi daftar kiriman (nama, NIM, semester, jumlah kata, skor kecurigaan, status tinjau), filter status & pencarian, serta tombol "Lihat Teks" untuk membaca insya lengkap + metrik deteksi. Panel meminta sandi admin yang dicek di server (konstanta `SANDI_ADMIN` di `Code.gs`); sandi tidak ditulis di HTML.
 
+## Penyimpanan draf & mode offline (`localStorage`)
+
+Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomatis di perangkat agar tidak hilang saat internet putus, refresh, atau tab tertutup. Draf dihapus setelah data berhasil dikirim/disimpan.
+
+- `ujian.html` — menyimpan `الاسم الكامل`, `الفصل الدراسي`, daftar soal yang sudah terbuka, semua jawaban, `tiket` sesi, dan waktu mulai (`dataku_ujian_draft_v1`). Saat refresh, soal dan pilihan jawaban dipulihkan tanpa mengulang dari awal. Bila server tidak terjangkau, ujian tetap terbuka dari draf (mode offline) dan otomatis disegarkan saat koneksi kembali. Bila tiket kedaluwarsa saat mengirim, tiket baru diminta otomatis tanpa menghapus jawaban.
+- `inputnilai.html` — menyimpan isian nilai per mata kuliah beserta pilihan dosen & MK (`dataku_inputnilai_draft_v1`); dapat kembali ke MK lain tanpa kehilangan isian. Refresh data portal di latar belakang tidak lagi menimpa layar input yang sedang aktif.
+- `insya.html` — draf teks, identitas, dan metrik ketikan + info tugas terakhir untuk lanjut-offline (`dataku_insya_info_v1`).
+- `spmb.html`, `sertifikat.html`, `pengumuman.html`, `hasillomba.html`, `exam.html` — menyimpan cache data yang sudah dimuat serta isian pencarian/filter/pilihan sehingga refresh atau internet putus tetap menampilkan data terakhir.
+
 ## Menu pintasan (`menu.js`)
 
 - `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Sertifikat, Hasil Lomba, Ujian, Exam, Pengumuman, Info SPMB, Insya', Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).

@@ -756,10 +756,35 @@
         const CACHE_DATA_KEY = "sijillat_pengumuman_data_v1";
         const CACHE_TIME_KEY = "sijillat_pengumuman_time_v1";
         const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 Tahun (365 Hari)
+        const FILTER_KEY = "dataku_pengumuman_filter_v1";
 
         let dataRekapKeseluruhan = [];
 
+        function simpanFilterPengumuman() {
+            try {
+                localStorage.setItem(FILTER_KEY, JSON.stringify({
+                    semester: document.getElementById("filterSemester").value,
+                    cari: document.getElementById("searchInput").value
+                }));
+            } catch (e) { }
+        }
+
+        function pulihkanFilterPengumuman() {
+            try {
+                const raw = localStorage.getItem(FILTER_KEY);
+                if (!raw) return;
+                const f = JSON.parse(raw);
+                if (f && (f.semester === "Ganjil" || f.semester === "Genap" || f.semester === "Semua")) {
+                    document.getElementById("filterSemester").value = f.semester;
+                }
+                if (f && typeof f.cari === "string") {
+                    document.getElementById("searchInput").value = f.cari;
+                }
+            } catch (e) { }
+        }
+
         window.onload = function() {
+            pulihkanFilterPengumuman();
             inisialisasiData();
         };
 
@@ -1007,6 +1032,11 @@
             
             filterTableClient();
         }
+
+        document.getElementById("filterSemester").addEventListener("change", simpanFilterPengumuman);
+        document.getElementById("searchInput").addEventListener("input", simpanFilterPengumuman);
+        window.addEventListener("beforeunload", simpanFilterPengumuman);
+        window.addEventListener("pagehide", simpanFilterPengumuman);
 
         function filterTableClient() {
             let kataKunci = document.getElementById("searchInput").value.toLowerCase().trim();

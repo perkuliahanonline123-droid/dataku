@@ -755,74 +755,102 @@
                 .replace(/'/g, '&#39;');
         }
 
+        const HASIL_CACHE_KEY = "dataku_hasillomba_cache_v1";
+        const HASIL_FILTER_KEY = "dataku_hasillomba_filter_v1";
+
+        function terapkanHasilLomba(result) {
+            const judulEl = document.getElementById("judulLomba");
+            if (result.nama_lomba) {
+                judulEl.innerText = result.nama_lomba;
+                document.title = `Dataku | ${result.nama_lomba}`;
+            } else {
+                judulEl.innerText = "Peringkat & Hasil Lomba";
+            }
+
+            const data = result.data || [];
+            const tbody = document.getElementById("tabelBody");
+            let html = "";
+
+            data.forEach(p => {
+                const badgeTelat = p.status === "Terlambat" ? `<br><span class="telat">Terlambat</span>` : "";
+                const namaKapital = escapeHTML(p.nama_lengkap ? p.nama_lengkap.toUpperCase() : "-");
+                const asalKapital = escapeHTML(p.asal ? p.asal.toUpperCase() : "-");
+                const skorSafe = escapeHTML(p.skor ?? "-");
+                const predikatSafe = escapeHTML(p.predikat ?? "-");
+                const waktuSafe = escapeHTML(p.waktu_submit ?? "-");
+                const durasiSafe = escapeHTML(p.durasi_pengerjaan ?? "-");
+
+                const peringkat = parseInt(p.peringkat);
+                let teksPeringkat = "";
+                let kelasPeringkat = "biasa";
+
+                if (peringkat === 1) {
+                    teksPeringkat = "🏆 JUARA 1";
+                    kelasPeringkat = "juara-1";
+                } else if (peringkat === 2) {
+                    teksPeringkat = "🥈 JUARA 2";
+                    kelasPeringkat = "juara-2";
+                } else if (peringkat === 3) {
+                    teksPeringkat = "🥉 JUARA 3";
+                    kelasPeringkat = "juara-3";
+                } else if (peringkat >= 4 && peringkat <= 10) {
+                    teksPeringkat = "⭐ TERBAIK " + peringkat;
+                    kelasPeringkat = "terbaik";
+                } else {
+                    teksPeringkat = "PERINGKAT " + (isNaN(peringkat) ? "-" : peringkat);
+                }
+
+                html += `
+                    <tr class="data-row">
+                        <td><span class="badge-peringkat ${kelasPeringkat}">${teksPeringkat}</span></td>
+                        <td class="nama-kolom"><strong>${namaKapital}</strong></td>
+                        <td>${asalKapital}</td>
+                        <td class="skor-text">${skorSafe}</td>
+                        <td class="predikat-text">${predikatSafe}</td>
+                        <td>${waktuSafe}</td>
+                        <td>${durasiSafe} ${badgeTelat}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            document.getElementById("totalPesertaBadge").innerText = `Total: ${data.length} Peserta`;
+
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("mainContent").style.display = "block";
+        }
+
         async function fetchDataLomba() {
+            let adaCache = false;
             try {
-                const response = await fetch(API_URL);
+                const rawCache = localStorage.getItem(HASIL_CACHE_KEY);
+                if (rawCache) {
+                    const cached = JSON.parse(rawCache);
+                    const hasilCache = cached && cached.result ? cached.result : cached;
+                    if (hasilCache && hasilCache.status === "success") {
+                        terapkanHasilLomba(hasilCache);
+                        adaCache = true;
+                        if (document.getElementById("searchInput").value.trim() !== "") cariNama();
+                    }
+                }
+            } catch (e) {
+                try { localStorage.removeItem(HASIL_CACHE_KEY); } catch (_) { }
+            }
+            try {
+                const response = await fetch(API_URL, { cache: "no-store" });
                 const result = await response.json();
 
                 if (result.status === "success") {
-                    const judulEl = document.getElementById("judulLomba");
-                    if (result.nama_lomba) {
-                        judulEl.innerText = result.nama_lomba;
-                        document.title = `Dataku | ${result.nama_lomba}`;
-                    } else {
-                        judulEl.innerText = "Peringkat & Hasil Lomba";
-                    }
-
-                    const data = result.data || [];
-                    const tbody = document.getElementById("tabelBody");
-                    let html = "";
-
-                    data.forEach(p => {
-                        const badgeTelat = p.status === "Terlambat" ? `<br><span class="telat">Terlambat</span>` : "";
-                        const namaKapital = escapeHTML(p.nama_lengkap ? p.nama_lengkap.toUpperCase() : "-");
-                        const asalKapital = escapeHTML(p.asal ? p.asal.toUpperCase() : "-");
-                        const skorSafe = escapeHTML(p.skor ?? "-");
-                        const predikatSafe = escapeHTML(p.predikat ?? "-");
-                        const waktuSafe = escapeHTML(p.waktu_submit ?? "-");
-                        const durasiSafe = escapeHTML(p.durasi_pengerjaan ?? "-");
-
-                        const peringkat = parseInt(p.peringkat);
-                        let teksPeringkat = "";
-                        let kelasPeringkat = "biasa";
-
-                        if (peringkat === 1) {
-                            teksPeringkat = "🏆 JUARA 1";
-                            kelasPeringkat = "juara-1";
-                        } else if (peringkat === 2) {
-                            teksPeringkat = "🥈 JUARA 2";
-                            kelasPeringkat = "juara-2";
-                        } else if (peringkat === 3) {
-                            teksPeringkat = "🥉 JUARA 3";
-                            kelasPeringkat = "juara-3";
-                        } else if (peringkat >= 4 && peringkat <= 10) {
-                            teksPeringkat = "⭐ TERBAIK " + peringkat;
-                            kelasPeringkat = "terbaik";
-                        } else {
-                            teksPeringkat = "PERINGKAT " + (isNaN(peringkat) ? "-" : peringkat);
-                        }
-
-                        html += `
-                            <tr class="data-row">
-                                <td><span class="badge-peringkat ${kelasPeringkat}">${teksPeringkat}</span></td>
-                                <td class="nama-kolom"><strong>${namaKapital}</strong></td>
-                                <td>${asalKapital}</td>
-                                <td class="skor-text">${skorSafe}</td>
-                                <td class="predikat-text">${predikatSafe}</td>
-                                <td>${waktuSafe}</td>
-                                <td>${durasiSafe} ${badgeTelat}</td>
-                            </tr>
-                        `;
-                    });
-
-                    tbody.innerHTML = html;
-                    document.getElementById("totalPesertaBadge").innerText = `Total: ${data.length} Peserta`;
-
-                    document.getElementById("loading").style.display = "none";
-                    document.getElementById("mainContent").style.display = "block";
+                    try { localStorage.setItem(HASIL_CACHE_KEY, JSON.stringify({ result: result, tersimpan: Date.now() })); } catch (e) { }
+                    terapkanHasilLomba(result);
+                    if (document.getElementById("searchInput").value.trim() !== "") cariNama();
+                } else if (!adaCache) {
+                    document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan refresh halaman.</div>';
                 }
             } catch (error) {
-                document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan refresh halaman.</div>';
+                if (!adaCache) {
+                    document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan refresh halaman.</div>';
+                }
                 console.error("Error fetching data:", error);
             }
         }
@@ -830,6 +858,7 @@
         // FUNGSI PENCARIAN NAMA PESERTA
         function cariNama() {
             const input = document.getElementById("searchInput");
+            try { localStorage.setItem(HASIL_FILTER_KEY, input.value); } catch (e) { }
             const filter = input.value.toUpperCase();
             const table = document.getElementById("tabelLomba");
             const tr = table.getElementsByClassName("data-row");
@@ -862,7 +891,14 @@
             }
         }
 
-        window.onload = fetchDataLomba;
+        document.getElementById("searchInput").addEventListener("input", cariNama);
+        window.onload = function() {
+            try {
+                const cariTersimpan = localStorage.getItem(HASIL_FILTER_KEY);
+                if (cariTersimpan) document.getElementById("searchInput").value = cariTersimpan;
+            } catch (e) { }
+            fetchDataLomba();
+        };
     </script>
         <script src="/menu.js" defer></script>
     <script src="/pengunjung.js" defer></script>

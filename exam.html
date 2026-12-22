@@ -1176,6 +1176,8 @@
         const KEY_TIMER_CACHE = "sijillat_timer_schedule_cache";
         const KEY_EXAM_CACHE = "sijillat_exam_data_cache";
         const KEY_GLOBAL_VERSION = "sijillat_global_cache_version";
+        const KEY_SEARCH = "dataku_exam_search_v1";
+        const KEY_OPEN_SEMESTER = "dataku_exam_open_v1";
 
         function escapeHTML(str) {
             return String(str ?? '')
@@ -1333,6 +1335,36 @@
                 // Abaikan jika perangkat sedang gangguan jaringan
             }
         }
+
+        function ambilGrupTerbuka() {
+            try {
+                const raw = localStorage.getItem(KEY_OPEN_SEMESTER);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        }
+
+        function simpanGrupTerbuka(arr) {
+            try { localStorage.setItem(KEY_OPEN_SEMESTER, JSON.stringify(arr)); } catch (e) { }
+        }
+
+        (function () {
+            const si = document.getElementById("searchInput");
+            if (!si) return;
+            try {
+                const tersimpan = localStorage.getItem(KEY_SEARCH);
+                if (tersimpan) si.value = tersimpan;
+            } catch (e) { }
+            si.addEventListener("input", function () {
+                try { localStorage.setItem(KEY_SEARCH, si.value); } catch (e) { }
+            });
+            window.addEventListener("beforeunload", function () {
+                try { localStorage.setItem(KEY_SEARCH, si.value); } catch (e) { }
+            });
+            window.addEventListener("pagehide", function () {
+                try { localStorage.setItem(KEY_SEARCH, si.value); } catch (e) { }
+            });
+        })();
 
         window.onload = function() {
             fetchTimerScheduleWithCache();
@@ -1548,8 +1580,11 @@
                     susunTabel(globalDataUjian, false); 
                 } else {
                     document.getElementById("loading").innerHTML = "Gagal memuat jadwal ujian.";
+                    return;
                 }
             }
+            const si = document.getElementById("searchInput");
+            if (si && si.value.trim() !== "") filterTableClient();
         }
 
         // Urutkan berdasarkan: 1. Nomor Semester -> 2. Nama Program Studi -> 3. Nama Mata Kuliah
@@ -1606,6 +1641,16 @@
         function toggleSemester(headerElement) {
             const card = headerElement.parentElement;
             card.classList.toggle("active");
+            const key = card.getAttribute("data-grup-key");
+            if (!key) return;
+            const arr = ambilGrupTerbuka();
+            const idx = arr.indexOf(key);
+            if (card.classList.contains("active")) {
+                if (idx < 0) arr.push(key);
+            } else if (idx >= 0) {
+                arr.splice(idx, 1);
+            }
+            simpanGrupTerbuka(arr);
         }
 
         function susunTabel(dataArray, isSearch = false) {
@@ -1644,10 +1689,11 @@
             });
 
             let htmlCards = "";
+            const grupTerbuka = ambilGrupTerbuka();
             Object.keys(grupKartu).forEach(function(keyGrup) {
                 let grup = grupKartu[keyGrup];
                 let daftarMatkul = grup.items;
-                let activeClass = isSearch ? "active" : "";
+                let activeClass = (isSearch || grupTerbuka.indexOf(keyGrup) >= 0) ? "active" : "";
 
                 // Bedakan tema warna antara Ahwal Al-Syakhshiyyah (theme-as) dan Pendidikan Bahasa Arab (theme-pba)
                 let isAhwal = grup.prodi.toLowerCase().includes("ahwal");
@@ -1690,7 +1736,7 @@
                 });
 
                 htmlCards += `
-                    <div class="semester-card ${themeClass} ${activeClass}">
+                    <div class="semester-card ${themeClass} ${activeClass}" data-grup-key="${escapeHTML(keyGrup)}">
                         <div class="semester-header" onclick="toggleSemester(this)">
                             <div class="semester-left">
                                 <div class="semester-grad-icon">

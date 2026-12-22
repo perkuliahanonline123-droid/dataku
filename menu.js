@@ -36,13 +36,11 @@
         st.id = 'dataku-menu-style';
         st.textContent = [
             /* Desktop: deretan tautan di navbar */
-            '.nav-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 16px;font-family:"Inter",sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;}',
-            '.nav-links a{text-decoration:none;color:#6E6460;white-space:nowrap;transition:color .2s;}',
-            '.nav-links a:hover,.nav-links a.active{color:#68131A;font-weight:700;}',
+            '.nav-links{display:none !important;}',
             /* menu bawah lama tidak dipakai lagi */
             '.bottom-nav{display:none !important;}',
             /* Tombol garis tiga: di navbar kanan (menyesuaikan logo), hanya HP */
-            '.dataku-menu-btn{display:none;width:42px;height:42px;border-radius:12px;border:1px solid #E2D8C9;background:#FFFFFF;color:#68131A;font-size:17px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(104,19,26,.12);margin-left:auto;flex:0 0 auto;direction:ltr;-webkit-tap-highlight-color:transparent;}',
+            '.dataku-menu-btn{display:inline-flex;width:42px;height:42px;border-radius:12px;border:1px solid #E2D8C9;background:#FFFFFF;color:#68131A;font-size:17px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(104,19,26,.12);margin-left:auto;flex:0 0 auto;direction:ltr;-webkit-tap-highlight-color:transparent;}',
             '.dataku-menu-btn:active{background:#F8F4EE;}',
             /* Halaman tanpa navbar: tombol melayang di pojok kanan atas */
             '.dataku-menu-floating{position:fixed;top:14px;right:14px;z-index:10002;}',
@@ -60,10 +58,6 @@
             '.dataku-menu-panel a:hover,.dataku-menu-panel a:active{background:#F8F4EE;}',
             '.dataku-menu-panel a.active{background:#F3ECE2;color:#68131A;font-weight:800;}',
             '.dataku-menu-panel a.active i{color:#68131A;}',
-            '@media screen and (max-width:1100px){',
-            '  .nav-links{display:none !important;}',
-            '  .dataku-menu-btn{display:inline-flex;}',
-            '}',
             '@media print{.dataku-menu-btn,.dataku-menu-panel,.dataku-menu-backdrop,.nav-links{display:none !important;}}'
         ].join('\n');
         document.head.appendChild(st);

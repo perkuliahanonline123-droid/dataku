@@ -618,13 +618,13 @@ function parseWaktu_(nilai) {
 
 function pad2_(n) { return ('0' + n).slice(-2); }
 
-/** Contoh hasil: "الاثنين، 21 ديسمبر 2026، الساعة 10:00 (بتوقيت جاكرتا)" */
+/** Contoh hasil: "الاثنين، 21 ديسمبر 2026، الساعة 10:00" */
 function formatTanggalArab_(tgl) {
   const hari = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const bulan = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   const p = function (f) { return Utilities.formatDate(tgl, TZ, f); };
   return hari[Number(p('u')) % 7] + '، ' + Number(p('d')) + ' ' + bulan[Number(p('M')) - 1] +
-    ' ' + p('yyyy') + '، الساعة ' + p('HH:mm') + ' (بتوقيت جاكرتا)';
+    ' ' + p('yyyy') + '، الساعة ' + p('HH:mm');
 }
 
 /** Contoh hasil: "Sen, 21 Des 2026 · 22.00 WIB" (untuk layar HP) */

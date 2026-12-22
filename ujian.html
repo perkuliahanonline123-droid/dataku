@@ -498,8 +498,7 @@
             <div class="icon-wrap"><i class="fa-solid fa-lock"></i></div>
             <h2 id="closedTitle">الاختبار مغلق حالياً</h2>
             <div class="closed-jadwal hidden" id="closedJadwal">
-                <div class="closed-jadwal-line hidden" id="closedMulai" dir="rtl" lang="ar"></div>
-                <div class="closed-jadwal-line hidden" id="closedSelesai" dir="rtl" lang="ar"></div>
+                <div class="closed-jadwal-line" id="closedJadwalTeks" dir="rtl" lang="ar"></div>
             </div>
         </section>
 
@@ -653,7 +652,7 @@
         loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
         mc: $('stateMc'), success: $('stateSuccess'),
         errorText: $('errorText'), btnReload: $('btnReload'), closedTitle: $('closedTitle'),
-        closedJadwal: $('closedJadwal'), closedMulai: $('closedMulai'), closedSelesai: $('closedSelesai'),
+        closedJadwal: $('closedJadwal'), closedJadwalTeks: $('closedJadwalTeks'),
         mJudul: $('mJudul'), mAtas: $('mAtas'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
         mBadgeBatas: $('mBadgeBatas'), mBadgeSisa: $('mBadgeSisa'),
         inpNama: $('inpNama'), inpSemester: $('inpSemester'),
@@ -713,10 +712,10 @@
         box.innerHTML = '';
     }
 
-    function formatWaktuArab(iso) {
-        if (!iso) return '';
+    function bagianWaktuArab(iso) {
+        if (!iso) return null;
         const d = new Date(iso);
-        if (isNaN(d.getTime())) return '';
+        if (isNaN(d.getTime())) return null;
         try {
             const parts = {};
             new Intl.DateTimeFormat('en-GB', {
@@ -726,25 +725,40 @@
             const hariIng = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
             const hariAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
             const bulanAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-            const h = hariAr[hariIng.indexOf(parts.weekday)] || '';
-            const b = bulanAr[Number(parts.month) - 1] || '';
-            return h + '، ' + Number(parts.day) + ' ' + b + ' ' + parts.year +
-                '، الساعة ' + parts.hour + ':' + parts.minute + ' (بتوقيت جاكرتا)';
-        } catch (e) { return ''; }
+            return {
+                hari: hariAr[hariIng.indexOf(parts.weekday)] || '',
+                tgl: Number(parts.day),
+                bulan: bulanAr[Number(parts.month) - 1] || '',
+                tahun: parts.year,
+                jam: parts.hour + ':' + parts.minute
+            };
+        } catch (e) { return null; }
+    }
+
+    function tanggalArab(x) {
+        return x.hari + '، ' + x.tgl + ' ' + x.bulan + ' ' + x.tahun;
+    }
+
+    // Satu baris ringkas: hari/tanggal tidak diulang bila mulai & selesai di hari yang sama
+    function teksJadwalArab(info) {
+        const m = bagianWaktuArab(info && info.mulaiISO);
+        const sel = bagianWaktuArab(info && info.selesaiISO);
+        if (m && sel) {
+            if (m.tgl === sel.tgl && m.bulan === sel.bulan && m.tahun === sel.tahun) {
+                return 'يبدأ الاختبار: ' + tanggalArab(m) + '، الساعة ' + m.jam + ' — وينتهي: الساعة ' + sel.jam;
+            }
+            return 'يبدأ الاختبار: ' + tanggalArab(m) + '، الساعة ' + m.jam +
+                ' — وينتهي: ' + tanggalArab(sel) + '، الساعة ' + sel.jam;
+        }
+        if (m) return 'يبدأ الاختبار: ' + tanggalArab(m) + '، الساعة ' + m.jam;
+        if (sel) return 'ينتهي الاختبار: ' + tanggalArab(sel) + '، الساعة ' + sel.jam;
+        return '';
     }
 
     function aturJadwalTutup(info) {
-        const teksMulai = (info && info.mulaiArab) || formatWaktuArab(info && info.mulaiISO);
-        const teksSelesai = (info && info.selesaiArab) || formatWaktuArab(info && info.selesaiISO);
-        if (el.closedMulai) {
-            el.closedMulai.textContent = teksMulai ? ('يبدأ الاختبار: ' + teksMulai) : '';
-            el.closedMulai.classList.toggle('hidden', !teksMulai);
-        }
-        if (el.closedSelesai) {
-            el.closedSelesai.textContent = teksSelesai ? ('ينتهي الاختبار: ' + teksSelesai) : '';
-            el.closedSelesai.classList.toggle('hidden', !teksSelesai);
-        }
-        if (el.closedJadwal) el.closedJadwal.classList.toggle('hidden', !teksMulai && !teksSelesai);
+        const teks = teksJadwalArab(info);
+        if (el.closedJadwalTeks) el.closedJadwalTeks.textContent = teks;
+        if (el.closedJadwal) el.closedJadwal.classList.toggle('hidden', !teks);
     }
 
     function keTutup(pesan) {

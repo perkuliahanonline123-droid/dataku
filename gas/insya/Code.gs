@@ -12,6 +12,7 @@
  *    GET  ?action=getInfo
  *    POST {action:"submit", nama, nim, kelas, teks, meta}
  *    POST {action:"adminUpdate", token, judul?, status?, mulai?, selesai?, deadline?, minimalKata?}
+ *    POST {action:"adminInfo", sandi/token}  → pengaturan untuk form admin
  *    POST {action:"adminDaftar", token}
  *    POST {action:"adminDetail", token, nim}
  *
@@ -138,11 +139,13 @@ function doPost(e) {
     try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
     catch (_) { return json_({ status: 'error', message: 'Format data tidak valid (harus JSON).' }); }
 
-    // Pastikan cache pengaturan mengikuti perubahan Spreadsheet sebelum aksi POST diproses
-    versiCacheGlobal_(false, true);
     const action = String(body.action || '');
+    // Aksi baca admin tidak perlu menyentuh cache/versi agar tidak mengganggu peserta
+    const aksiBacaAdmin = (action === 'adminInfo' || action === 'adminDaftar' || action === 'adminDetail');
+    if (!aksiBacaAdmin) versiCacheGlobal_(false, true);
     if (action === 'submit')      return json_(prosesKirim_(body));
     if (action === 'adminUpdate') return json_(adminUpdate_(body));
+    if (action === 'adminInfo')   return json_(adminInfo_(body));
     if (action === 'adminDaftar') return json_(adminDaftar_(body));
     if (action === 'adminDetail') return json_(adminDetail_(body));
     return json_({ status: 'error', message: 'Aksi tidak dikenal: ' + action });
@@ -502,6 +505,34 @@ function adminUpdate_(body) {
 /** Trigger (bila dipasang) untuk menginvalidasi cache saat Spreadsheet diedit manual. */
 function onEdit(e) { resetCacheGlobal_(); }
 function onChange(e) { resetCacheGlobal_(); }
+
+/** Ambil pengaturan untuk form panel admin (read-only, wajib sandi admin). */
+function adminInfo_(body) {
+  if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
+  const mentah = bacaPengaturanMentah_(true);
+  const info = infoPublik_(true);
+  const keInput = function (teks) {
+    const d = parseWaktu_(teks);
+    return d ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd HH:mm') : '';
+  };
+  return {
+    status: 'success',
+    data: {
+      statusManual: mentah.statusSheet === 'TUTUP' ? 'TUTUP' : 'BUKA',
+      judul: mentah.judul || '',
+      minimalKata: mentah.minimalKata || 700,
+      mulai: keInput(mentah.mulaiTeks),
+      selesai: keInput(mentah.selesaiTeks)
+    },
+    efektif: {
+      bolehKirim: info.bolehKirim,
+      alasan: info.alasan,
+      statusTugas: info.statusTugas,
+      mulaiTeks: info.mulaiTeks || '',
+      selesaiTeks: info.selesaiTeks || ''
+    }
+  };
+}
 
 function adminDaftar_(body) {
   if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };

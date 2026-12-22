@@ -363,6 +363,21 @@
             flex: 0 0 auto;
         }
         .admin-body { padding: 20px 22px 24px; }
+
+        /* Tab & form pengaturan di panel admin */
+        .adm-tabs { display: flex; gap: 6px; margin: 0 0 16px; padding: 4px; background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 12px; }
+        .adm-tab { flex: 1; appearance: none; border: 0; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 13px; font-weight: 700; padding: 9px 10px; border-radius: 9px; cursor: pointer; line-height: 1.25; }
+        .adm-tab.active { background: #FFF; color: var(--crimson-dark); box-shadow: 0 2px 6px rgba(104,19,26,.10); }
+        .adm-field { margin-bottom: 13px; }
+        .adm-field label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-solid); margin-bottom: 5px; }
+        .adm-field .adm-help { font-size: 12px; color: #8A807C; margin-top: 4px; line-height: 1.45; }
+        .adm-field input, .adm-field select { width: 100%; font-family: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-light); background: #FFFDFB; color: var(--text-dark); outline: none; }
+        .adm-field input:focus, .adm-field select:focus { border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(184,134,59,.16); }
+        .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .adm-status { font-size: 13px; background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; line-height: 1.6; color: var(--text-muted); }
+        .adm-actions { display: flex; justify-content: center; align-items: center; text-align: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .adm-actions .primary { font-family: inherit; font-size: 14px; padding: 11px 22px; }
+        #adminSettingForm .alert { margin-top: 12px; font-size: 13.5px; }
         .admin-detail-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
         #adminPrint { display: inline-flex; align-items: center; gap: 6px; }
         #adminPrint:disabled { opacity: .5; cursor: not-allowed; }
@@ -443,7 +458,9 @@
             body.mode-cetak-admin .admin-detail-bar { display: none !important; }
             body.mode-cetak-admin .admin-body { padding: 0 !important; }
             body.mode-cetak-admin #adminListWrap,
-            body.mode-cetak-admin #adminLogin { display: none !important; }
+            body.mode-cetak-admin #adminLogin,
+            body.mode-cetak-admin #adminTabs,
+            body.mode-cetak-admin #adminSettingForm { display: none !important; }
             body.mode-cetak-admin .detail-grid { grid-template-columns: repeat(3, 1fr) !important; }
             body.mode-cetak-admin .detail-box,
             body.mode-cetak-admin .detail-note { break-inside: avoid; }
@@ -458,6 +475,8 @@
             .admin-body { padding: 16px 14px 20px; }
             .admin-head { padding: 14px 16px; }
             .admin-head h2 { font-size: 17px; }
+            .adm-grid { grid-template-columns: 1fr; gap: 0; }
+            .adm-tab { font-size: 12.5px; padding: 9px 6px; }
         }
 
         @media (max-width: 720px) {
@@ -578,11 +597,58 @@
             </div>
             <div class="admin-body">
                 <div id="adminLogin" class="admin-login">
-                    <p>Masukkan sandi admin untuk melihat riwayat kiriman mahasiswa.</p>
+                    <p>Masukkan sandi admin untuk mengatur tugas dan melihat riwayat kiriman mahasiswa.</p>
                     <input id="adminSandiInput" type="password" autocomplete="off" placeholder="Sandi admin">
                     <div class="alert error" id="adminLoginAlert" role="alert"></div>
                     <button class="primary" id="adminLoginBtn" type="button"><i class="fa-solid fa-lock-open"></i> Buka</button>
                 </div>
+
+                <div id="adminTabs" class="adm-tabs hidden" role="tablist" aria-label="Menu panel admin">
+                    <button type="button" class="adm-tab active" id="admTabSetting" role="tab" aria-selected="true"><i class="fa-solid fa-sliders"></i> Pengaturan Tugas</button>
+                    <button type="button" class="adm-tab" id="admTabRiwayat" role="tab" aria-selected="false"><i class="fa-solid fa-chart-column"></i> Riwayat Kiriman</button>
+                </div>
+
+                <form id="adminSettingForm" class="hidden" autocomplete="off">
+                    <div class="adm-status" id="admSettingStatus">Memuat pengaturan…</div>
+
+                    <div class="adm-field" style="max-width:260px">
+                        <label for="admStatus">Status</label>
+                        <select id="admStatus">
+                            <option value="BUKA">BUKA</option>
+                            <option value="TUTUP">TUTUP</option>
+                        </select>
+                        <div class="adm-help">TUTUP manual selalu menang atas jadwal Mulai/Selesai.</div>
+                    </div>
+
+                    <div class="adm-grid">
+                        <div class="adm-field">
+                            <label for="admMulai">Mulai (WIB)</label>
+                            <input id="admMulai" type="datetime-local">
+                            <div class="adm-help">Kosongkan bila tidak dibatasi.</div>
+                        </div>
+                        <div class="adm-field">
+                            <label for="admSelesai">Selesai (WIB)</label>
+                            <input id="admSelesai" type="datetime-local">
+                            <div class="adm-help">Batas akhir pengerjaan; kosongkan bila tidak dibatasi.</div>
+                        </div>
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="admJudul">Judul tugas</label>
+                        <input id="admJudul" type="text">
+                    </div>
+
+                    <div class="adm-field" style="max-width:260px">
+                        <label for="admMinimalKata">Minimal kata</label>
+                        <input id="admMinimalKata" type="number" min="1" step="1">
+                    </div>
+
+                    <div class="alert" id="admSettingAlert" role="alert"></div>
+
+                    <div class="adm-actions">
+                        <button class="primary" id="admSettingSave" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span id="admSettingSaveText">Simpan Perubahan</span></button>
+                    </div>
+                </form>
 
                 <div id="adminListWrap" class="hidden">
                     <div class="admin-chips" id="adminChips"></div>
@@ -1189,10 +1255,15 @@
         if (cache) cekVersiInsya(cache.version || '');
     }, REFRESH_MS);
 
-    // ====== PANEL ADMIN (riwayat kiriman) ======
+    // ====== PANEL ADMIN (pengaturan tugas + riwayat kiriman) ======
     const adm = {
-        overlay: $('adminOverlay'), close: $('adminClose'), link: $('adminLink'),
+        overlay: $('adminOverlay'), close: $('adminClose'), link: $('adminLink'), title: $('adminTitle'),
         login: $('adminLogin'), sandiInput: $('adminSandiInput'), loginBtn: $('adminLoginBtn'), loginAlert: $('adminLoginAlert'),
+        tabs: $('adminTabs'), tabSetting: $('admTabSetting'), tabRiwayat: $('admTabRiwayat'),
+        settingForm: $('adminSettingForm'), settingStatus: $('admSettingStatus'),
+        status: $('admStatus'), mulai: $('admMulai'), selesai: $('admSelesai'),
+        judul: $('admJudul'), minimalKata: $('admMinimalKata'),
+        settingAlert: $('admSettingAlert'), settingSave: $('admSettingSave'), settingSaveText: $('admSettingSaveText'),
         listWrap: $('adminListWrap'), chips: $('adminChips'), search: $('adminSearch'), filter: $('adminFilter'),
         list: $('adminList'), empty: $('adminEmpty'), reload: $('adminReload'),
         detailWrap: $('adminDetailWrap'), detail: $('adminDetail'), back: $('adminBack'), print: $('adminPrint')
@@ -1201,6 +1272,8 @@
     let adminData = [];
     let adminDetailAktif = null;      // data kiriman yang sedang dibuka (untuk nama file cetak)
     let judulAsliSebelumCetak = '';
+    let adminMenyimpan = false;
+    let adminAdaPerubahan = false;
 
     function esc(teks) {
         return String(teks === undefined || teks === null ? '' : teks).replace(/[&<>"']/g, function (c) {
@@ -1234,21 +1307,88 @@
         }).then(function (r) { return r.json(); });
     }
 
+    function keInputDatetime(teks) {
+        const s = String(teks || '').trim();
+        const m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+        return m ? (m[1] + 'T' + m[2]) : '';
+    }
+    function dariInputDatetime(nilai) {
+        return String(nilai || '').replace('T', ' ').trim();
+    }
+
+    function tampilAlertSetting(pesan, jenis) {
+        const box = adm.settingAlert;
+        if (!box) return;
+        if (!pesan) { box.className = 'alert'; box.textContent = ''; return; }
+        box.className = 'alert ' + (jenis || 'error') + ' show';
+        box.textContent = pesan;
+    }
+
+    function sesiAdminBerakhir(pesan) {
+        adminSandi = '';
+        adminMenyimpan = false;
+        adm.tabs.classList.add('hidden');
+        adm.settingForm.classList.add('hidden');
+        adm.listWrap.classList.add('hidden');
+        adm.detailWrap.classList.add('hidden');
+        adm.login.classList.remove('hidden');
+        adm.loginAlert.className = 'alert error show';
+        adm.loginAlert.textContent = pesan || 'Sesi admin berakhir, masukkan sandi lagi.';
+    }
+
+    function bukaTabPengaturan(janganMuat) {
+        adm.login.classList.add('hidden');
+        adm.tabs.classList.remove('hidden');
+        adm.tabSetting.classList.add('active');
+        adm.tabSetting.setAttribute('aria-selected', 'true');
+        adm.tabRiwayat.classList.remove('active');
+        adm.tabRiwayat.setAttribute('aria-selected', 'false');
+        adm.listWrap.classList.add('hidden');
+        adm.detailWrap.classList.add('hidden');
+        adm.settingForm.classList.remove('hidden');
+        adm.title.textContent = 'Panel Admin — Pengaturan Tugas';
+        if (!janganMuat) muatAdminInfo();
+    }
+
+    function bukaTabRiwayat() {
+        adm.login.classList.add('hidden');
+        adm.tabs.classList.remove('hidden');
+        adm.tabSetting.classList.remove('active');
+        adm.tabSetting.setAttribute('aria-selected', 'false');
+        adm.tabRiwayat.classList.add('active');
+        adm.tabRiwayat.setAttribute('aria-selected', 'true');
+        adm.settingForm.classList.add('hidden');
+        adm.detailWrap.classList.add('hidden');
+        adm.title.textContent = 'Panel Admin — Riwayat Kiriman';
+        muatDaftarAdmin();
+    }
+
     function bukaAdmin() {
         adm.overlay.classList.remove('hidden');
         adm.loginAlert.className = 'alert error';
         adm.loginAlert.textContent = '';
         if (adminSandi) {
-            muatDaftarAdmin();
+            adm.login.classList.add('hidden');
+            adm.tabs.classList.remove('hidden');
+            bukaTabPengaturan();
         } else {
             adm.login.classList.remove('hidden');
+            adm.tabs.classList.add('hidden');
+            adm.settingForm.classList.add('hidden');
             adm.listWrap.classList.add('hidden');
             adm.detailWrap.classList.add('hidden');
+            adm.title.textContent = "Panel Admin — Insya'";
             setTimeout(function () { adm.sandiInput.focus(); }, 60);
         }
     }
 
-    function tutupAdmin() { adm.overlay.classList.add('hidden'); }
+    function tutupAdmin() {
+        adm.overlay.classList.add('hidden');
+        if (adminAdaPerubahan) {
+            adminAdaPerubahan = false;
+            muatInfo(true);
+        }
+    }
 
     function adminLogin() {
         const sandi = adm.sandiInput.value;
@@ -1259,17 +1399,18 @@
         }
         adm.loginBtn.disabled = true;
         adminSandi = sandi;
-        adminPost('adminDaftar').then(function (res) {
+        adminPost('adminInfo').then(function (res) {
             adm.loginBtn.disabled = false;
             if (res && res.status === 'success') {
-                adminData = res.data || [];
                 adm.sandiInput.value = '';
                 adm.loginAlert.className = 'alert error';
                 adm.loginAlert.textContent = '';
-                adm.login.classList.add('hidden');
-                adm.detailWrap.classList.add('hidden');
-                adm.listWrap.classList.remove('hidden');
-                renderDaftarAdmin();
+                bukaTabPengaturan(true);
+                isiFormAdmin(res);
+            } else if (res && res.code === 'AKSES') {
+                adminSandi = '';
+                adm.loginAlert.className = 'alert error show';
+                adm.loginAlert.textContent = res.message || 'Sandi admin salah.';
             } else {
                 adminSandi = '';
                 adm.loginAlert.className = 'alert error show';
@@ -1283,8 +1424,86 @@
         });
     }
 
+    function muatAdminInfo() {
+        tampilAlertSetting('');
+        adm.settingStatus.textContent = 'Memuat pengaturan…';
+        adminPost('adminInfo').then(function (res) {
+            if (res && res.status === 'success') {
+                isiFormAdmin(res);
+            } else if (res && res.code === 'AKSES') {
+                sesiAdminBerakhir('Sandi tidak valid. Silakan masukkan lagi.');
+            } else {
+                adm.settingStatus.textContent = 'Gagal memuat pengaturan.';
+                tampilAlertSetting((res && res.message) || 'Gagal memuat pengaturan.', 'error');
+            }
+        }).catch(function () {
+            adm.settingStatus.textContent = 'Gagal terhubung ke server.';
+            tampilAlertSetting('Gagal terhubung ke server. Periksa koneksi internet.', 'error');
+        });
+    }
+
+    function isiFormAdmin(res) {
+        const d = (res && res.data) || {};
+        const e = (res && res.efektif) || {};
+        adm.status.value = d.statusManual === 'TUTUP' ? 'TUTUP' : 'BUKA';
+        adm.mulai.value = keInputDatetime(d.mulai);
+        adm.selesai.value = keInputDatetime(d.selesai);
+        adm.judul.value = d.judul || '';
+        adm.minimalKata.value = d.minimalKata || 700;
+        const statusEfektif = e.bolehKirim ? 'BUKA' : 'TUTUP';
+        adm.settingStatus.textContent = 'Status efektif sekarang: ' + statusEfektif +
+            (e.alasan ? ' — ' + e.alasan : '') +
+            (e.mulaiTeks ? ' · Mulai: ' + e.mulaiTeks : '') +
+            (e.selesaiTeks ? ' · Selesai: ' + e.selesaiTeks : '');
+    }
+
+    function simpanAdmin(ev) {
+        if (ev) ev.preventDefault();
+        if (adminMenyimpan) return;
+        const judul = adm.judul.value.trim();
+        const minimal = parseInt(adm.minimalKata.value, 10);
+        if (!judul) { tampilAlertSetting('Judul tugas wajib diisi.', 'error'); return; }
+        if (!isFinite(minimal) || minimal < 1) { tampilAlertSetting('Minimal kata harus angka minimal 1.', 'error'); return; }
+
+        adminMenyimpan = true;
+        adm.settingSave.disabled = true;
+        adm.settingSaveText.textContent = 'Menyimpan…';
+        tampilAlertSetting('');
+        adminPost('adminUpdate', {
+            status: adm.status.value,
+            mulai: dariInputDatetime(adm.mulai.value),
+            selesai: dariInputDatetime(adm.selesai.value),
+            judul: judul,
+            minimalKata: minimal
+        }).then(function (res) {
+            adminMenyimpan = false;
+            adm.settingSave.disabled = false;
+            adm.settingSaveText.textContent = 'Simpan Perubahan';
+            if (res && res.status === 'success') {
+                adminAdaPerubahan = true;
+                tampilAlertSetting('Pengaturan berhasil disimpan.', 'success');
+                adminPost('adminInfo').then(function (r2) {
+                    if (r2 && r2.status === 'success') isiFormAdmin(r2);
+                }).catch(function () { });
+                return;
+            }
+            if (res && res.code === 'AKSES') {
+                sesiAdminBerakhir('Sesi admin berakhir, masukkan sandi lagi.');
+                return;
+            }
+            tampilAlertSetting((res && res.message) || 'Gagal menyimpan pengaturan.', 'error');
+        }).catch(function () {
+            adminMenyimpan = false;
+            adm.settingSave.disabled = false;
+            adm.settingSaveText.textContent = 'Simpan Perubahan';
+            tampilAlertSetting('Gagal terhubung ke server. Periksa koneksi internet.', 'error');
+        });
+    }
+
     function muatDaftarAdmin() {
         adm.login.classList.add('hidden');
+        adm.tabs.classList.remove('hidden');
+        adm.settingForm.classList.add('hidden');
         adm.detailWrap.classList.add('hidden');
         adm.listWrap.classList.remove('hidden');
         adm.list.innerHTML = '<p class="admin-muted">Memuat data…</p>';
@@ -1293,11 +1512,7 @@
                 adminData = res.data || [];
                 renderDaftarAdmin();
             } else if (res && res.code === 'AKSES') {
-                adminSandi = '';
-                adm.listWrap.classList.add('hidden');
-                adm.login.classList.remove('hidden');
-                adm.loginAlert.className = 'alert error show';
-                adm.loginAlert.textContent = 'Sandi tidak valid. Silakan masukkan lagi.';
+                sesiAdminBerakhir('Sandi tidak valid. Silakan masukkan lagi.');
             } else {
                 adm.list.innerHTML = '';
                 adm.empty.textContent = (res && res.message) || 'Gagal memuat data.';
@@ -1433,6 +1648,9 @@
     });
     adm.loginBtn.addEventListener('click', adminLogin);
     adm.sandiInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') adminLogin(); });
+    adm.tabSetting.addEventListener('click', function () { bukaTabPengaturan(); });
+    adm.tabRiwayat.addEventListener('click', bukaTabRiwayat);
+    adm.settingForm.addEventListener('submit', simpanAdmin);
     adm.reload.addEventListener('click', muatDaftarAdmin);
     adm.back.addEventListener('click', function () {
         adm.detailWrap.classList.add('hidden');

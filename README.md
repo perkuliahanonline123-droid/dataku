@@ -38,7 +38,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
 | `hasillomba.html` | `AKfycbwx…` (kode di `gas/lomba/Code.gs`) | `ambilHasilLomba`, `cek_versi` |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
-| `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminUpdate`, `adminDaftar`, `adminDetail` |
+| `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminInfo`, `adminUpdate`, `adminDaftar`, `adminDetail`, `cek_versi` |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 
@@ -72,7 +72,10 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Deteksi AI/Google Translate bersifat heuristik (skor kecurigaan + catatan) untuk ditinjau admin, bukan penolakan otomatis.
 - Sumber Apps Script ada di `gas/insya/Code.gs`. Sheet `Pengaturan` dan `Jawaban` dibuat otomatis.
 - Admin mengubah `Judul`, `Status` (BUKA/TUTUP), `Mulai`, `Selesai`, `MinimalKata` langsung di sheet `Pengaturan`, atau lewat endpoint `adminUpdate` dengan token/sandi admin (`hakim.92`). `Mulai`/`Selesai` format `YYYY-MM-DD HH:mm` WIB — di luar rentang itu peserta melihat layar tertutup (`Tugas belum dimulai` / `Waktu pengerjaan berakhir`); baris `Deadline` lama otomatis diubah menjadi `Selesai`.
-- **Panel admin riwayat**: tautan kecil "Admin" di footer `insya.html` membuka panel berisi daftar kiriman (nama, NIM, semester, jumlah kata, skor kecurigaan, status tinjau), filter status & pencarian, serta tombol "Lihat Teks" untuk membaca insya lengkap + metrik deteksi. Panel meminta sandi admin yang dicek di server (konstanta `SANDI_ADMIN` di `Code.gs`); sandi tidak ditulis di HTML.
+- **Panel admin 2 tab**: tautan kecil "Admin" di footer `insya.html` → sandi admin `hakim.92` → dua tab:
+  - **Pengaturan Tugas**: form `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `Judul`, dan `MinimalKata`, plus info status efektif (memakai `adminInfo` & `adminUpdate`; `adminUpdate` mereset versi cache global).
+  - **Riwayat Kiriman**: daftar kiriman (nama, NIM, semester, jumlah kata, skor kecurigaan, status tinjau), filter status & pencarian, serta tombol "Lihat Teks" untuk membaca insya lengkap + metrik deteksi dan Cetak PDF. Aksi baca (`adminInfo`, `adminDaftar`, `adminDetail`) tidak mengubah cache/versi.
+  - Sandi dicek di server (konstanta `SANDI_ADMIN` di `Code.gs`); sandi tidak ditulis di HTML.
 
 ## Penyimpanan draf & mode offline (`localStorage`)
 

@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#68131A">
+    <title>الاختبار | Dataku</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', 'Amiri', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap {
+            max-width: 100%;
+            width: 100%;
+            padding: 18px 3.5% 44px 3.5%;
+            box-sizing: border-box;
+            margin: 0 auto;
+        }
+        .navbar {
+            direction: ltr;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            align-items: center;
+            padding: 4px 0 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 22px;
+        }
+        .brand { display: inline-flex; align-items: center; text-decoration: none; }
+        .brand img {
+            height: 165px;
+            width: auto;
+            max-width: 560px;
+            object-fit: contain;
+            display: block;
+            margin: -18px 0;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            box-shadow: 0 16px 44px rgba(104, 19, 26, 0.07);
+        }
+        .hero {
+            background: linear-gradient(135deg, var(--crimson-dark), var(--crimson-mid));
+            color: #FFF8EC;
+            padding: 26px 30px 24px;
+            border-bottom: 4px solid var(--gold-accent);
+            border-radius: 18px 18px 0 0;
+        }
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 12px; font-weight: 700; letter-spacing: .04em;
+            color: #E8C788;
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(232,199,136,.35);
+            padding: 6px 12px; border-radius: 999px;
+            margin-bottom: 12px;
+        }
+        .task-title {
+            font-family: 'Amiri', 'Playfair Display', serif;
+            font-size: clamp(26px, 4.2vw, 38px);
+            line-height: 1.5;
+            margin: 0 0 14px;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+        .badges {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px 10px; direction: ltr;
+        }
+        .badges-kiri { display: flex; flex-wrap: wrap; gap: 8px; direction: ltr; }
+        .badges-kanan { display: flex; flex-wrap: wrap; gap: 8px; direction: rtl; margin-left: auto; }
+        .badge.urgent { background: #7A1017; border-color: #E8C788; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12.5px; font-weight: 600;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.18);
+            color: #FFF3E0;
+            padding: 7px 12px; border-radius: 999px;
+        }
+        .badge i { color: #E8C788; }
+
+        .body { padding: 24px 30px 28px; }
+
+        /* IDENTITAS */
+        .identity {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .suggest-wrap { position: relative; }
+        .suggest {
+            position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 50;
+            background: #FFFFFF; border: 1px solid var(--border-light); border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(104,19,26,.14);
+            max-height: 260px; overflow-y: auto; padding: 4px;
+        }
+        .suggest-item {
+            display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+            padding: 9px 12px; border-radius: 8px; cursor: pointer;
+            font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 600;
+            color: var(--text-dark); text-align: right;
+        }
+        .suggest-item:hover, .suggest-item:active { background: var(--ivory-tint); }
+        .suggest-sub { font-family: 'Amiri', serif; font-size: 17px; font-weight: 400; color: var(--text-muted); }
+        .suggest-main { direction: ltr; text-align: right; }
+        .suggest-empty { padding: 10px 12px; color: var(--text-muted); font-size: 14px; text-align: right; }
+        .field input[readonly] { background: #F8F4EE; color: #3A322F; cursor: default; }
+        .field input[readonly]:focus { border-color: var(--border-light); box-shadow: none; }
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold-solid);
+            margin-bottom: 6px;
+        }
+        .field label .opsional { font-weight: 500; color: #8A807C; font-size: 12px; }
+        .field input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 16px;
+            color: var(--text-dark);
+            background: #FFFDFB;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 11px 13px;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .field input:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(184, 134, 59, .16);
+        }
+        .field input:disabled { background: #F4F0EA; color: #8A807C; }
+
+        .instruction {
+            font-size: 15px; line-height: 1.8; color: var(--text-muted);
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            border-radius: 12px; padding: 12px 16px; margin: 0 0 18px;
+        }
+
+
+        /* SOAL */
+        .passage {
+            font-family: 'Amiri', serif;
+            font-size: 20px; line-height: 2;
+            color: var(--text-dark);
+            background: #FDFBF7; border: 1px solid var(--border-light);
+            border-right: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 20px 0 10px;
+            white-space: pre-wrap;
+        }
+        .q-card {
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            background: #FFFFFF;
+            padding: 16px 18px 14px;
+            margin-bottom: 12px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .q-card.answered { border-color: #BFE3CF; box-shadow: 0 0 0 1px rgba(30,122,78,.08); }
+        .q-card.salah { border-color: #F3C2C6; }
+        .q-head {
+            display: flex; align-items: flex-start; gap: 10px;
+            margin-bottom: 10px;
+        }
+        .q-no {
+            flex: 0 0 auto;
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 30px; height: 30px; padding: 0 8px;
+            border-radius: 999px;
+            background: var(--crimson-dark); color: #FFF8EC;
+            font-weight: 700; font-size: 13px;
+            margin-top: 3px;
+        }
+        .q-point { flex: 0 0 auto; font-size: 12px; color: var(--gold-solid); font-weight: 700; white-space: nowrap; margin-top: 9px; }
+        .q-text {
+            flex: 1 1 auto; min-width: 0;
+            font-family: 'Amiri', serif;
+            font-size: 21px; line-height: 1.85; font-weight: 700;
+            color: var(--text-dark);
+            margin: 0;
+        }
+        .options { display: grid; gap: 8px; }
+        .opt { position: relative; display: block; cursor: pointer; }
+        .opt input {
+            position: absolute; opacity: 0; pointer-events: none;
+        }
+        .opt-body {
+            display: flex; align-items: flex-start; gap: 10px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            background: #FFFDFB;
+            padding: 10px 12px;
+            transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+        }
+        .opt:hover .opt-body { border-color: #D9C6A8; }
+        .opt input:focus-visible + .opt-body { box-shadow: 0 0 0 3px rgba(184,134,59,.22); }
+        .opt input:checked + .opt-body {
+            border-color: var(--crimson-dark);
+            background: #FBF3EC;
+            box-shadow: 0 0 0 1px rgba(104,19,26,.12);
+        }
+        .opt-letter {
+            flex: 0 0 auto;
+            width: 28px; height: 28px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--ivory-header); color: var(--crimson-dark);
+            font-family: 'Amiri', serif; font-size: 17px; font-weight: 700;
+            border: 1px solid var(--border-light);
+        }
+        .opt input:checked + .opt-body .opt-letter {
+            background: var(--crimson-dark); color: #FFF8EC; border-color: var(--crimson-dark);
+        }
+        .opt-text {
+            font-family: 'Amiri', serif;
+            font-size: 20px; line-height: 1.7; color: var(--text-dark);
+            padding-top: 2px;
+        }
+
+        /* BAR BAWAH */
+        .mc-bar {
+            position: sticky; bottom: 0; z-index: 40;
+            margin: 16px -30px -28px;
+            padding: 13px 30px;
+            background: rgba(255,255,255,.97);
+            border-top: 1px solid var(--border-light);
+            border-radius: 0 0 18px 18px;
+            box-shadow: 0 -8px 22px rgba(104,19,26,.08);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            flex-wrap: wrap;
+        }
+        .mc-count { font-size: 14px; font-weight: 700; color: var(--crimson-dark); }
+        .mc-count .num { color: var(--crimson-dark); }
+
+        /* TOMBOL */
+        button.primary, a.primary {
+            appearance: none; border: 0; cursor: pointer;
+            font-family: 'Amiri', 'Inter', sans-serif;
+            font-size: 17px; font-weight: 700;
+            color: #FFF8EC; background: var(--crimson-dark);
+            padding: 12px 26px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            text-decoration: none;
+            transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+        }
+        button.primary:hover:not(:disabled), a.primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(104,19,26,.22); }
+        button.primary:disabled { opacity: .42; cursor: not-allowed; }
+
+        /* ALERT */
+        .alert {
+            display: none; align-items: flex-start; gap: 10px;
+            padding: 13px 15px; border-radius: 12px;
+            font-size: 15px; line-height: 1.7; margin-top: 14px;
+        }
+        .alert.show { display: flex; }
+        .alert.error { background: #FDECEC; color: #8F1D24; border: 1px solid #F3C2C6; }
+        .alert.success { background: #EAF6EF; color: #155C3C; border: 1px solid #BFE3CF; }
+        .alert.info { background: var(--ivory-tint); color: var(--text-muted); border: 1px solid var(--border-light); }
+        .alert i { margin-top: 5px; }
+
+        /* INSYA */
+        .task-sub {
+            font-family: 'Amiri', serif;
+            font-size: clamp(22px, 3.6vw, 30px); line-height: 1.6; font-weight: 700;
+            color: #FFFFFF; margin: 0 0 14px;
+        }
+        .textarea-box {
+            border: 1.5px solid var(--border-light);
+            border-radius: 14px;
+            background: #FFFDFB;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .textarea-box:focus-within {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 4px rgba(184, 134, 59, .14);
+        }
+        textarea {
+            display: block; width: 100%; min-height: 380px; resize: vertical;
+            border: 0; outline: none; background: transparent;
+            padding: 20px 22px;
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+            font-size: 23px; line-height: 2.05; color: var(--text-dark);
+            direction: rtl; text-align: right;
+        }
+        textarea::placeholder { color: #B3A79C; font-size: 20px; }
+        .editor-foot {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px 16px; margin-top: 10px; font-size: 13.5px; color: var(--text-muted);
+        }
+        .counter-num { font-weight: 800; color: var(--crimson-dark); }
+        .copy-note { display: inline-flex; align-items: center; gap: 7px; }
+        .copy-note i { color: var(--gold-solid); }
+        .submit-row { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+        /* STATE TENGAH */
+        .center-state { text-align: center; padding: 44px 24px 48px; }
+        .center-state .icon-wrap {
+            width: 68px; height: 68px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            color: var(--crimson-dark); font-size: 26px; margin-bottom: 16px;
+        }
+        .center-state h2 {
+            font-family: 'Amiri', 'Playfair Display', serif;
+            color: var(--crimson-dark); font-size: 28px; margin: 0 0 8px;
+        }
+        .center-state h2:last-child { margin-bottom: 0; }
+        .center-state p { color: var(--text-muted); font-size: 15.5px; line-height: 1.8; margin: 0 auto 18px; max-width: 48ch; }
+        .closed-jadwal { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; }
+        .closed-jadwal-line {
+            direction: rtl; font-family: 'Amiri', 'Inter', sans-serif; font-size: 16.5px; line-height: 1.9;
+            color: var(--text-muted); background: transparent; border: 0;
+            border-radius: 0; padding: 0; max-width: 100%; text-align: center;
+        }
+        @media (max-width: 720px) { .closed-jadwal-line { font-size: 15px; } }
+
+        /* Hitung mundur pada layar tertutup (sebelum ujian dimulai) */
+        .closed-countdown { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 18px; direction: ltr; }
+        .cd-box {
+            min-width: 58px; background: #FFFDFB; border: 1.5px solid var(--gold-accent);
+            border-radius: 12px; padding: 9px 6px 7px; text-align: center;
+            box-shadow: 0 4px 12px rgba(104, 19, 26, .06);
+        }
+        .cd-val { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--crimson-dark); line-height: 1.1; }
+        .cd-lbl { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-solid); margin-top: 4px; }
+        .cd-sep { font-size: 22px; font-weight: 700; color: var(--gold-solid); line-height: 1; padding-top: 13px; }
+        @media (max-width: 720px) { .cd-box { min-width: 50px; padding: 8px 4px 6px; } .cd-val { font-size: 22px; } .cd-sep { padding-top: 10px; } }
+        .spinner {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 3px solid var(--border-light); border-top-color: var(--crimson-dark);
+            animation: spin .8s linear infinite; display: inline-block; margin-bottom: 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .hidden { display: none !important; }
+
+        .success-box { text-align: center; padding: 44px 24px 46px; }
+        .success-box .check {
+            width: 76px; height: 76px; border-radius: 50%;
+            background: #EAF6EF; color: #1E7A4E;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 32px; margin-bottom: 16px; border: 1px solid #BFE3CF;
+        }
+        .success-box h2 { font-family: 'Amiri', serif; color: var(--crimson-dark); margin: 0 0 8px; font-size: 30px; }
+        .success-box p { color: var(--text-muted); font-size: 15.5px; line-height: 1.8; margin: 0 auto 6px; max-width: 48ch; }
+        .success-meta { display: inline-flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+        .success-meta span {
+            font-size: 13px; font-weight: 600; color: var(--crimson-dark);
+            background: var(--ivory-tint); border: 1px solid var(--border-light);
+            padding: 7px 12px; border-radius: 999px;
+        }
+
+        footer {
+            direction: ltr;
+            margin-top: 22px; text-align: center; font-size: 12px; color: #8A807C;
+        }
+        footer .admin-link { color: inherit; text-decoration: none; cursor: pointer; }
+        footer .admin-link:hover { color: var(--crimson-dark); text-decoration: underline; }
+
+        /* PANEL ADMIN */
+        .admin-overlay {
+            position: fixed; inset: 0; z-index: 80; direction: ltr;
+            background: rgba(30, 26, 26, .58);
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 24px 14px; overflow-y: auto;
+        }
+        .admin-card {
+            width: 100%; max-width: 640px; background: #FFF; direction: ltr;
+            border-radius: 18px; border: 1px solid var(--border-light);
+            box-shadow: 0 24px 60px rgba(15, 10, 10, .25); overflow: hidden;
+        }
+        .admin-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 16px 20px; background: var(--crimson-dark); color: #FFF8EC;
+            border-bottom: 4px solid var(--gold-accent);
+        }
+        .admin-head h2 { margin: 0; font-family: 'Playfair Display', serif; font-size: 19px; }
+        .admin-close {
+            appearance: none; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1);
+            color: #FFF8EC; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; flex: 0 0 auto;
+        }
+        .admin-body { padding: 20px 22px 24px; text-align: left; }
+        .admin-login { max-width: 360px; margin: 6px auto; text-align: center; }
+        .admin-login p { color: var(--text-muted); font-size: 14px; margin: 0 0 14px; line-height: 1.55; }
+        .admin-login input, .adm-field input, .adm-field select {
+            width: 100%; font-family: inherit; font-size: 15px; padding: 10px 12px;
+            border-radius: 10px; border: 1px solid var(--border-light); background: #FFFDFB;
+            color: var(--text-dark); outline: none;
+        }
+        .admin-login input:focus, .adm-field input:focus, .adm-field select:focus {
+            border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(184,134,59,.16);
+        }
+        .admin-login .primary { font-family: 'Inter', sans-serif; font-size: 14px; padding: 11px 24px; margin-top: 10px; }
+        .admin-login .alert { margin: 0 0 4px; font-size: 13.5px; }
+        .adm-field { margin-bottom: 13px; }
+        .adm-field label {
+            display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em;
+            text-transform: uppercase; color: var(--gold-solid); margin-bottom: 5px;
+        }
+        .adm-field .adm-help { font-size: 12px; color: #8A807C; margin-top: 4px; line-height: 1.4; }
+        .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .adm-status {
+            font-size: 13px; background: var(--ivory-tint); border: 1px solid var(--border-light);
+            border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; line-height: 1.6; color: var(--text-muted);
+        }
+        .adm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .adm-actions button.primary { font-family: 'Inter', sans-serif; font-size: 14px; padding: 11px 22px; }
+        .adm-actions .btn-ghost {
+            appearance: none; border: 1px solid var(--border-light); background: #FFF; color: var(--crimson-dark);
+            font-family: inherit; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 999px; cursor: pointer;
+        }
+        .admin-body .alert { margin-top: 12px; font-size: 13.5px; }
+        @media (max-width: 560px) {
+            .adm-grid { grid-template-columns: 1fr; gap: 0; }
+            .admin-body { padding: 16px 14px 20px; }
+            .admin-head { padding: 14px 16px; }
+            .admin-head h2 { font-size: 16px; }
+        }
+
+        @media print { footer, .footer, .admin-overlay { display: none !important; } }
+
+        @media (max-width: 720px) {
+            .wrap { padding: 12px 14px 44px; }
+            .identity { grid-template-columns: 1fr; gap: 12px; }
+            .hero { padding: 20px 18px 18px; }
+            .body { padding: 18px 16px 22px; }
+            .brand img { height: 120px; margin: -14px 0; }
+            .mc-bar { margin: 14px -16px -22px; padding: 12px 16px; border-radius: 0 0 18px 18px; }
+            .mc-bar button.primary { flex: 1 1 auto; }
+            .mc-count { font-size: 13px; }
+            textarea { font-size: 21px; min-height: 320px; padding: 16px; }
+            .q-text { font-size: 20px; }
+            .opt-text { font-size: 19px; }
+            .passage { font-size: 18px; padding: 14px 14px; }
+            .submit-row button.primary { width: 100%; }
+            /* badge hero di HP: Batas & Sisa disembunyikan; badge Arab kembali ke format pill sejajar */
+            #mBadgeBatas, #mBadgeSisa, .badges-kiri { display: none !important; }
+            .badges {
+                flex-direction: row; flex-wrap: wrap; align-items: center;
+                justify-content: flex-start; direction: rtl; gap: 8px;
+            }
+            .badges-kanan {
+                display: flex; flex-wrap: wrap; width: auto; margin-left: 0;
+                gap: 8px; direction: rtl;
+            }
+            .badges .badge {
+                width: auto; border-radius: 999px; padding: 7px 12px;
+                font-size: 12.5px; line-height: 1.2; white-space: nowrap; overflow: visible;
+            }
+            .badges .badge span { overflow: visible; text-overflow: clip; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header class="navbar">
+        <a href="index.html" class="brand" aria-label="Dataku">
+            <img src="logo.webp" alt="Logo Dataku" width="465" height="330">
+        </a>
+        <div class="nav-links" id="navLinks"></div>
+    </header>
+
+    <main class="card">
+        <!-- LOADING -->
+        <section id="stateLoading" class="center-state">
+            <div class="spinner" aria-hidden="true"></div>
+            <p style="margin:0">جارٍ تحميل الأسئلة…</p>
+        </section>
+
+        <!-- ERROR -->
+        <section id="stateError" class="center-state hidden">
+            <div class="icon-wrap"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h2>تعذّر تحميل الاختبار</h2>
+            <p id="errorText">تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.</p>
+            <button class="primary" id="btnReload" type="button"><i class="fa-solid fa-rotate-right"></i> إعادة المحاولة</button>
+        </section>
+
+        <!-- DITUTUP -->
+        <section id="stateClosed" class="center-state hidden">
+            <div class="icon-wrap"><i class="fa-solid fa-lock"></i></div>
+            <h2 id="closedTitle">الاختبار مغلق حالياً</h2>
+            <div class="closed-jadwal hidden" id="closedJadwal">
+                <div class="closed-jadwal-line" id="closedJadwalTeks" dir="rtl" lang="ar"></div>
+            </div>
+            <div class="closed-countdown hidden" id="closedCountdown" aria-label="Hitung mundur menuju pembukaan ujian">
+                <div class="cd-box"><div class="cd-val" id="cdHari">00</div><div class="cd-lbl">Hari</div></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-box"><div class="cd-val" id="cdJam">00</div><div class="cd-lbl">Jam</div></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-box"><div class="cd-val" id="cdMenit">00</div><div class="cd-lbl">Menit</div></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-box"><div class="cd-val" id="cdDetik">00</div><div class="cd-lbl">Detik</div></div>
+            </div>
+        </section>
+
+        <!-- TAHAP 1: PILIHAN GANDA -->
+        <section id="stateMc" class="hidden">
+            <div class="hero">
+                <span class="eyebrow"><i class="fa-solid fa-pen-nib"></i> <span id="mAtas">القسم الأول: اختيار من متعدد</span></span>
+                <h1 class="task-title" id="mJudul">الاختبار</h1>
+                <div class="badges">
+                    <div class="badges-kiri" dir="ltr">
+                        <span class="badge hidden" id="mBadgeBatas"><i class="fa-regular fa-clock"></i> <span>—</span></span>
+                        <span class="badge hidden" id="mBadgeSisa"><i class="fa-solid fa-hourglass-half"></i> <span>—</span></span>
+                    </div>
+                    <div class="badges-kanan" dir="rtl">
+                        <span class="badge" id="mBadgeJumlah"><i class="fa-solid fa-list-ol"></i> <span>—</span></span>
+                        <span class="badge" id="mBadgeDerajat"><i class="fa-solid fa-star"></i> <span>—</span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="body">
+                <div class="identity">
+                    <div class="field">
+                        <label for="inpNama">الاسم الكامل</label>
+                        <div class="suggest-wrap">
+                            <input id="inpNama" type="text" autocomplete="off" placeholder="اكتب اسمك الكامل" maxlength="160">
+                            <div id="saranPeserta" class="suggest hidden" role="listbox" aria-label="الأسماء المقترحة"></div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="inpSemester">الفصل الدراسي / المستوى</label>
+                        <input id="inpSemester" type="text" inputmode="numeric" autocomplete="off" placeholder="مثال: 3" maxlength="40">
+                    </div>
+                </div>
+
+                <p class="instruction" id="mcHint">
+                    اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي لتظهر الأسئلة.
+                </p>
+
+                <div class="alert" id="mcAlert" role="alert"></div>
+
+                <div id="areaSoal" class="hidden">
+                    <p class="instruction">
+                        اختر الإجابة الصحيحة لكل سؤال من الأسئلة الآتية.
+                    </p>
+
+                    <div id="soalList"></div>
+
+                    <div class="mc-bar">
+                        <span class="mc-count" id="mcCountText">تمت الإجابة على 0 من 0</span>
+                        <button class="primary" id="btnKirimPg" type="button" disabled>
+                            <i class="fa-solid fa-paper-plane"></i> <span id="btnKirimPgText">إرسال الإجابات</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUKSES -->
+        <section id="stateSuccess" class="success-box hidden">
+            <div class="check"><i class="fa-solid fa-check"></i></div>
+            <h2>تم إرسال اختبارك بنجاح</h2>
+            <p id="successText">شكراً لك، لقد تم حفظ إجابات الاختبار بنجاح.</p>
+            <div class="success-meta" id="successMeta"></div>
+            <p style="margin-top:18px;font-size:14px">يمكنك إغلاق هذه الصفحة الآن.</p>
+        </section>
+    </main>
+
+    <footer><a href="#" class="admin-link" id="adminLink" title="Panel admin">Abdul Hakim, S.H., M.A.</a></footer>
+</div>
+
+<!-- PANEL ADMIN: PENGATURAN UJIAN -->
+<div class="admin-overlay hidden" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="admin-card">
+        <div class="admin-head">
+            <h2 id="adminTitle">Panel Admin — Pengaturan Ujian</h2>
+            <button class="admin-close" id="adminClose" type="button" aria-label="Tutup panel admin"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="admin-body">
+            <div id="adminLogin" class="admin-login">
+                <p>Masukkan sandi admin untuk mengatur buka/tutup, jadwal, judul, dan teks ujian.</p>
+                <input id="adminSandiInput" type="password" autocomplete="off" placeholder="Sandi admin">
+                <div class="alert error" id="adminLoginAlert" role="alert"></div>
+                <button class="primary" id="adminLoginBtn" type="button"><i class="fa-solid fa-lock-open"></i> Buka</button>
+            </div>
+
+            <form id="adminForm" class="hidden" autocomplete="off">
+                <div class="adm-status" id="adminStatusInfo">Memuat pengaturan…</div>
+
+                <div class="adm-field" style="max-width:260px">
+                    <label for="admStatus">Status</label>
+                    <select id="admStatus">
+                        <option value="BUKA">BUKA</option>
+                        <option value="TUTUP">TUTUP</option>
+                    </select>
+                    <div class="adm-help">TUTUP manual selalu menang atas jadwal Mulai/Selesai.</div>
+                </div>
+
+                <div class="adm-grid">
+                    <div class="adm-field">
+                        <label for="admMulai">Mulai (WIB)</label>
+                        <input id="admMulai" type="datetime-local">
+                        <div class="adm-help">Kosongkan bila tidak dibatasi.</div>
+                    </div>
+                    <div class="adm-field">
+                        <label for="admSelesai">Selesai (WIB)</label>
+                        <input id="admSelesai" type="datetime-local">
+                        <div class="adm-help">Batas akhir pengerjaan; kosongkan bila tidak dibatasi.</div>
+                    </div>
+                </div>
+
+                <div class="adm-field">
+                    <label for="admNamaUjian">Judul ujian (NamaUjian)</label>
+                    <input id="admNamaUjian" type="text" dir="rtl" lang="ar">
+                </div>
+                <div class="adm-field">
+                    <label for="admKeteranganAtas">Keterangan atas (KeteranganAtas)</label>
+                    <input id="admKeteranganAtas" type="text" dir="rtl" lang="ar">
+                </div>
+                <div class="adm-grid">
+                    <div class="adm-field">
+                        <label for="admLabelJumlah">Label jumlah soal</label>
+                        <input id="admLabelJumlah" type="text" dir="rtl" lang="ar">
+                    </div>
+                    <div class="adm-field">
+                        <label for="admLabelMaks">Label nilai maksimal</label>
+                        <input id="admLabelMaks" type="text" dir="rtl" lang="ar">
+                    </div>
+                </div>
+
+                <div class="alert" id="adminFormAlert" role="alert"></div>
+
+                <div class="adm-actions">
+                    <button class="primary" id="adminSave" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span id="adminSaveText">Simpan Perubahan</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+    <nav class="bottom-nav"></nav>
+    <script src="/menu.js" defer></script>
+    <script src="/pengunjung.js" defer></script>
+<script>
+(function () {
+    'use strict';
+
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwPmvYCEVUPlS84LPQKbniAO-KVxVcP2Nx5V_6LT9kOG-3d8pMVZnNdli1FdffIfEB4/exec';
+    const REFRESH_MS = 60000;
+
+    const $ = function (id) { return document.getElementById(id); };
+    const el = {
+        loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
+        mc: $('stateMc'), success: $('stateSuccess'),
+        errorText: $('errorText'), btnReload: $('btnReload'), closedTitle: $('closedTitle'),
+        closedJadwal: $('closedJadwal'), closedJadwalTeks: $('closedJadwalTeks'),
+        closedCountdown: $('closedCountdown'), cdHari: $('cdHari'), cdJam: $('cdJam'), cdMenit: $('cdMenit'), cdDetik: $('cdDetik'),
+        mJudul: $('mJudul'), mAtas: $('mAtas'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
+        mBadgeBatas: $('mBadgeBatas'), mBadgeSisa: $('mBadgeSisa'),
+        inpNama: $('inpNama'), inpSemester: $('inpSemester'),
+        saran: $('saranPeserta'),
+        areaSoal: $('areaSoal'), mcHint: $('mcHint'),
+        soalList: $('soalList'), mcAlert: $('mcAlert'), mcCountText: $('mcCountText'),
+        btnKirimPg: $('btnKirimPg'), btnKirimPgText: $('btnKirimPgText'),
+        successText: $('successText'), successMeta: $('successMeta')
+    };
+
+    let cfg = null;
+    let soal = [];
+    let jawaban = {};            // { no: 'A' }
+    let totalPoin = 0;
+    let selesai = false;
+    let terkirimPg = false;
+    let idPesertaTerpilih = '';   // No. Pendaftaran dari saran nama (internal, tidak ditampilkan)
+    let tiket = '';               // tiket sesi dari bukaSoal (wajib untuk kirimPg)
+    let soalTerbuka = false;      // soal sudah dimuat
+    let sedangBukaSoal = false;
+    let timerBukaSoal = null;
+    let timerSisa = null;
+    let batasSelesaiMs = 0;
+    let infoJadwalTerakhir = null;
+    let timerHitungMundur = null;
+    const layarHp = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
+    const TEKS_HINT = 'اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي لتظهر الأسئلة.';
+    let saranTimer = null;
+    const cacheSaran = new Map();   // kueri (lowercase) → hasil saran
+    let pemanasanPeserta = false;   // panggilan pemanas cache server (sekali per halaman)
+
+    // status pengiriman
+    let sedangKirimPg = false;
+    let mcMulai = 0;
+
+    // ====== DRAF OTOMATIS (localStorage) ======
+    const DRAFT_KEY = 'dataku_ujian_draft_v1';
+    let modeOffline = false;
+
+    // ====== UTIL ======
+    function esc(teks) {
+        return String(teks === undefined || teks === null ? '' : teks).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function tampilkan(nama) {
+        ['loading', 'error', 'closed', 'mc', 'success'].forEach(function (k) {
+            el[k].classList.toggle('hidden', k !== nama);
+        });
+    }
+
+    function tampilAlert(box, pesan, jenis) {
+        box.className = 'alert show ' + (jenis || 'info');
+        box.innerHTML = '<i class="fa-solid ' +
+            (jenis === 'error' ? 'fa-circle-exclamation' : jenis === 'success' ? 'fa-circle-check' : 'fa-circle-info') +
+            '"></i><span>' + esc(pesan) + '</span>';
+    }
+
+    function sembunyiAlert(box) {
+        box.className = 'alert';
+        box.innerHTML = '';
+    }
+
+    function bagianWaktuArab(iso) {
+        if (!iso) return null;
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return null;
+        try {
+            const parts = {};
+            new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Jakarta', weekday: 'short', day: 'numeric', month: 'numeric',
+                year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+            }).formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+            const hariIng = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const hariAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const bulanAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            return {
+                hari: hariAr[hariIng.indexOf(parts.weekday)] || '',
+                tgl: Number(parts.day),
+                bulan: bulanAr[Number(parts.month) - 1] || '',
+                tahun: parts.year,
+                jam: parts.hour + ':' + parts.minute
+            };
+        } catch (e) { return null; }
+    }
+
+    function tanggalArab(x) {
+        return x.hari + '، ' + x.tgl + ' ' + x.bulan + ' ' + x.tahun;
+    }
+
+    // Satu baris ringkas: hari/tanggal tidak diulang bila mulai & selesai di hari yang sama
+    function teksJadwalArab(info) {
+        const m = bagianWaktuArab(info && info.mulaiISO);
+        const sel = bagianWaktuArab(info && info.selesaiISO);
+        if (m && sel) {
+            if (m.tgl === sel.tgl && m.bulan === sel.bulan && m.tahun === sel.tahun) {
+                return 'يبدأ الاختبار: ' + tanggalArab(m) + '، الساعة ' + m.jam + ' — وينتهي: الساعة ' + sel.jam;
+            }
+            return 'يبدأ الاختبار: ' + tanggalArab(m) + '، الساعة ' + m.jam +
+                ' — وينتهي: ' + tanggalArab(sel) + '، الساعة ' + sel.jam;
+        }
+        if (m) return 'يبدأ الاختبار: ' + tanggalArab(m) + '، الساعة ' + m.jam;
+        if (sel) return 'ينتهي الاختبار: ' + tanggalArab(sel) + '، الساعة ' + sel.jam;
+        return '';
+    }
+
+    function aturJadwalTutup(info) {
+        const teks = teksJadwalArab(info);
+        if (el.closedJadwalTeks) el.closedJadwalTeks.textContent = teks;
+        if (el.closedJadwal) el.closedJadwal.classList.toggle('hidden', !teks);
+    }
+
+    function hentikanHitungMundur() {
+        if (timerHitungMundur) { clearInterval(timerHitungMundur); timerHitungMundur = null; }
+        if (el.closedCountdown) el.closedCountdown.classList.add('hidden');
+    }
+
+    // Hitung mundur (hari : jam : menit : detik) menuju tanggal Mulai saat ujian belum dibuka
+    function mulaiHitungMundur(info) {
+        hentikanHitungMundur();
+        if (!el.closedCountdown || !info) return;
+        const alasan = String(info.alasan || '');
+        if (alasan.indexOf('يبدأ') < 0) return; // hanya saat "لم يبدأ الاختبار بعد."
+        const target = info.mulaiISO ? new Date(info.mulaiISO).getTime() : NaN;
+        if (isNaN(target) || target <= Date.now()) return;
+
+        function duaDigit(n) { return ('0' + n).slice(-2); }
+        function perbarui() {
+            const sisa = target - Date.now();
+            if (sisa <= 0) {
+                el.cdHari.textContent = '00'; el.cdJam.textContent = '00';
+                el.cdMenit.textContent = '00'; el.cdDetik.textContent = '00';
+                hentikanHitungMundur();
+                setTimeout(function () { if (!selesai && !terkirimPg) muatAwal(); }, 800);
+                return;
+            }
+            const totalDetik = Math.floor(sisa / 1000);
+            el.cdHari.textContent = duaDigit(Math.floor(totalDetik / 86400));
+            el.cdJam.textContent = duaDigit(Math.floor((totalDetik % 86400) / 3600));
+            el.cdMenit.textContent = duaDigit(Math.floor((totalDetik % 3600) / 60));
+            el.cdDetik.textContent = duaDigit(totalDetik % 60);
+        }
+        el.closedCountdown.classList.remove('hidden');
+        perbarui();
+        timerHitungMundur = setInterval(perbarui, 1000);
+    }
+
+    function keTutup(pesan) {
+        el.closedTitle.textContent = pesan || 'الاختبار مغلق حالياً.';
+        aturJadwalTutup(infoJadwalTerakhir);
+        if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
+        mulaiHitungMundur(infoJadwalTerakhir);
+        tampilkan('closed');
+    }
+
+    // ====== BADGE BATAS & SISA WAKTU ======
+    function formatSisaWaktu(ms) {
+        if (ms <= 0) return 'Waktu habis';
+        const totalDetik = Math.floor(ms / 1000);
+        const hari = Math.floor(totalDetik / 86400);
+        const jam = Math.floor((totalDetik % 86400) / 3600);
+        const menit = Math.floor((totalDetik % 3600) / 60);
+        const detik = totalDetik % 60;
+        if (hari > 0) return 'Sisa ' + hari + ' hari ' + jam + ' jam';
+        if (jam > 0) return 'Sisa ' + jam + ' jam ' + menit + ' menit';
+        if (menit > 0) return 'Sisa ' + menit + ' menit ' + detik + ' detik';
+        return 'Sisa ' + detik + ' detik';
+    }
+
+    function perbaruiSisaWaktu() {
+        if (!batasSelesaiMs) return;
+        const sisa = batasSelesaiMs - Date.now();
+        el.mBadgeSisa.querySelector('span').textContent = formatSisaWaktu(sisa);
+        el.mBadgeSisa.classList.toggle('urgent', sisa > 0 && sisa <= 30 * 60 * 1000);
+        if (sisa <= 0) {
+            if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
+            if (!selesai && !terkirimPg && !el.mc.classList.contains('hidden')) {
+                keTutup('انتهى وقت الاختبار.');
+            }
+        }
+    }
+
+    function teksBatasWaktu(info) {
+        if (layarHp && layarHp.matches && info.selesaiSingkat) return info.selesaiSingkat;
+        return info.selesaiTeks || info.selesai || '';
+    }
+
+    function aturJadwalBadge(info) {
+        infoJadwalTerakhir = info;
+        if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
+        batasSelesaiMs = 0;
+        const iso = info && info.selesaiISO ? info.selesaiISO : '';
+        const t = iso ? new Date(iso).getTime() : NaN;
+        if (!isNaN(t)) {
+            batasSelesaiMs = t;
+            el.mBadgeBatas.querySelector('span').textContent = 'Batas: ' + teksBatasWaktu(info);
+            el.mBadgeBatas.classList.remove('hidden');
+            el.mBadgeSisa.classList.remove('hidden');
+            perbaruiSisaWaktu();
+            if (batasSelesaiMs > Date.now()) timerSisa = setInterval(perbaruiSisaWaktu, 1000);
+        } else {
+            el.mBadgeBatas.classList.add('hidden');
+            el.mBadgeSisa.classList.add('hidden');
+        }
+    }
+
+    if (layarHp) {
+        const ubahLayar = function () {
+            if (infoJadwalTerakhir && batasSelesaiMs) {
+                el.mBadgeBatas.querySelector('span').textContent = 'Batas: ' + teksBatasWaktu(infoJadwalTerakhir);
+            }
+        };
+        if (layarHp.addEventListener) layarHp.addEventListener('change', ubahLayar);
+        else if (layarHp.addListener) layarHp.addListener(ubahLayar);
+    }
+
+    function hitungKata(teks) {
+        if (!teks) return 0;
+        const bersih = String(teks)
+            .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+            .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ' ');
+        const kata = bersih.match(/[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]+/g);
+        return kata ? kata.length : 0;
+    }
+
+    // ====== DRAF OTOMATIS (localStorage) ======
+    function ambilDraftUjian() {
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            if (!raw) return null;
+            const d = JSON.parse(raw);
+            return (d && typeof d === 'object') ? d : null;
+        } catch (e) { return null; }
+    }
+
+    function hapusDraftUjian() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* abaikan */ }
+    }
+
+    function adaIsiDraftUjian(d) {
+        if (!d) return false;
+        return !!((d.nama && String(d.nama).trim()) ||
+                  (d.semester && String(d.semester).trim()) ||
+                  d.idPeserta ||
+                  (Array.isArray(d.soal) && d.soal.length > 0) ||
+                  (d.jawaban && typeof d.jawaban === 'object' && Object.keys(d.jawaban).length > 0));
+    }
+
+    function buatDataDraftUjian() {
+        const adaSoal = !!(soalTerbuka && Array.isArray(soal) && soal.length > 0);
+        return {
+            versi: 1,
+            nama: el.inpNama.value || '',
+            semester: el.inpSemester.value || '',
+            idPeserta: idPesertaTerpilih || '',
+            namaUjian: (cfg && cfg.namaUjian) || (infoJadwalTerakhir && infoJadwalTerakhir.namaUjian) || '',
+            tiket: tiket || '',
+            mcMulai: mcMulai || 0,
+            soal: adaSoal ? soal : [],
+            jawaban: adaSoal ? jawaban : {},
+            cfg: cfg ? {
+                namaUjian: cfg.namaUjian || '',
+                keteranganAtas: cfg.keteranganAtas || '',
+                labelJumlahSoal: cfg.labelJumlahSoal || 'عدد الأسئلة',
+                labelNilaiMaksimal: cfg.labelNilaiMaksimal || 'الدرجة الكاملة',
+                jumlahSoal: Number(cfg.jumlahSoal) || 0,
+                totalPoin: totalPoin || 0,
+                mulaiISO: cfg.mulaiISO || '',
+                selesaiISO: cfg.selesaiISO || '',
+                mulaiTeks: cfg.mulaiTeks || '',
+                selesaiTeks: cfg.selesaiTeks || '',
+                selesaiSingkat: cfg.selesaiSingkat || '',
+                mulaiArab: cfg.mulaiArab || '',
+                selesaiArab: cfg.selesaiArab || ''
+            } : null,
+            tersimpan: Date.now()
+        };
+    }
+
+    function simpanDraftUjian() {
+        if (terkirimPg || selesai) return;
+        const data = buatDataDraftUjian();
+        if (!adaIsiDraftUjian(data)) { hapusDraftUjian(); return; }
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(data)); } catch (e) { /* penyimpanan penuh / diblokir */ }
+    }
+
+    function pulihkanDraftUjian() {
+        const d = ambilDraftUjian();
+        if (!adaIsiDraftUjian(d)) return false;
+        const judulSekarang = (cfg && cfg.namaUjian) || '';
+        if (d.namaUjian && judulSekarang && d.namaUjian !== judulSekarang) {
+            const lanjut = window.confirm('توجد إجابات محفوظة لاختبار سابق. هل تريد استئنافها؟');
+            if (!lanjut) { hapusDraftUjian(); return false; }
+        }
+        el.inpNama.value = d.nama || '';
+        el.inpSemester.value = d.semester || '';
+        idPesertaTerpilih = d.idPeserta || '';
+        if (Array.isArray(d.soal) && d.soal.length > 0) {
+            const soalSah = d.soal.filter(function (s) { return s && s.no !== undefined && s.no !== null; });
+            if (soalSah.length > 0) {
+                const jwb = (d.jawaban && typeof d.jawaban === 'object') ? d.jawaban : {};
+                const opsiSah = ['A', 'B', 'C', 'D'];
+                soal = soalSah;
+                jawaban = {};
+                soal.forEach(function (s) {
+                    const p = String(jwb[s.no] || '').toUpperCase();
+                    if (opsiSah.indexOf(p) >= 0) jawaban[s.no] = p;
+                });
+                tiket = d.tiket || '';
+                mcMulai = Number(d.mcMulai) || Date.now();
+                soalTerbuka = true;
+                totalPoin = soal.reduce(function (a, s) { return a + (Number(s.poin) || 1); }, 0);
+                const labelJumlah = (cfg && cfg.labelJumlahSoal) || 'عدد الأسئلة';
+                const labelMaks = (cfg && cfg.labelNilaiMaksimal) || 'الدرجة الكاملة';
+                el.mBadgeJumlah.querySelector('span').textContent = labelJumlah + ': ' + soal.length;
+                el.mBadgeDerajat.querySelector('span').textContent = labelMaks + ': ' + totalPoin;
+                renderSoal();
+                return 'soal';
+            }
+        }
+        return 'identitas';
+    }
+
+    // ====== MUAT INFO & SOAL ======
+    function muatAwal() {
+        tampilkan('loading');
+        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (info) {
+                if (!info || info.status !== 'success') throw new Error('info');
+                infoJadwalTerakhir = info;
+                if (!info.bolehMulai) { keTutup(info.alasan); return; }
+
+                cfg = info;
+                soal = [];
+                jawaban = {};
+                soalTerbuka = false;
+                tiket = '';
+                modeOffline = false;
+
+                const labelJumlah = info.labelJumlahSoal || 'عدد الأسئلة';
+                const labelMaks = info.labelNilaiMaksimal || 'الدرجة الكاملة';
+                cfg.labelJumlahSoal = labelJumlah;
+                cfg.labelNilaiMaksimal = labelMaks;
+                document.title = (info.namaUjian || 'الاختبار') + ' | Dataku';
+                el.mJudul.textContent = info.namaUjian || 'الاختبار';
+                el.mAtas.textContent = info.keteranganAtas || 'القسم الأول: اختيار من متعدد';
+                totalPoin = Number(info.totalPoin) || 0;
+                el.mBadgeJumlah.querySelector('span').textContent = labelJumlah + ': ' + (Number(info.jumlahSoal) || 0);
+                el.mBadgeDerajat.querySelector('span').textContent = labelMaks + ': ' + totalPoin;
+                aturJadwalBadge(info);
+
+                hentikanHitungMundur();
+                tampilkan('mc');
+                const hasilPulih = pulihkanDraftUjian();
+                perbaruiTampilanSoal(false);
+                perbaruiMc();
+                if (hasilPulih === 'soal') {
+                    tampilAlert(el.mcAlert, Object.keys(jawaban).length > 0
+                        ? 'تم استئناف إجاباتك المحفوظة على هذا الجهاز.'
+                        : 'تم استئناف أسئلتك المحفوظة على هذا الجهاز.', 'info');
+                    setTimeout(function () {
+                        if (el.mcAlert.classList.contains('info')) sembunyiAlert(el.mcAlert);
+                    }, 7000);
+                }
+                // pemanas cache daftar peserta di server (sekali per halaman, tidak menunggu)
+                if (!pemanasanPeserta) {
+                    pemanasanPeserta = true;
+                    fetch(API_URL + '?action=cariPeserta&q=aaa&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).catch(function () {});
+                }
+            }).catch(function () {
+                const d = ambilDraftUjian();
+                if (adaIsiDraftUjian(d) && d.cfg && Array.isArray(d.soal) && d.soal.length > 0) {
+                    // Internet hilang / server tak terjangkau: lanjutkan ujian dari draf di perangkat
+                    modeOffline = true;
+                    cfg = Object.assign({}, d.cfg, { bolehMulai: true });
+                    cfg.labelJumlahSoal = cfg.labelJumlahSoal || 'عدد الأسئلة';
+                    cfg.labelNilaiMaksimal = cfg.labelNilaiMaksimal || 'الدرجة الكاملة';
+                    infoJadwalTerakhir = {
+                        status: 'success', namaUjian: cfg.namaUjian || 'الاختبار',
+                        keteranganAtas: cfg.keteranganAtas || 'القسم الأول: اختيار من متعدد',
+                        labelJumlahSoal: cfg.labelJumlahSoal, labelNilaiMaksimal: cfg.labelNilaiMaksimal,
+                        bolehMulai: true, alasan: '', jumlahSoal: d.soal.length,
+                        totalPoin: cfg.totalPoin || 0,
+                        mulaiISO: cfg.mulaiISO || '', selesaiISO: cfg.selesaiISO || '',
+                        mulaiTeks: cfg.mulaiTeks || '', selesaiTeks: cfg.selesaiTeks || '',
+                        selesaiSingkat: cfg.selesaiSingkat || ''
+                    };
+                    document.title = (cfg.namaUjian || 'الاختبار') + ' | Dataku';
+                    el.mJudul.textContent = cfg.namaUjian || 'الاختبار';
+                    el.mAtas.textContent = cfg.keteranganAtas || 'القسم الأول: اختيار من متعدد';
+                    hentikanHitungMundur();
+                    tampilkan('mc');
+                    aturJadwalBadge(infoJadwalTerakhir);
+                    if (!el.mc.classList.contains('hidden')) {
+                        pulihkanDraftUjian();
+                        perbaruiTampilanSoal(false);
+                        perbaruiMc();
+                        tampilAlert(el.mcAlert, 'لا يوجد اتصال بالإنترنت — تم استئناف أسئلتك وإجاباتك المحفوظة على هذا الجهاز.', 'error');
+                    }
+                    return;
+                }
+                el.errorText.textContent = adaIsiDraftUjian(d)
+                    ? 'تعذّر الاتصال بالخادم. بياناتك المحفوظة على هذا الجهاز آمنة، وسيتم استئنافها تلقائياً عند عودة الاتصال.'
+                    : 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+                tampilkan('error');
+            });
+    }
+
+    function renderSoal() {
+        let html = '';
+        let teksSebelumnya = null;
+        const huruf = ['A', 'B', 'C', 'D'];
+        const hurufArab = { A: 'أ', B: 'ب', C: 'ج', D: 'د' };
+
+        soal.forEach(function (s) {
+            const teks = String(s.teks || '').trim();
+            if (teks !== teksSebelumnya) {
+                if (teks) html += '<div class="passage" lang="ar" dir="rtl">' + esc(teks) + '</div>';
+                teksSebelumnya = teks;
+            }
+            const sudahDijawab = !!jawaban[s.no];
+            html += '<article class="q-card' + (sudahDijawab ? ' answered' : '') + '" id="q-' + esc(s.no) + '" data-no="' + esc(s.no) + '">' +
+                '<div class="q-head">' +
+                    '<span class="q-no">' + esc(s.no) + '</span>' +
+                    '<div class="q-text" lang="ar" dir="rtl">' + esc(s.pertanyaan) + '</div>' +
+                '</div>' +
+                '<div class="options">';
+            huruf.forEach(function (h) {
+                const isi = (s.opsi && s.opsi[h]) ? s.opsi[h] : '';
+                const dicek = (jawaban[s.no] === h) ? ' checked' : '';
+                html += '<label class="opt">' +
+                    '<input type="radio" name="q_' + esc(s.no) + '" value="' + h + '" data-no="' + esc(s.no) + '"' + dicek + '>' +
+                    '<span class="opt-body">' +
+                        '<span class="opt-letter">' + hurufArab[h] + '</span>' +
+                        '<span class="opt-text" lang="ar" dir="rtl">' + esc(isi) + '</span>' +
+                    '</span>' +
+                '</label>';
+            });
+            html += '</div></article>';
+        });
+        el.soalList.innerHTML = html;
+        perbaruiTampilanSoal(false);
+    }
+
+    // Soal tampil otomatis setelah Nama + Semester terisi (tanpa sandi)
+    function perbaruiTampilanSoal(gulir) {
+        const adaIdentitas = el.inpNama.value.trim() !== '' && el.inpSemester.value.trim() !== '';
+        const soalSiap = adaIdentitas && soalTerbuka && soal.length > 0;
+        el.areaSoal.classList.toggle('hidden', !soalSiap);
+        el.mcHint.classList.toggle('hidden', soalSiap);
+        if (timerBukaSoal) { clearTimeout(timerBukaSoal); timerBukaSoal = null; }
+        if (!adaIdentitas) {
+            el.mcHint.textContent = TEKS_HINT;
+            return;
+        }
+        if (soalSiap) {
+            if (gulir) {
+                setTimeout(function () {
+                    el.areaSoal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 80);
+            }
+            return;
+        }
+        if (!terkirimPg && !sedangBukaSoal) {
+            el.mcHint.textContent = 'جارٍ تحضير الأسئلة…';
+            timerBukaSoal = setTimeout(function () { timerBukaSoal = null; bukaSoal(); }, 600);
+        }
+    }
+
+    el.soalList.addEventListener('change', function (ev) {
+        const t = ev.target;
+        if (!t || t.type !== 'radio') return;
+        const no = t.getAttribute('data-no');
+        if (!no) return;
+        jawaban[no] = t.value;
+        const kartu = document.getElementById('q-' + no);
+        if (kartu) kartu.classList.add('answered');
+        simpanDraftUjian();
+        sembunyiAlert(el.mcAlert);
+        perbaruiMc();
+    });
+
+    function identitasMcLengkap() {
+        return el.inpNama.value.trim() !== '' && el.inpSemester.value.trim() !== '';
+    }
+
+    // ====== SARAN NAMA PESERTA (mulai 1 huruf → muncul nama yang sesuai) ======
+
+    function tutupSaran() {
+        el.saran.classList.add('hidden');
+        el.saran.innerHTML = '';
+    }
+
+    function pilihPeserta(nama, id) {
+        el.inpNama.value = nama;
+        idPesertaTerpilih = id || '';
+        tutupSaran();
+        sembunyiAlert(el.mcAlert);
+        simpanDraftUjian();
+        perbaruiTampilanSoal(true);
+        perbaruiMc();
+    }
+
+    // ====== MUAT SOAL OTOMATIS (tanpa sandi) ======
+    function bukaSoal() {
+        if (sedangBukaSoal || soalTerbuka || terkirimPg) return;
+        if (!cfg || !cfg.bolehMulai || !identitasMcLengkap()) return;
+        sedangBukaSoal = true;
+        sembunyiAlert(el.mcAlert);
+        el.mcHint.classList.remove('hidden');
+        el.mcHint.textContent = 'جارٍ تحضير الأسئلة…';
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'bukaSoal' }),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            sedangBukaSoal = false;
+            if (res && res.status === 'success') {
+                tiket = res.tiket || '';
+                soal = res.soal || [];
+                if (!soal.length) {
+                    tampilAlert(el.mcAlert, 'لا توجد أسئلة.', 'error');
+                    el.mcHint.textContent = TEKS_HINT;
+                    return;
+                }
+                totalPoin = soal.reduce(function (a, s) { return a + (Number(s.poin) || 1); }, 0);
+                el.mBadgeJumlah.querySelector('span').textContent = (cfg.labelJumlahSoal || 'عدد الأسئلة') + ': ' + soal.length;
+                el.mBadgeDerajat.querySelector('span').textContent = (cfg.labelNilaiMaksimal || 'الدرجة الكاملة') + ': ' + totalPoin;
+                jawaban = {};
+                soalTerbuka = true;
+                mcMulai = Date.now();
+                renderSoal();
+                perbaruiMc();
+                perbaruiTampilanSoal(true);
+                simpanDraftUjian();
+                return;
+            }
+            if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
+            tampilAlert(el.mcAlert, (res && res.message) || 'تعذّر فتح الأسئلة. حاول مرة أخرى.', 'error');
+            el.mcHint.textContent = TEKS_HINT;
+        }).catch(function () {
+            sedangBukaSoal = false;
+            tampilAlert(el.mcAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+            el.mcHint.textContent = TEKS_HINT;
+        });
+    }
+
+    function jadwalkanCariPeserta() {
+        if (saranTimer) clearTimeout(saranTimer);
+        const q = el.inpNama.value.trim();
+        if (q === '') { tutupSaran(); return; }
+        const kunci = q.toLowerCase();
+        if (cacheSaran.has(kunci)) {
+            tampilkanSaran(cacheSaran.get(kunci));
+            return;
+        }
+        tampilkanMemuatSaran();
+        saranTimer = setTimeout(function () { saranTimer = null; cariPeserta(q); }, 120);
+    }
+
+    function tampilkanMemuatSaran() {
+        el.saran.innerHTML = '<div class="suggest-empty">جارٍ البحث…</div>';
+        el.saran.classList.remove('hidden');
+    }
+
+    function tampilkanSaran(hasil) {
+        if (!hasil.length) {
+            el.saran.innerHTML = '<div class="suggest-empty">لا توجد نتائج مطابقة</div>';
+            el.saran.classList.remove('hidden');
+            return;
+        }
+        el.saran.innerHTML = hasil.map(function (p) {
+            return '<div class="suggest-item" role="option" data-arab="' + esc(p.arab) + '" data-id="' + esc(p.id) + '">' +
+                '<span class="suggest-main">' + esc(p.latin) + '</span>' +
+                '<span class="suggest-sub" lang="ar" dir="rtl">' + esc(p.arab) + '</span>' +
+                '</div>';
+        }).join('');
+        el.saran.classList.remove('hidden');
+    }
+
+    function cariPeserta(q) {
+        const kunci = q.toLowerCase();
+        fetch(API_URL + '?action=cariPeserta&q=' + encodeURIComponent(q) + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                const hasil = (res && res.status === 'success' && Array.isArray(res.hasil)) ? res.hasil : [];
+                cacheSaran.set(kunci, hasil);
+                if (el.inpNama.value.trim().toLowerCase() !== kunci) return; // input sudah berubah
+                tampilkanSaran(hasil);
+            })
+            .catch(function () { tutupSaran(); });
+    }
+
+    el.saran.addEventListener('pointerdown', function (ev) {
+        const item = ev.target.closest ? ev.target.closest('.suggest-item') : null;
+        if (!item) return;
+        ev.preventDefault();
+        pilihPeserta(item.getAttribute('data-arab'), item.getAttribute('data-id'));
+    });
+
+    el.inpNama.addEventListener('input', function () {
+        // Nama diubah manual → lepas id peserta & tutup kembali soal sampai identitas diisi lagi
+        idPesertaTerpilih = '';
+        sembunyiAlert(el.mcAlert);
+        if (soalTerbuka || tiket) {
+            soalTerbuka = false;
+            tiket = '';
+            jawaban = {};
+            perbaruiKataSoalReset();
+        }
+        simpanDraftUjian();
+        perbaruiTampilanSoal(false);
+        perbaruiMc();
+        jadwalkanCariPeserta();
+    });
+
+    function perbaruiKataSoalReset() {
+        if (soal.length) renderSoal();
+    }
+    el.inpNama.addEventListener('blur', function () {
+        setTimeout(tutupSaran, 180);
+    });
+    el.inpSemester.addEventListener('input', function () {
+        sembunyiAlert(el.mcAlert);
+        if (soalTerbuka || tiket) {
+            soalTerbuka = false;
+            tiket = '';
+            jawaban = {};
+            perbaruiKataSoalReset();
+        }
+        simpanDraftUjian();
+        perbaruiTampilanSoal(false);
+        perbaruiMc();
+    });
+
+    function jumlahTerjawab() {
+        let n = 0;
+        soal.forEach(function (s) { if (jawaban[s.no]) n++; });
+        return n;
+    }
+
+    function perbaruiMc() {
+        const terjawab = jumlahTerjawab();
+        el.mcCountText.textContent = 'تمت الإجابة على ' + terjawab + ' من ' + soal.length;
+        const siap = !sedangKirimPg && terjawab === soal.length && identitasMcLengkap();
+        el.btnKirimPg.disabled = !siap;
+        if (sedangKirimPg) {
+            el.btnKirimPgText.textContent = 'جارٍ الإرسال…';
+            el.btnKirimPg.querySelector('i').className = 'fa-solid fa-circle-notch fa-spin';
+        } else {
+            el.btnKirimPgText.textContent = 'إرسال الإجابات';
+            el.btnKirimPg.querySelector('i').className = 'fa-solid fa-paper-plane';
+        }
+    }
+
+
+
+    function kirimPg() {
+        if (sedangKirimPg || terkirimPg || !cfg) return;
+        if (!identitasMcLengkap()) {
+            tampilAlert(el.mcAlert, 'يجب إدخال الاسم الكامل والفصل الدراسي.', 'error');
+            return;
+        }
+        let belum = [];
+        soal.forEach(function (s) { if (!jawaban[s.no]) belum.push(String(s.no)); });
+        if (belum.length) {
+            tampilAlert(el.mcAlert, 'يجب الإجابة على جميع الأسئلة. الأسئلة الناقصة: ' + belum.join('، '), 'error');
+            const pertama = document.getElementById('q-' + belum[0]);
+            if (pertama) pertama.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+        sembunyiAlert(el.mcAlert);
+        sedangKirimPg = true;
+        perbaruiMc();
+        simpanDraftUjian();
+        kirimKeServer(false);
+    }
+
+    function kirimKeServer(cobaUlangTiket) {
+        const payload = {
+            action: 'kirimPg',
+            nama: el.inpNama.value.trim(),
+            noPendaftaran: idPesertaTerpilih,
+            semester: el.inpSemester.value.trim(),
+            tiket: tiket,
+            jawaban: jawaban,
+            meta: { durasiDetik: Math.round((Date.now() - mcMulai) / 1000) }
+        };
+
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res && res.status === 'success') {
+                sedangKirimPg = false;
+                perbaruiMc();
+                terkirimPg = true;
+                selesai = true;
+                hapusDraftUjian();
+                tampilkanSukses(res);
+                return;
+            }
+            if (res && res.code === 'SANDI' && !cobaUlangTiket) {
+                // Tiket sesi kedaluwarsa (cache server dibersihkan / > 6 jam).
+                // Minta tiket baru tanpa menghapus soal & jawaban yang sudah dikerjakan.
+                ambilTiketBaru(function (ok) {
+                    if (ok) { kirimKeServer(true); return; }
+                    sedangKirimPg = false;
+                    perbaruiMc();
+                    tampilAlert(el.mcAlert, (res && res.message) || 'انتهت الجلسة، يرجى إعادة تحميل الصفحة.', 'error');
+                });
+                return;
+            }
+            sedangKirimPg = false;
+            perbaruiMc();
+            if (res && res.code === 'TUTUP') { keTutup(res.message); return; }
+            tampilAlert(el.mcAlert, (res && res.message) || 'تعذّر إرسال الإجابات. حاول مرة أخرى.', 'error');
+        }).catch(function () {
+            sedangKirimPg = false;
+            perbaruiMc();
+            simpanDraftUjian();
+            tampilAlert(el.mcAlert, 'تعذّر الاتصال بالخادم. تحقّق من اتصالك ثم حاول مرة أخرى.', 'error');
+        });
+    }
+
+    function ambilTiketBaru(selesaiCb) {
+        fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'bukaSoal' }),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res && res.status === 'success' && res.tiket) {
+                tiket = res.tiket;
+                simpanDraftUjian();
+                selesaiCb(true);
+                return;
+            }
+            if (res && res.code === 'TUTUP') {
+                selesaiCb(false);
+                keTutup(res.message);
+                return;
+            }
+            selesaiCb(false);
+        }).catch(function () { selesaiCb(false); });
+    }
+
+    el.btnKirimPg.addEventListener('click', kirimPg);
+
+    function tampilkanSukses(res) {
+        hapusDraftUjian();
+        if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
+        tampilkan('success');
+        [el.inpNama, el.inpSemester].forEach(function (i) { i.disabled = true; });
+        el.successText.textContent = 'شكراً لك، ' + el.inpNama.value.trim() + '. لقد تم حفظ إجابات الاختبار بنجاح.';
+        el.successMeta.innerHTML = '';
+        const items = [];
+        items.push('الاسم: ' + el.inpNama.value.trim());
+        items.push('الفصل الدراسي: ' + el.inpSemester.value.trim());
+        items.forEach(function (t) {
+            const s = document.createElement('span');
+            s.textContent = t;
+            el.successMeta.appendChild(s);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    el.btnReload.addEventListener('click', muatAwal);
+
+    // ====== Cek berkala: kalau admin menutup ujian ======
+    setInterval(function () {
+        if (selesai || terkirimPg) return;
+        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (info) {
+                if (!info || info.status !== 'success' || selesai || terkirimPg) return;
+                if (modeOffline && info.bolehMulai) {
+                    // Koneksi kembali normal: segarkan data server tanpa menghapus draf
+                    modeOffline = false;
+                    muatAwal();
+                    return;
+                }
+                const sedangDiUjian = !el.mc.classList.contains('hidden');
+                const sedangDitutup = !el.closed.classList.contains('hidden');
+                if (!info.bolehMulai) {
+                    // ditutup admin atau jadwal Selesai lewat
+                    infoJadwalTerakhir = info;
+                    if (sedangDiUjian) keTutup(info.alasan || 'الاختبار مغلق حالياً.');
+                    else if (sedangDitutup) {
+                        el.closedTitle.textContent = info.alasan || 'الاختبار مغلق حالياً.';
+                        aturJadwalTutup(info);
+                        mulaiHitungMundur(info);
+                    }
+                } else if (sedangDitutup) {
+                    // jadwal Mulai tiba (atau admin membuka lagi) → muat ulang halaman ujian
+                    muatAwal();
+                }
+            })
+            .catch(function () { /* coba lagi nanti */ });
+    }, REFRESH_MS);
+
+    // ====== SIMPAN DRAF: refresh / tutup halaman / tab disembunyikan ======
+    window.addEventListener('beforeunload', function () { simpanDraftUjian(); });
+    window.addEventListener('pagehide', function () { simpanDraftUjian(); });
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') simpanDraftUjian();
+    });
+    window.addEventListener('online', function () {
+        if (modeOffline && !selesai && !terkirimPg) { modeOffline = false; muatAwal(); }
+    });
+
+    // ====== PANEL ADMIN (sandi hakim.92) ======
+    const adm = {
+        overlay: $('adminOverlay'), link: $('adminLink'), close: $('adminClose'),
+        login: $('adminLogin'), sandiInput: $('adminSandiInput'), loginBtn: $('adminLoginBtn'), loginAlert: $('adminLoginAlert'),
+        form: $('adminForm'), statusInfo: $('adminStatusInfo'),
+        status: $('admStatus'), mulai: $('admMulai'), selesai: $('admSelesai'),
+        namaUjian: $('admNamaUjian'), keteranganAtas: $('admKeteranganAtas'),
+        labelJumlah: $('admLabelJumlah'), labelMaks: $('admLabelMaks'),
+        formAlert: $('adminFormAlert'), save: $('adminSave'), saveText: $('adminSaveText')
+    };
+    let adminSandi = '';
+    let adminMenyimpan = false;
+    let adminAdaPerubahan = false;
+
+    function adminPost(action, extra) {
+        const payload = Object.assign({ action: action, sandi: adminSandi }, extra || {});
+        return fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); });
+    }
+
+    function admAlert(box, pesan, jenis) {
+        box.className = 'alert show ' + (jenis || 'error');
+        box.innerHTML = '<i class="fa-solid ' + (jenis === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') +
+            '"></i><span>' + esc(pesan) + '</span>';
+    }
+    function admSembunyiAlert(box) { box.className = 'alert'; box.innerHTML = ''; }
+
+    function keInputDatetime(teks) {
+        const s = String(teks || '').trim();
+        const m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+        return m ? (m[1] + 'T' + m[2]) : '';
+    }
+    function dariInputDatetime(nilai) {
+        return String(nilai || '').replace('T', ' ').trim();
+    }
+
+    function bukaAdmin() {
+        adm.overlay.classList.remove('hidden');
+        admSembunyiAlert(adm.loginAlert);
+        admSembunyiAlert(adm.formAlert);
+        if (adminSandi) {
+            adminMuatInfo();
+        } else {
+            adm.login.classList.remove('hidden');
+            adm.form.classList.add('hidden');
+            setTimeout(function () { adm.sandiInput.focus(); }, 60);
+        }
+    }
+
+    function tutupAdmin() {
+        adm.overlay.classList.add('hidden');
+        if (adminAdaPerubahan) {
+            adminAdaPerubahan = false;
+            muatAwal();
+        }
+    }
+
+    function adminLogin() {
+        const sandi = adm.sandiInput.value;
+        if (!sandi) { admAlert(adm.loginAlert, 'Masukkan sandi admin.'); return; }
+        adm.loginBtn.disabled = true;
+        adminSandi = sandi;
+        adminPost('adminInfo').then(function (res) {
+            adm.loginBtn.disabled = false;
+            if (res && res.status === 'success') {
+                adm.sandiInput.value = '';
+                admSembunyiAlert(adm.loginAlert);
+                adm.login.classList.add('hidden');
+                adm.form.classList.remove('hidden');
+                isiFormAdmin(res);
+            } else {
+                adminSandi = '';
+                admAlert(adm.loginAlert, (res && res.message) || 'Sandi admin salah.');
+            }
+        }).catch(function () {
+            adm.loginBtn.disabled = false; adminSandi = '';
+            admAlert(adm.loginAlert, 'Gagal terhubung ke server.');
+        });
+    }
+
+    function adminMuatInfo() {
+        admSembunyiAlert(adm.formAlert);
+        adminPost('adminInfo').then(function (res) {
+            if (res && res.status === 'success') {
+                isiFormAdmin(res);
+            } else if (res && res.code === 'AKSES') {
+                adminSandi = '';
+                adm.form.classList.add('hidden');
+                adm.login.classList.remove('hidden');
+                admAlert(adm.loginAlert, 'Sandi admin tidak valid. Silakan masukkan lagi.');
+            } else {
+                admAlert(adm.formAlert, (res && res.message) || 'Gagal memuat pengaturan.');
+            }
+        }).catch(function () { admAlert(adm.formAlert, 'Gagal terhubung ke server.'); });
+    }
+
+    function isiFormAdmin(res) {
+        const d = res.data || {};
+        adm.status.value = d.statusManual === 'TUTUP' ? 'TUTUP' : 'BUKA';
+        adm.mulai.value = keInputDatetime(d.mulai);
+        adm.selesai.value = keInputDatetime(d.selesai);
+        adm.namaUjian.value = d.namaUjian || '';
+        adm.keteranganAtas.value = d.keteranganAtas || '';
+        adm.labelJumlah.value = d.labelJumlahSoal || '';
+        adm.labelMaks.value = d.labelNilaiMaksimal || '';
+        const e = res.efektif || {};
+        const statusEfektif = e.bolehMulai ? 'BUKA' : 'TUTUP';
+        adm.statusInfo.textContent = 'Status efektif sekarang: ' + statusEfektif +
+            (e.alasan ? ' — ' + e.alasan : '') +
+            ' · ' + (e.jumlahSoal || 0) + ' soal · nilai maksimal ' + (e.totalPoin || 0) +
+            (e.selesaiTeks ? ' · Selesai: ' + e.selesaiTeks : '');
+    }
+
+    function simpanAdmin(ev) {
+        if (ev) ev.preventDefault();
+        if (adminMenyimpan) return;
+        adminMenyimpan = true;
+        adm.save.disabled = true;
+        adm.saveText.textContent = 'Menyimpan…';
+        admSembunyiAlert(adm.formAlert);
+
+        adminPost('adminUpdate', {
+            status: adm.status.value,
+            mulai: dariInputDatetime(adm.mulai.value),
+            selesai: dariInputDatetime(adm.selesai.value),
+            namaUjian: adm.namaUjian.value.trim(),
+            keteranganAtas: adm.keteranganAtas.value.trim(),
+            labelJumlahSoal: adm.labelJumlah.value.trim(),
+            labelNilaiMaksimal: adm.labelMaks.value.trim()
+        }).then(function (res) {
+            adminMenyimpan = false;
+            adm.save.disabled = false;
+            adm.saveText.textContent = 'Simpan Perubahan';
+            if (res && res.status === 'success') {
+                adminAdaPerubahan = true;
+                adminPost('adminInfo').then(function (r2) {
+                    if (r2 && r2.status === 'success') isiFormAdmin(r2);
+                    admAlert(adm.formAlert, 'Pengaturan berhasil disimpan.', 'success');
+                }).catch(function () {
+                    admAlert(adm.formAlert, 'Pengaturan berhasil disimpan.', 'success');
+                });
+                return;
+            }
+            if (res && res.code === 'AKSES') {
+                adminSandi = '';
+                adm.form.classList.add('hidden');
+                adm.login.classList.remove('hidden');
+                admAlert(adm.loginAlert, 'Sesi admin berakhir, masukkan sandi lagi.');
+                return;
+            }
+            admAlert(adm.formAlert, (res && res.message) || 'Gagal menyimpan pengaturan.');
+        }).catch(function () {
+            adminMenyimpan = false;
+            adm.save.disabled = false;
+            adm.saveText.textContent = 'Simpan Perubahan';
+            admAlert(adm.formAlert, 'Gagal terhubung ke server. Periksa koneksi internet.');
+        });
+    }
+
+    adm.link.addEventListener('click', function (ev) { ev.preventDefault(); bukaAdmin(); });
+    adm.close.addEventListener('click', tutupAdmin);
+    adm.overlay.addEventListener('click', function (ev) { if (ev.target === adm.overlay) tutupAdmin(); });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !adm.overlay.classList.contains('hidden')) tutupAdmin();
+    });
+    adm.loginBtn.addEventListener('click', adminLogin);
+    adm.sandiInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); adminLogin(); } });
+    adm.form.addEventListener('submit', simpanAdmin);
+
+    muatAwal();
+})();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ Allow: /
 Disallow: /inputnilai.html
 Disallow: /scanktp.html
 Disallow: /insya.html
+Disallow: /ikhtibar.html
 Disallow: /ujian.html
 Disallow: /imtihan.html
 Disallow: /exam.html

@@ -40,6 +40,8 @@
             /* menu bawah lama tidak dipakai lagi */
             '.bottom-nav{display:none !important;}',
             /* Tombol garis tiga: di navbar kanan (menyesuaikan logo), hanya HP */
+            '.dataku-nav-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex:0 0 auto;direction:ltr;}',
+            '.dataku-nav-right .dataku-menu-btn{margin-left:0;}',
             '.dataku-menu-btn{display:inline-flex;width:42px;height:42px;border-radius:12px;border:1px solid #E2D8C9;background:#FFFFFF;color:#68131A;font-size:17px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(104,19,26,.12);margin-left:auto;flex:0 0 auto;direction:ltr;-webkit-tap-highlight-color:transparent;}',
             '.dataku-menu-btn:active{background:#F8F4EE;}',
             /* Halaman tanpa navbar: tombol melayang di pojok kanan atas */
@@ -85,10 +87,28 @@
         btn.setAttribute('aria-controls', 'datakuMenuPanel');
         btn.innerHTML = '<i class="fa-solid fa-bars"></i>';
 
-        // Tempatkan di kanan dalam navbar (sejajar logo); bila tak ada navbar → pojok kanan atas layar
+        // Tempatkan di kanan dalam navbar (sejajar logo), berdampingan dengan tombol aksi halaman
+        // (CETAK PDF / CARI SERTIFIKAT / REFRESH) — bukan di sebelah logo.
         var navbar = document.querySelector('.navbar');
         if (navbar) {
-            navbar.appendChild(btn);
+            var aksi = [];
+            Array.prototype.slice.call(navbar.children).forEach(function (el) {
+                if (el === btn || el.classList.contains('nav-links')) return;
+                if (el.classList.contains('logo-area') || el.classList.contains('brand')) return;
+                if (el.tagName === 'BUTTON' || el.classList.contains('nav-actions') ||
+                    (el.querySelector && el.querySelector('button'))) {
+                    aksi.push(el);
+                }
+            });
+            if (aksi.length) {
+                var kanan = document.createElement('div');
+                kanan.className = 'dataku-nav-right';
+                aksi.forEach(function (a) { kanan.appendChild(a); });
+                kanan.appendChild(btn);
+                navbar.appendChild(kanan);
+            } else {
+                navbar.appendChild(btn);
+            }
         } else {
             btn.classList.add('dataku-menu-floating');
             document.body.appendChild(btn);

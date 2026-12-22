@@ -77,6 +77,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 ## Menu pintasan (`menu.js`)
 
 - `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Sertifikat, Hasil Lomba, Ujian, Exam, Pengumuman, Info SPMB, Insya', Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
+- Tombol aksi halaman di navbar (CETAK PDF, CARI SERTIFIKAT, REFRESH DATA, dll.) dikelompokkan bersama tombol ☰ di sisi kanan navbar (`.dataku-nav-right`), tidak lagi berada di sebelah logo.
 - Menu drawar dari kanan tersembunyi secara default dan hanya muncul saat tombol diklik; menutup lewat tombol × di panel, klik backdrop, Esc, atau memilih tautan. Kelas `active` ditandai otomatis sesuai halaman aktif. `menu.js` membuat tombol, panel, backdrop, gaya, dan ikon Font Awesome otomatis; `.nav-links` inline lama & `.bottom-nav` disembunyikan.
 
 ## Penghitung pengunjung

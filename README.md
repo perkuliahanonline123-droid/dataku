@@ -118,7 +118,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
   - `LinkWAPerempuan` — URL grup WhatsApp untuk peserta **PEREMPUAN** (`https://chat.whatsapp.com/...`).
   - Form detail hasil OCR tidak lagi ditampilkan di halaman — data langsung diproses server.
   - Server memilih link berdasarkan `jenis_kelamin` hasil OCR KTP: `LAKI-LAKI` → `LinkWALakiLaki`, `PEREMPUAN` → `LinkWAPerempuan`; bila jenis kelamin tidak terbaca, ajakan WA tidak ditampilkan.
-  - Kotak ajakan di halaman bertema hijau: menampilkan `Usia saat ini X tahun` dan satu tombol **Gabung Grup WA** (logo WhatsApp). Pesan penolakan usia diringkas menjadi `Usia saat ini X tahun.`
+  - Kotak hasil di halaman bertema hijau: selalu menampilkan `Usia saat ini X tahun Y bulan Z hari`; tombol **Gabung Grup WA** (logo WhatsApp) hanya muncul bila `LanjutanWA=YA` dan link untuk jenis kelamin tsb terisi (jadi saat `BatasUsiaAktif=NONAKTIF` usianya tetap tampil hijau tanpa tombol WA bila lanjutan nonaktif). Pesan penolakan usia diringkas menjadi `❌ Usia saat ini X tahun Y bulan Z hari` (tanpa titik).
 - Pengaturan tersimpan di sheet **`Pengaturan`** pada spreadsheet (dibuat otomatis; bawaan: `BatasUsiaAktif=AKTIF`, `LanjutanWA=TIDAK`, `LinkWALakiLaki`/`LinkWAPerempuan` kosong). Endpoint: `GET ?action=getInfo`, `POST adminInfo` / `adminUpdate` (wajib sandi admin), `POST scan_and_save`.
 - Data **selalu disimpan** (foto ke Drive + baris ke Spreadsheet), baik yang memenuhi syarat usia maupun tidak:
   - memenuhi syarat / `BatasUsiaAktif=NONAKTIF` → sheet **`Data KTP Memenuhi`**

@@ -389,11 +389,36 @@ function teksAcuanUsia_() {
   return '1 Juli ' + acuan.getFullYear();
 }
 
-function hitungUmur_(lahir, pada) {
-  let umur = pada.getFullYear() - lahir.getFullYear();
-  const ultah = new Date(pada.getFullYear(), lahir.getMonth(), lahir.getDate());
-  if (pada.getTime() < ultah.getTime()) umur -= 1;
-  return umur;
+/** Tambah n bulan dengan tanggal di-clamp ke akhir bulan (mis. 31 Jan + 1 bulan = 28/29 Feb). */
+function tambahBulan_(d, n) {
+  const target = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  const akhir = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(d.getDate(), akhir));
+  return target;
+}
+
+/** Selisih usia lengkap: tahun, bulan, hari. */
+function formatUmurLengkap_(lahir, sampai) {
+  let th = sampai.getFullYear() - lahir.getFullYear();
+  let acuan = new Date(lahir.getFullYear() + th, lahir.getMonth(), lahir.getDate());
+  if (acuan.getTime() > sampai.getTime()) {
+    th -= 1;
+    acuan = new Date(lahir.getFullYear() + th, lahir.getMonth(), lahir.getDate());
+  }
+  let bl = 0;
+  let berikut = tambahBulan_(acuan, 1);
+  while (berikut.getTime() <= sampai.getTime() && bl < 12) {
+    bl += 1;
+    acuan = berikut;
+    berikut = tambahBulan_(acuan, 1);
+  }
+  const hr = Math.max(0, Math.round((sampai.getTime() - acuan.getTime()) / 86400000));
+  return { tahun: th, bulan: bl, hari: hr, teks: th + ' tahun ' + bl + ' bulan ' + hr + ' hari' };
+}
+
+function hariIniWIB_() {
+  const s = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd').split('-');
+  return new Date(Number(s[0]), Number(s[1]) - 1, Number(s[2]));
 }
 
 function periksaBatasUsia_(tanggalLahirTeks) {
@@ -408,25 +433,24 @@ function periksaBatasUsia_(tanggalLahirTeks) {
       pesan: 'Tanggal lahir tidak terbaca.'
     };
   }
-  const sekarang = new Date();
-  const umurSaatIni = hitungUmur_(lahir, sekarang);
-  const umurAcuan = hitungUmur_(lahir, new Date(acuanTahun, 6, 1));
+  const umurSaatIni = formatUmurLengkap_(lahir, hariIniWIB_());
+  const umurAcuan = formatUmurLengkap_(lahir, new Date(acuanTahun, 6, 1));
 
   // Lolos bila usia (tahun genap) pada 1 Juli acuan tidak lebih dari 22 tahun
-  if (umurAcuan > BATAS_UMUR_TAHUN) {
+  if (umurAcuan.tahun > BATAS_UMUR_TAHUN) {
     return {
       lolos: false,
-      umurSaatIni: umurSaatIni,
-      umurAcuan: umurAcuan,
-      umurTeks: umurSaatIni + ' tahun',
-      pesan: 'Usia saat ini ' + umurSaatIni + ' tahun'
+      umurSaatIni: umurSaatIni.tahun,
+      umurAcuan: umurAcuan.tahun,
+      umurTeks: umurSaatIni.teks,
+      pesan: 'Usia saat ini ' + umurSaatIni.teks
     };
   }
   return {
     lolos: true,
-    umurSaatIni: umurSaatIni,
-    umurAcuan: umurAcuan,
-    umurTeks: umurSaatIni + ' tahun'
+    umurSaatIni: umurSaatIni.tahun,
+    umurAcuan: umurAcuan.tahun,
+    umurTeks: umurSaatIni.teks
   };
 }
 

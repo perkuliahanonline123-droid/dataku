@@ -430,20 +430,24 @@
   const waLink      = document.getElementById('waLink');
   const waUsia      = document.getElementById('waUsia');
 
+  // Kotak hijau: selalu tampilkan usia saat ini; tombol WA hanya bila lanjutan aktif
   function tampilkanLanjutanWA(lanjutan, usia) {
-    if (lanjutan && lanjutan.aktif && lanjutan.link) {
-      if (usia && usia.umurTeks && usia.umurTeks !== '-') {
-        waUsia.textContent = 'Usia saat ini ' + usia.umurTeks;
-        waUsia.classList.remove('hidden');
-      } else {
-        waUsia.classList.add('hidden');
-      }
-      waLink.href = lanjutan.link;
-      waLanjutan.classList.remove('hidden');
+    const usiaTeks = (usia && usia.umurTeks && usia.umurTeks !== '-') ? usia.umurTeks : '';
+    const adaWA = !!(lanjutan && lanjutan.aktif && lanjutan.link);
+    if (usiaTeks) {
+      waUsia.textContent = 'Usia saat ini ' + usiaTeks;
+      waUsia.classList.remove('hidden');
     } else {
-      waLanjutan.classList.add('hidden');
+      waUsia.classList.add('hidden');
+    }
+    if (adaWA) {
+      waLink.href = lanjutan.link;
+      waLink.classList.remove('hidden');
+    } else {
+      waLink.classList.add('hidden');
       waLink.removeAttribute('href');
     }
+    waLanjutan.classList.toggle('hidden', !usiaTeks && !adaWA);
   }
   function sembunyiLanjutanWA() {
     waLanjutan.classList.add('hidden');
@@ -530,13 +534,14 @@
       } else {
         sembunyiLanjutanWA();
         if (result.code === 'USIA') {
-          let umur = (result.usia && result.usia.umurSaatIni !== null && result.usia.umurSaatIni !== undefined)
-            ? result.usia.umurSaatIni : null;
-          if (umur === null) {
-            const m = String(result.message || '').match(/Usia saat ini\s+(\d+)\s+tahun/i);
-            if (m) umur = m[1];
+          let umurTeks = '';
+          if (result.usia && result.usia.umurTeks && result.usia.umurTeks !== '-') {
+            umurTeks = result.usia.umurTeks;
+          } else {
+            const m = String(result.message || '').match(/Usia saat ini\s+([^.]*tahun[^.]*)/i);
+            umurTeks = m ? m[1].trim() : ((result.usia && result.usia.umurSaatIni !== null && result.usia.umurSaatIni !== undefined) ? (result.usia.umurSaatIni + ' tahun') : '');
           }
-          setStatus('usia', '❌ Usia saat ini ' + umur + ' tahun');
+          setStatus('usia', '❌ Usia saat ini ' + umurTeks);
         } else {
           setStatus('error', '❌ ' + (result.message || 'Gagal membaca KTP. Silakan coba lagi.'));
         }

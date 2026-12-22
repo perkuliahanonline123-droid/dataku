@@ -3,53 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#14724e">
+  <meta name="theme-color" content="#68131A">
+  <title>Scan &amp; Arsip KTP Otomatis | Dataku</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
-  <title>Scan & Arsip KTP Otomatis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #14724e;
-      --primary-dark: #0f593c;
-      --primary-soft: #eef7f3;
-      --bg: #f4f7f6;
-      --border: #d5e0dc;
-      --text: #1f2937;
+      --crimson-dark: #68131A;
+      --crimson-mid: #821B24;
+      --ivory-tint: #F8F4EE;
+      --ivory-header: #F3ECE2;
+      --gold-accent: #B8863B;
+      --gold-solid: #9A6B21;
+      --border-light: #E2D8C9;
+      --border-subtle: #E8DFD3;
+      --text-dark: #1E1A1A;
+      --text-muted: #574E4B;
+      /* alias agar aturan lama tetap bekerja */
+      --primary: #68131A;
+      --primary-dark: #821B24;
+      --primary-soft: #F8F4EE;
+      --bg: #FAF8F5;
+      --border: #E2D8C9;
+      --text: #1E1A1A;
     }
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding: 14px;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Inter', 'Amiri', sans-serif;
+      background-color: #FAF8F5;
+      color: var(--text-dark);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 100%;
+      width: 100%;
+      padding: 18px 3.5% 44px 3.5%;
+      margin: 0 auto;
+    }
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 4px 0 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 22px;
+    }
+    .brand { display: inline-flex; align-items: center; text-decoration: none; flex: 0 0 auto; }
+    .brand img {
+      height: 165px;
+      width: auto;
+      max-width: 560px;
+      object-fit: contain;
+      display: block;
+      margin: -18px 0;
     }
     .container {
-      max-width: 560px;
+      max-width: 920px;
       margin: 0 auto;
-      background: #ffffff;
-      padding: 20px;
-      border-radius: 14px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      box-shadow: 0 16px 44px rgba(104, 19, 26, 0.07);
+      overflow: hidden;
     }
-    .header {
-      border-bottom: 2px solid var(--primary-soft);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
+    .hero {
+      background: linear-gradient(135deg, var(--crimson-dark), var(--crimson-mid));
+      color: #FFF8EC;
+      padding: 26px 30px 24px;
+      border-bottom: 4px solid var(--gold-accent);
     }
-    .header h2 {
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: #E8C788;
+      background: rgba(255,255,255,.09);
+      border: 1px solid rgba(232,199,136,.35);
+      padding: 6px 12px; border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h2 {
+      margin: 0 0 8px;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 3.4vw, 34px);
+      line-height: 1.25;
+      color: #FFFFFF;
+    }
+    .hero p {
       margin: 0;
-      color: var(--primary);
-      font-size: 1.25rem;
+      font-size: 14.5px; line-height: 1.65;
+      color: #F6E7D2;
+      max-width: 62ch;
     }
+    .body { padding: 24px 30px 28px; }
     .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .btn-source {
       display: flex;
@@ -57,121 +115,137 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 14px 10px;
-      border: 2px dashed var(--primary);
-      border-radius: 10px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 0.9rem;
+      padding: 16px 10px;
+      border: 1.5px dashed var(--gold-accent);
+      border-radius: 12px;
+      background: var(--ivory-tint);
+      color: var(--crimson-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
       text-align: center;
+      transition: background .15s ease, border-color .15s ease;
     }
-    .btn-source:active {
-      background: #dff0e8;
-    }
-    .btn-source span.icon {
-      font-size: 1.4rem;
-    }
-    input[type="file"] {
-      display: none;
-    }
+    .btn-source:hover { background: #F3ECE2; border-color: var(--crimson-dark); }
+    .btn-source span.icon { font-size: 1.4rem; }
+    input[type="file"] { display: none; }
     .preview-wrap {
       display: none;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      background: #fafafa;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px;
+      background: #FFFDFB;
       text-align: center;
     }
     .preview-wrap img {
       max-width: 100%;
-      max-height: 220px;
+      max-height: 240px;
       border-radius: 8px;
       object-fit: contain;
     }
     .status-box {
       display: none;
       padding: 12px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 0.9rem;
       font-weight: 600;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       text-align: center;
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .status-loading {
       display: block;
-      background: #fef9c3;
-      color: #854d0e;
-      border: 1px solid #fde047;
+      background: #FDF6E7;
+      color: #7A5310;
+      border: 1px solid #EBD3A2;
     }
     .status-error {
       display: block;
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
+      background: #FDECEC;
+      color: #8F1D24;
+      border: 1px solid #F3C2C6;
     }
-    .form-group {
-      margin-bottom: 11px;
-    }
+    .form-group { margin-bottom: 12px; }
     label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #374151;
-      margin-bottom: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--gold-solid);
+      margin-bottom: 5px;
     }
     input[type="text"] {
       width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #d1d5db;
-      border-radius: 7px;
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      background-color: #f3f4f6;
-      color: #111827;
+      padding: 10px 12px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background-color: #FFFDFB;
+      color: var(--text-dark);
       font-weight: 500;
       cursor: not-allowed;
     }
-    input[type="text"]:focus {
-      outline: none;
-    }
+    input[type="text"]:focus { outline: none; border-color: var(--gold-accent); }
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
     }
     .btn {
       width: 100%;
-      padding: 12px;
+      padding: 13px 20px;
       border: none;
-      border-radius: 8px;
-      font-weight: 600;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 10px;
+      transition: transform .15s ease, box-shadow .15s ease;
     }
     .btn-reset {
-      background: var(--primary);
-      color: #ffffff;
+      background: var(--crimson-dark);
+      color: #FFF8EC;
     }
-    .btn-reset:active {
-      background: var(--primary-dark);
+    .btn-reset:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(104,19,26,.22); }
+    .btn-reset:active { background: var(--crimson-mid); }
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: #8A807C;
     }
-          @media print { footer, .footer { display: none !important; } }
-    </style>
+    @media print { footer, .footer, .bottom-nav, .nav-links { display: none !important; } }
+    @media (max-width: 720px) {
+      .wrap { padding: 12px 14px 44px; }
+      .brand img { height: 120px; margin: -14px 0; }
+      .navbar { margin-bottom: 16px; }
+      .hero { padding: 20px 18px 18px; }
+      .body { padding: 18px 16px 22px; }
+      .row-2 { gap: 10px; }
+    }
+  </style>
 </head>
 <body>
+<div class="wrap">
+  <header class="navbar">
+    <a href="index.html" class="brand" aria-label="Beranda Dataku">
+      <img src="logo.webp" alt="Logo Dataku" width="465" height="330" decoding="async">
+    </a>
+    <div class="nav-links" id="navLinks"></div>
+  </header>
 
-<div class="container">
-  <nav class="nav-links" id="navLinks" style="margin-bottom:14px;"></nav>
-  <div class="header">
-    <h2>Scan & Arsip KTP Otomatis</h2>
-  </div>
-
-  <div class="action-grid">
+  <main class="container">
+    <div class="hero">
+      <span class="eyebrow">Layanan Internal</span>
+      <h2>Scan &amp; Arsip KTP Otomatis</h2>
+      <p>Ambil foto KTP atau unggah berkasnya — data dibaca otomatis (OCR) lalu diarsipkan ke Drive.</p>
+    </div>
+    <div class="body">
+<div class="action-grid">
     <label class="btn-source" for="inputKamera">
       <span class="icon">📷</span>
       <span>Scan Kamera KTP</span>
@@ -268,6 +342,10 @@
 
     <button type="button" id="btnReset" class="btn btn-reset">Reset / Scan KTP Lain</button>
   </form>
+    </div>
+  </main>
+
+  <footer>Dataku &middot; Abdul Hakim, S.H., M.A.</footer>
 </div>
 
 <script>
@@ -425,8 +503,8 @@
   }
 </script>
 
-        <nav class="bottom-nav"></nav>
-    <script src="/menu.js" defer></script>
-    <script src="/pengunjung.js" defer></script>
+<nav class="bottom-nav"></nav>
+<script src="/menu.js" defer></script>
+<script src="/pengunjung.js" defer></script>
 </body>
 </html>

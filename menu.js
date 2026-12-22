@@ -45,7 +45,7 @@
             '.bottom-nav-item i{font-size:18px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:all .25s;}',
             '.bottom-nav-item.active,.bottom-nav-item:hover,.bottom-nav-item:active{color:#68131A;}',
             '.bottom-nav-item.active i,.bottom-nav-item:hover i,.bottom-nav-item:active i{background-color:#F3ECE2;color:#68131A;}',
-            '@media screen and (max-width:900px){',
+            '@media screen and (max-width:1100px){',
             '  body{padding-bottom:86px;}',
             '  .nav-links{display:none !important;}',
             '  .bottom-nav{display:flex !important;}',

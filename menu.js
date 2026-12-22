@@ -12,7 +12,7 @@
         { file: 'sertifikat.html',  label: 'Sertifikat',  icon: 'fa-solid fa-certificate' },
         { file: 'hasillomba.html',  label: 'Hasil Lomba', icon: 'fa-solid fa-trophy' },
         { file: 'ujian.html',       label: 'Ujian',       icon: 'fa-solid fa-file-alt' },
-        { file: 'exam.html',        label: 'Exam',        icon: 'fa-solid fa-clipboard-list' },
+        { file: 'imtihan.html',     label: 'Imtihan',     icon: 'fa-solid fa-clipboard-list' },
         { file: 'pengumuman.html',  label: 'Pengumuman',  icon: 'fa-solid fa-bullhorn' },
         { file: 'spmb.html',        label: 'Info SPMB',   icon: 'fa-solid fa-user-graduate' },
         { file: 'insya.html',       label: "Insya'",      icon: 'fa-solid fa-feather-pointed' },

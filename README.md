@@ -14,7 +14,7 @@ Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, 
 | `sertifikat.html` | Daftar sertifikat |
 | `hasillomba.html` | Pengumuman hasil lomba |
 | `ujian.html` | Ujian pilihan ganda bahasa Arab (Nama + Semester; tanpa insya'; semua jawaban direkam) |
-| `exam.html` | Portal Ujian lama (dipulihkan dari versi `ujian.html` sebelumnya — endpoint `AKfycbzX…`, timer/soal ujian) |
+| `imtihan.html` | Imtihan / Portal Ujian lama (dipulihkan dari versi `ujian.html` sebelumnya — endpoint `AKfycbzX…`, timer/soal ujian); `exam.html` hanya pengalih ke halaman ini |
 | `inputnilai.html` | Input nilai per mata kuliah |
 | `scanktp.html` | Scan & arsip KTP (OCR) |
 | `insya.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |
@@ -81,11 +81,11 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - `ujian.html` — menyimpan `الاسم الكامل`, `الفصل الدراسي`, daftar soal yang sudah terbuka, semua jawaban, `tiket` sesi, dan waktu mulai (`dataku_ujian_draft_v1`). Saat refresh, soal dan pilihan jawaban dipulihkan tanpa mengulang dari awal. Bila server tidak terjangkau, ujian tetap terbuka dari draf (mode offline) dan otomatis disegarkan saat koneksi kembali. Bila tiket kedaluwarsa saat mengirim, tiket baru diminta otomatis tanpa menghapus jawaban.
 - `inputnilai.html` — menyimpan isian nilai per mata kuliah beserta pilihan dosen & MK (`dataku_inputnilai_draft_v1`); dapat kembali ke MK lain tanpa kehilangan isian. Refresh data portal di latar belakang tidak lagi menimpa layar input yang sedang aktif.
 - `insya.html` — draf teks, identitas, dan metrik ketikan + info tugas terakhir untuk lanjut-offline (`dataku_insya_info_v1`).
-- `spmb.html`, `sertifikat.html`, `pengumuman.html`, `hasillomba.html`, `exam.html` — menyimpan cache data yang sudah dimuat serta isian pencarian/filter/pilihan sehingga refresh atau internet putus tetap menampilkan data terakhir.
+- `spmb.html`, `sertifikat.html`, `pengumuman.html`, `hasillomba.html`, `imtihan.html` — menyimpan cache data yang sudah dimuat serta isian pencarian/filter/pilihan sehingga refresh atau internet putus tetap menampilkan data terakhir.
 
 ## Menu pintasan (`menu.js`)
 
-- `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Sertifikat, Hasil Lomba, Ujian, Exam, Pengumuman, Info SPMB, Insya', Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
+- `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Sertifikat, Hasil Lomba, Ujian, Imtihan, Pengumuman, Info SPMB, Insya', Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
 - Tombol aksi halaman di navbar (CETAK PDF, CARI SERTIFIKAT, REFRESH DATA, dll.) dikelompokkan bersama tombol ☰ di sisi kanan navbar (`.dataku-nav-right`), tidak lagi berada di sebelah logo.
 - Menu drawar dari kanan tersembunyi secara default dan hanya muncul saat tombol diklik; menutup lewat tombol × di panel, klik backdrop, Esc, atau memilih tautan. Kelas `active` ditandai otomatis sesuai halaman aktif. `menu.js` membuat tombol, panel, backdrop, gaya, dan ikon Font Awesome otomatis; `.nav-links` inline lama & `.bottom-nav` disembunyikan.
 
@@ -117,7 +117,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - **Panel admin di halaman**: tautan kecil "Admin" di footer `ujian.html` → masukkan sandi admin `hakim.92` → form untuk mengatur `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `NamaUjian`, `KeteranganAtas`, `LabelJumlahSoal`, `LabelNilaiMaksimal`, plus info status efektif saat ini. Menyimpan memakai `adminUpdate`; membaca pengaturan memakai `adminInfo` (keduanya wajib sandi admin). Setelah panel ditutup, halaman peserta dimuat ulang bila ada perubahan.
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).
 
-## Portal Ujian lama (`exam.html`)
+## Imtihan / Portal Ujian lama (`imtihan.html`)
 
 - Sumber Apps Script (endpoint bersama `AKfycbzX…`, juga dipakai pengumuman/sertifikat/spmb): `gas/portal/Code.gs` — kode asli + tambahan `doPost` untuk admin.
 - Panel admin di halaman: klik nama **Abdul Hakim, S.H., M.A.** di footer → sandi `hakim.92` → atur **Tanggal Buka** & **Tanggal Tutup** portal ujian (sheet `Admin Aplikasi` di spreadsheet `1850L0U9iiZoXXnVPM_-07uLc-q1rZfBnMBnXTl5E8T0`, sel A2:B2, disimpan sebagai teks tanggal Indonesia mis. `14 Januari 2027`).

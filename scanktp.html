@@ -218,7 +218,71 @@
       font-size: 12px;
       color: #8A807C;
     }
-    @media print { footer, .footer, .bottom-nav, .nav-links { display: none !important; } }
+    footer .admin-link { color: #8A807C; text-decoration: underline; margin-left: 6px; }
+    footer .admin-link:hover { color: var(--crimson-dark); }
+
+    /* Kotak lanjutan grup WhatsApp */
+    .wa-box {
+      margin: 0 0 16px; padding: 16px 16px 18px; text-align: center;
+      background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 14px;
+    }
+    .wa-title { font-weight: 800; color: var(--crimson-dark); font-size: 1rem; margin-bottom: 4px; }
+    .wa-box p { margin: 0 0 12px; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+    .btn-wa {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; max-width: 340px; padding: 12px 20px; border-radius: 999px;
+      background: #1F8F55; color: #FFFFFF; font-weight: 700; font-size: 0.95rem;
+      text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-wa:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(31,143,85,.25); }
+
+    /* Panelf admin */
+    .admin-overlay {
+      position: fixed; inset: 0; z-index: 80; direction: ltr;
+      background: rgba(30, 26, 26, .58);
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 24px 14px; overflow-y: auto;
+    }
+    .admin-card {
+      width: 100%; max-width: 600px; background: #FFF; direction: ltr;
+      border-radius: 18px; border: 1px solid var(--border-light);
+      box-shadow: 0 24px 60px rgba(15, 10, 10, .25); overflow: hidden;
+    }
+    .admin-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 20px; background: var(--crimson-dark); color: #FFF8EC;
+      border-bottom: 4px solid var(--gold-accent);
+    }
+    .admin-head h2 { margin: 0; font-family: 'Playfair Display', serif; font-size: 18px; }
+    .admin-close {
+      appearance: none; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1);
+      color: #FFF8EC; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; flex: 0 0 auto;
+    }
+    .admin-body { padding: 20px 22px 24px; text-align: left; }
+    .admin-login { max-width: 360px; margin: 6px auto; text-align: center; }
+    .admin-login p { color: var(--text-muted); font-size: 14px; margin: 0 0 14px; line-height: 1.55; }
+    .admin-login input, .adm-field input, .adm-field select {
+      width: 100%; font-family: inherit; font-size: 15px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid var(--border-light); background: #FFFDFB;
+      color: var(--text-dark); outline: none;
+    }
+    .admin-login input:focus, .adm-field input:focus, .adm-field select:focus {
+      border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(184,134,59,.16);
+    }
+    .admin-login .btn-adm { font-family: inherit; font-size: 14px; padding: 11px 24px; margin-top: 10px; border-radius: 999px; border: 0; background: var(--crimson-dark); color: #FFF8EC; font-weight: 700; cursor: pointer; }
+    .adm-field { margin-bottom: 14px; }
+    .adm-field label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-solid); margin-bottom: 5px; }
+    .adm-field .adm-help { font-size: 12px; color: #8A807C; margin-top: 4px; line-height: 1.45; text-transform: none; letter-spacing: 0; }
+    .adm-status { font-size: 13px; background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.6; color: var(--text-muted); }
+    .adm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .adm-actions .btn-adm-save { border: 0; background: var(--crimson-dark); color: #FFF8EC; font-family: inherit; font-size: 14px; font-weight: 700; padding: 11px 22px; border-radius: 999px; cursor: pointer; }
+    .adm-actions .btn-adm-ghost { border: 1px solid var(--border-light); background: #FFF; color: var(--crimson-dark); font-family: inherit; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 999px; cursor: pointer; }
+    .adm-alert { display: none; padding: 11px 13px; border-radius: 10px; font-size: 13px; margin-top: 12px; line-height: 1.5; }
+    .adm-alert.show { display: block; }
+    .adm-alert.error { background: #FDECEC; color: #8F1D24; border: 1px solid #F3C2C6; }
+    .adm-alert.success { background: #EAF6EF; color: #155C3C; border: 1px solid #BFE3CF; }
+    .hidden { display: none !important; }
+    @media print { footer, .footer, .bottom-nav, .nav-links, .admin-overlay { display: none !important; } }
     @media (max-width: 720px) {
       .wrap { padding: 12px 14px 44px; }
       .brand img { height: 120px; margin: -14px 0; }
@@ -264,6 +328,12 @@
   </div>
 
   <div id="statusBox" class="status-box"></div>
+
+  <div id="waLanjutan" class="wa-box hidden">
+    <div class="wa-title">Lanjutan Pendaftaran</div>
+    <p>Silakan lanjutkan ke grup WhatsApp untuk informasi selanjutnya.</p>
+    <a id="waLink" class="btn-wa" href="#" target="_blank" rel="noopener">💬 Gabung Grup WhatsApp</a>
+  </div>
 
   <form id="formKTP">
     <div class="form-group">
@@ -345,7 +415,59 @@
     </div>
   </main>
 
-  <footer>Dataku &middot; Abdul Hakim, S.H., M.A.</footer>
+  <footer>Dataku &middot; Abdul Hakim, S.H., M.A. <a href="#" class="admin-link" id="adminLink">Admin</a></footer>
+</div>
+
+<!-- PANEL ADMIN: PENGATURAN SCAN KTP -->
+<div class="admin-overlay hidden" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="admin-card">
+    <div class="admin-head">
+      <h2 id="adminTitle">Panel Admin — Pengaturan Scan KTP</h2>
+      <button class="admin-close" id="adminClose" type="button" aria-label="Tutup panel admin">&times;</button>
+    </div>
+    <div class="admin-body">
+      <div id="adminLogin" class="admin-login">
+        <p>Masukkan sandi admin untuk mengatur syarat batas usia dan lanjutan grup WhatsApp.</p>
+        <input id="adminSandiInput" type="password" autocomplete="off" placeholder="Sandi admin">
+        <div class="adm-alert error" id="adminLoginAlert"></div>
+        <button class="btn-adm" id="adminLoginBtn" type="button">Buka</button>
+      </div>
+
+      <form id="adminForm" class="hidden" autocomplete="off">
+        <div class="adm-status" id="adminStatusInfo">Memuat pengaturan…</div>
+
+        <div class="adm-field">
+          <label for="admBatasUsia">Batas maksimal 22 tahun</label>
+          <select id="admBatasUsia">
+            <option value="AKTIF">AKTIF — terapkan syarat usia</option>
+            <option value="NONAKTIF">NONAKTIF — tanpa syarat usia</option>
+          </select>
+          <div class="adm-help" id="admHelpUsia">Bila AKTIF: usia maksimal 22 tahun pada 1 Juli acuan (scan 1 Agustus – 30 Juni dihitung 1 Juli tahun berikutnya). Pemohon yang melebihi batas ditolak sebelum disimpan.</div>
+        </div>
+
+        <div class="adm-field">
+          <label for="admLanjutanWA">Lanjutan ke grup WhatsApp</label>
+          <select id="admLanjutanWA">
+            <option value="YA">YA — tampilkan ajakan gabung grup WA</option>
+            <option value="TIDAK">TIDAK — tidak ditampilkan</option>
+          </select>
+        </div>
+
+        <div class="adm-field">
+          <label for="admLinkWA">Link grup WhatsApp</label>
+          <input id="admLinkWA" type="url" placeholder="https://chat.whatsapp.com/..." dir="ltr">
+          <div class="adm-help">Dipakai saat "Lanjutan ke grup WhatsApp" = YA.</div>
+        </div>
+
+        <div class="adm-alert" id="adminFormAlert"></div>
+
+        <div class="adm-actions">
+          <button class="btn-adm-ghost" id="adminReload" type="button">Muat ulang</button>
+          <button class="btn-adm-save" id="adminSave" type="submit">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -358,6 +480,22 @@
   const statusBox   = document.getElementById('statusBox');
   const formKTP     = document.getElementById('formKTP');
   const btnReset    = document.getElementById('btnReset');
+  const waLanjutan  = document.getElementById('waLanjutan');
+  const waLink      = document.getElementById('waLink');
+
+  function tampilkanLanjutanWA(lanjutan) {
+    if (lanjutan && lanjutan.aktif && lanjutan.link) {
+      waLink.href = lanjutan.link;
+      waLanjutan.classList.remove('hidden');
+    } else {
+      waLanjutan.classList.add('hidden');
+      waLink.removeAttribute('href');
+    }
+  }
+  function sembunyiLanjutanWA() {
+    waLanjutan.classList.add('hidden');
+    waLink.removeAttribute('href');
+  }
 
   let timerInterval = null;
 
@@ -415,6 +553,7 @@
     if (!file) return;
 
     formKTP.reset();
+    sembunyiLanjutanWA();
     setStatus('loading', '⏳ Menyiapkan foto KTP...');
 
     const instantUrl = URL.createObjectURL(file);
@@ -449,8 +588,10 @@
             }
           });
         }
+        tampilkanLanjutanWA(result.lanjutan);
       } else {
-        setStatus('error', '❌ Gagal membaca KTP. Silakan coba lagi.');
+        sembunyiLanjutanWA();
+        setStatus('error', '❌ ' + (result.message || 'Gagal membaca KTP. Silakan coba lagi.'));
       }
     } catch (err) {
       setStatus('error', '❌ Terjadi kesalahan saat memproses KTP. Silakan coba lagi.');
@@ -464,6 +605,7 @@
 
   btnReset.addEventListener('click', () => {
     hideStatus();
+    sembunyiLanjutanWA();
     formKTP.reset();
     previewImg.src = '';
     previewWrap.style.display = 'none';
@@ -501,6 +643,135 @@
       img.src = objectUrl;
     });
   }
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbwjwVOXCIGn_d4I1ZxmjoJQY9i48hvs7BRYCSyB4f9Y9GtnCUUrEa4q4YFlr6a2lxkw/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var adm = {
+    overlay: $('adminOverlay'), link: $('adminLink'), close: $('adminClose'),
+    login: $('adminLogin'), sandiInput: $('adminSandiInput'), loginBtn: $('adminLoginBtn'), loginAlert: $('adminLoginAlert'),
+    form: $('adminForm'), statusInfo: $('adminStatusInfo'),
+    batasUsia: $('admBatasUsia'), lanjutanWA: $('admLanjutanWA'), linkWA: $('admLinkWA'),
+    formAlert: $('adminFormAlert'), reload: $('adminReload')
+  };
+  var adminSandi = '';
+  var menyimpan = false;
+
+  function admPost(action, extra) {
+    var payload = Object.assign({ action: action, sandi: adminSandi }, extra || {});
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow', cache: 'no-store'
+    }).then(function (r) { return r.json(); });
+  }
+  function admAlert(box, pesan, jenis) {
+    box.className = 'adm-alert ' + (jenis || 'error') + ' show';
+    box.textContent = pesan;
+  }
+  function admClear(box) { box.className = 'adm-alert ' + (box.id === 'adminLoginAlert' ? 'error' : ''); box.textContent = ''; }
+
+  function bukaAdmin() {
+    adm.overlay.classList.remove('hidden');
+    admClear(adm.loginAlert); admClear(adm.formAlert);
+    if (adminSandi) { muatInfo(); return; }
+    adm.login.classList.remove('hidden');
+    adm.form.classList.add('hidden');
+    setTimeout(function () { adm.sandiInput.focus(); }, 60);
+  }
+  function tutupAdmin() { adm.overlay.classList.add('hidden'); }
+
+  function loginAdmin() {
+    var sandi = adm.sandiInput.value;
+    if (!sandi) { admAlert(adm.loginAlert, 'Masukkan sandi admin.'); return; }
+    adm.loginBtn.disabled = true;
+    adminSandi = sandi;
+    admPost('adminInfo').then(function (res) {
+      adm.loginBtn.disabled = false;
+      if (res && res.status === 'success') {
+        adm.sandiInput.value = '';
+        admClear(adm.loginAlert);
+        adm.login.classList.add('hidden');
+        adm.form.classList.remove('hidden');
+        isiForm(res);
+      } else {
+        adminSandi = '';
+        admAlert(adm.loginAlert, (res && res.message) || 'Sandi admin salah.');
+      }
+    }).catch(function () {
+      adm.loginBtn.disabled = false; adminSandi = '';
+      admAlert(adm.loginAlert, 'Gagal terhubung ke server.');
+    });
+  }
+
+  function muatInfo() {
+    admClear(adm.formAlert);
+    admPost('adminInfo').then(function (res) {
+      if (res && res.status === 'success') isiForm(res);
+      else if (res && res.code === 'AKSES') {
+        adminSandi = '';
+        adm.form.classList.add('hidden'); adm.login.classList.remove('hidden');
+        admAlert(adm.loginAlert, 'Sandi admin tidak valid. Silakan masukkan lagi.');
+      } else admAlert(adm.formAlert, (res && res.message) || 'Gagal memuat pengaturan.');
+    }).catch(function () { admAlert(adm.formAlert, 'Gagal terhubung ke server.'); });
+  }
+
+  function isiForm(res) {
+    var d = res.data || {};
+    adm.batasUsia.value = d.batasUsiaAktif === 'AKTIF' ? 'AKTIF' : 'NONAKTIF';
+    adm.lanjutanWA.value = d.lanjutanWA === 'YA' ? 'YA' : 'TIDAK';
+    adm.linkWA.value = d.linkWA || '';
+    var info = res.info || {};
+    adm.statusInfo.textContent = 'Syarat usia: ' + (d.batasUsiaAktif === 'AKTIF' ? 'AKTIF' : 'NONAKTIF') +
+      ' · Acuan usia saat ini: ' + (info.acuanUsia || '-') + ' (maksimal ' + (info.batasUmur || 22) + ' tahun)' +
+      ' · Lanjutan WA: ' + (d.lanjutanWA === 'YA' ? 'YA' : 'TIDAK') +
+      (d.linkWA ? ' · Link: ' + d.linkWA : '');
+  }
+
+  function simpanAdmin(ev) {
+    if (ev) ev.preventDefault();
+    if (menyimpan) return;
+    menyimpan = true;
+    admClear(adm.formAlert);
+    admPost('adminUpdate', {
+      batasUsiaAktif: adm.batasUsia.value,
+      lanjutanWA: adm.lanjutanWA.value,
+      linkWA: adm.linkWA.value.trim()
+    }).then(function (res) {
+      menyimpan = false;
+      if (res && res.status === 'success') {
+        isiForm(res);
+        admAlert(adm.formAlert, 'Pengaturan berhasil disimpan.', 'success');
+        return;
+      }
+      if (res && res.code === 'AKSES') {
+        adminSandi = '';
+        adm.form.classList.add('hidden'); adm.login.classList.remove('hidden');
+        admAlert(adm.loginAlert, 'Sesi admin berakhir, masukkan sandi lagi.');
+        return;
+      }
+      admAlert(adm.formAlert, (res && res.message) || 'Gagal menyimpan pengaturan.');
+    }).catch(function () {
+      menyimpan = false;
+      admAlert(adm.formAlert, 'Gagal terhubung ke server. Periksa koneksi internet.');
+    });
+  }
+
+  adm.link.addEventListener('click', function (ev) { ev.preventDefault(); bukaAdmin(); });
+  adm.close.addEventListener('click', tutupAdmin);
+  adm.overlay.addEventListener('click', function (ev) { if (ev.target === adm.overlay) tutupAdmin(); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !adm.overlay.classList.contains('hidden')) tutupAdmin();
+  });
+  adm.loginBtn.addEventListener('click', loginAdmin);
+  adm.sandiInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); loginAdmin(); } });
+  adm.form.addEventListener('submit', simpanAdmin);
+  adm.reload.addEventListener('click', muatInfo);
+})();
 </script>
 
 <nav class="bottom-nav"></nav>

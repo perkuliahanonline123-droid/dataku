@@ -108,6 +108,16 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - **Panel admin di halaman**: tautan kecil "Admin" di footer `ujian.html` → masukkan sandi admin `hakim.92` → form untuk mengatur `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `NamaUjian`, `KeteranganAtas`, `LabelJumlahSoal`, `LabelNilaiMaksimal`, plus info status efektif saat ini. Menyimpan memakai `adminUpdate`; membaca pengaturan memakai `adminInfo` (keduanya wajib sandi admin). Setelah panel ditutup, halaman peserta dimuat ulang bila ada perubahan.
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).
 
+## Scan KTP (`scanktp.html`)
+
+- Sumber Apps Script: `gas/scanktp/Code.gs` (deployment `AKfycbwjw…`). Spreadsheet data `1-PbY2CYRBgNWxWppqKXv4R2kBjotc_1c6MfDymn97mI`, folder Drive `1kkwUNiFIUu9tj1QeD-iYFwOToeuzp_S0`.
+- Panel admin di halaman (tautan **Admin** di footer, sandi `hakim.92`):
+  - `BatasUsiaAktif` — `AKTIF` / `NONAKTIF`: bila AKTIF, pemohon wajib **maksimal 22 tahun pada 1 Juli acuan** (scan 1 Agustus 2026 – 30 Juni 2027 → acuan 1 Juli 2027; scan 1 Juli – 31 Desember → acuan 1 Juli tahun berikutnya). Yang melebihi batas ditolak sebelum disimpan ke Drive/Spreadsheet.
+  - `LanjutanWA` — `YA` / `TIDAK`: bila YA dan `LinkWA` terisi, setelah scan berhasil muncul tombol **Gabung Grup WhatsApp**.
+  - `LinkWA` — URL grup WhatsApp (`https://chat.whatsapp.com/...`).
+- Pengaturan tersimpan di sheet **`Pengaturan`** pada spreadsheet (dibuat otomatis; bawaan: `BatasUsiaAktif=AKTIF`, `LanjutanWA=TIDAK`, `LinkWA` kosong). Endpoint: `GET ?action=getInfo`, `POST adminInfo` / `adminUpdate` (wajib sandi admin), `POST scan_and_save`.
+- Sheet data KTP mendapat 2 kolom tambahan: `Usia pada 1 Juli Acuan` dan `Status Usia` (`MEMENUHI` / `TIDAK MEMENUHI` / `TANPA SYARAT`).
+
 ## Catatan keamanan
 
 - Endpoint Apps Script dapat dipanggil siapa pun yang tahu URL-nya. Endpoint yang menulis data (simpan nilai, `scan_and_save`) **belum memiliki autentikasi** dan perlu ditambahkan token sebelum dipakai lebih luas.

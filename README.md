@@ -74,6 +74,12 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 - Admin mengubah `Judul`, `Status` (BUKA/TUTUP), `Mulai`, `Selesai`, `MinimalKata` langsung di sheet `Pengaturan`, atau lewat endpoint `adminUpdate` dengan token/sandi admin (`hakim.92`). `Mulai`/`Selesai` format `YYYY-MM-DD HH:mm` WIB — di luar rentang itu peserta melihat layar tertutup (`Tugas belum dimulai` / `Waktu pengerjaan berakhir`); baris `Deadline` lama otomatis diubah menjadi `Selesai`.
 - **Panel admin riwayat**: tautan kecil "Admin" di footer `insya.html` membuka panel berisi daftar kiriman (nama, NIM, semester, jumlah kata, skor kecurigaan, status tinjau), filter status & pencarian, serta tombol "Lihat Teks" untuk membaca insya lengkap + metrik deteksi. Panel meminta sandi admin yang dicek di server (konstanta `SANDI_ADMIN` di `Code.gs`); sandi tidak ditulis di HTML.
 
+## Menu pintasan (`menu.js`)
+
+- `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`) dan mengisi otomatis `.nav-links` (desktop) serta `.bottom-nav` (HP) dengan daftar halaman: Sertifikat, Hasil Lomba, Ujian, Exam, Pengumuman, INFO SPMB, Insya', Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
+- Kelas `active` ditandai otomatis sesuai nama file halaman yang sedang dibuka. Di HP (≤900px) bottom-nav dapat digeser horizontal; gaya & ikon Font Awesome disuntik otomatis bila belum ada di halaman.
+- Halaman yang sebelumnya tidak punya menu (insya, ujian, scanktp, 404) ditambahi wadah `.nav-links` dan `.bottom-nav`.
+
 ## Penghitung pengunjung
 
 - `pengunjung.js` dipasang di semua halaman (`<script src="/pengunjung.js" defer></script>`) dan menampilkan "👁 N pengunjung" di tengah, pada baris tersendiri di bagian paling bawah footer (halaman tanpa footer: blok kecil di tengah, di akhir konten). Disembunyikan otomatis saat dicetak / disimpan PDF lewat `@media print`.

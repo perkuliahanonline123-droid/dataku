@@ -53,7 +53,9 @@
         /* HEADER */
         .navbar {
             display: flex;
-            justify-content: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px 16px;
             align-items: center;
             padding: 4px 0 14px;
             border-bottom: 1px solid var(--border-subtle);
@@ -477,6 +479,7 @@
         <a href="index.html" class="brand" aria-label="Beranda Dataku">
             <img src="logo.webp" alt="Logo Dataku" width="465" height="330">
         </a>
+        <div class="nav-links" id="navLinks"></div>
     </header>
 
     <main class="card" id="appCard">
@@ -1338,6 +1341,8 @@
     muatInfo();
 })();
 </script>
+        <nav class="bottom-nav"></nav>
+    <script src="/menu.js" defer></script>
     <script src="/pengunjung.js" defer></script>
 </body>
 </html>

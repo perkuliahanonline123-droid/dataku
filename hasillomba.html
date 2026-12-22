@@ -755,7 +755,6 @@
                 .replace(/'/g, '&#39;');
         }
 
-        const PORTAL_API = 'https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec';
         const HASIL_CACHE_KEY = "dataku_hasillomba_cache_v1";
         const HASIL_FILTER_KEY = "dataku_hasillomba_filter_v1";
         const HASIL_VERSION_KEY = "dataku_hasillomba_version_v1";
@@ -843,7 +842,7 @@
             }
         }
 
-        async function fetchDataLomba(paksa, versi) {
+        async function fetchDataLomba(paksa, versi, forceServer) {
             let adaCache = false;
             if (!paksa) {
                 const hasilCache = bacaCacheLomba();
@@ -854,12 +853,16 @@
                 }
             }
             try {
-                const response = await fetch(API_URL, { cache: "no-store" });
+                const url = `${API_URL}?action=ambilHasilLomba&t=${Date.now()}${forceServer ? "&forceRefresh=true" : ""}`;
+                const response = await fetch(url, { cache: "no-store" });
                 const result = await response.json();
 
                 if (result && result.status === "success") {
                     terakhirCekLomba = Date.now();
-                    const versiSimpan = String(versi || localStorage.getItem(HASIL_VERSION_KEY) || "");
+                    if (result.cacheVersion) {
+                        try { localStorage.setItem(HASIL_VERSION_KEY, String(result.cacheVersion)); } catch (e) { }
+                    }
+                    const versiSimpan = String(versi || result.cacheVersion || localStorage.getItem(HASIL_VERSION_KEY) || "");
                     try {
                         localStorage.setItem(HASIL_CACHE_KEY, JSON.stringify({ result: result, tersimpan: Date.now(), version: versiSimpan }));
                     } catch (e) { }
@@ -883,7 +886,7 @@
         async function sinkronLomba(selaluAmbil) {
             const adaCache = !!bacaCacheLomba();
             try {
-                const res = await fetch(`${PORTAL_API}?action=cek_versi_lomba&t=${Date.now()}`, {
+                const res = await fetch(`${API_URL}?action=cek_versi&t=${Date.now()}`, {
                     method: "GET", redirect: "follow", cache: "no-store"
                 });
                 const data = await res.json();
@@ -904,16 +907,8 @@
 
         async function refreshDataSemua() {
             try {
-                const res = await fetch(`${PORTAL_API}?action=cek_versi_lomba&forceRefresh=true&t=${Date.now()}`, {
-                    method: "GET", redirect: "follow", cache: "no-store"
-                });
-                const data = await res.json();
-                if (!data || data.status !== "success" || !data.cacheVersion) {
-                    throw new Error('versi');
-                }
-                const versiBaru = String(data.cacheVersion);
-                localStorage.setItem(HASIL_VERSION_KEY, versiBaru);
-                await fetchDataLomba(true, versiBaru);
+                // forceRefresh=true di server: versi global diperbarui + cache server dibersihkan
+                await fetchDataLomba(true, '', true);
                 return { message: 'Data hasil lomba berhasil diperbarui untuk semua perangkat.' };
             } catch (err) {
                 throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');

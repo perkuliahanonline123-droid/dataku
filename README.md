@@ -36,7 +36,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | `pengumuman.html` | `AKfycbzX…` | `ambilSemuaDataPengumuman` |
 | `sertifikat.html` | `AKfycbzX…` | `ambilDataSertifikat` |
 | `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
-| `hasillomba.html` | `AKfycbwx…` | data hasil lomba |
+| `hasillomba.html` | `AKfycbwx…` (kode di `gas/lomba/Code.gs`) | `ambilHasilLomba`, `cek_versi` |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
 | `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminUpdate`, `adminDaftar`, `adminDetail` |
 
@@ -89,7 +89,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - Sinkronisasi memakai **versi cache global** dari Apps Script (`cek_versi`): versi disimpan bersama cache di perangkat; halaman hanya mengecek versi ringan di latar belakang (saat buka, tab aktif kembali, dan berkala tiap 60 detik). Data lengkap hanya diambil ulang bila versi berubah.
 - **Perubahan Spreadsheet terdeteksi otomatis** (timestamp file Spreadsheet di `gas/portal/Code.gs` & `gas/soal/Code.gs`): saat ada data baru/diedit di Spreadsheet, versi global berubah dan semua perangkat yang membuka halaman otomatis memuat data terbaru. `adminUpdate` juga mereset versi & cache.
 - **Tombol refresh** ada di kiri tombol ☰ (hamburger) di navbar — bentuk & warnanya sama dengan tombol menu (42×42, sudut 12px). Tombol ini memanggil `forceRefresh=true` di server: memperbarui versi global + membersihkan cache server, sehingga perangkat lain ikut memuat data baru saat cek versi berikutnya. Toast singkat muncul di bawah layar.
-- `hasillomba.html` memakai endpoint data lomba eksternal (tidak punya `cek_versi` sendiri). Penanda versi globalnya dititipkan di endpoint portal lewat aksi `cek_versi_lomba` (`forceRefresh=true` untuk tombol refresh) sehingga refresh dari satu perangkat berlaku untuk semua perangkat. Halaman juga menampilkan cache lalu mengecek data terbaru diam-diam saat dibuka/tab aktif (maks. tiap 5 menit) agar perubahan Spreadsheet lomba tetap terbaca.
+- `hasillomba.html` memakai `cek_versi` + `forceRefresh=true` dari backendnya sendiri (`gas/lomba/Code.gs`): cache 1 tahun, versi global berubah otomatis saat Spreadsheet lomba diedit, dan tombol refresh berlaku untuk semua perangkat. Halaman tetap mengecek data terbaru diam-diam saat dibuka/tab aktif (maks. tiap 5 menit).
 - `insya.html` memakai cache info berversi + `cek_versi` dari `gas/insya/Code.gs`; tombol refresh mengirim `forceRefresh=true` (versi global diperbarui + cache server dibersihkan). Draf tulisan tetap aman dan tidak ikut terhapus.
 
 ## Menu pintasan (`menu.js`)
@@ -132,8 +132,8 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - Panel admin di halaman: klik nama **Abdul Hakim, S.H., M.A.** di footer → sandi `hakim.92` → atur **Tanggal Buka** & **Tanggal Tutup** portal ujian (sheet `Admin Aplikasi` di spreadsheet `1850L0U9iiZoXXnVPM_-07uLc-q1rZfBnMBnXTl5E8T0`, sel A2:B2, disimpan sebagai teks tanggal Indonesia mis. `14 Januari 2027`).
 - Aksi POST: `adminInfo` (baca jadwal) & `adminUpdate` (simpan; memvalidasi tanggal, tutup ≥ buka, lalu mereset `GLOBAL_CACHE_VERSION` + menghapus cache agar semua perangkat langsung memakai jadwal baru). Respons sukses berisi `data.buka/tutup` (yyyy-mm-dd) & `bukaTeks/tutupTeks`.
 - `cek_versi` sekarang juga memeriksa timestamp file Spreadsheet (bound + database akademik) sehingga edit manual di Spreadsheet otomatis menaikkan versi global untuk semua perangkat; memerlukan izin Drive saat deploy ulang.
-- `gas/soal/Code.gs` (ikhtibar) dan `gas/insya/Code.gs` (insya) memiliki mekanisme serupa: cache data di server 6 jam + `cek_versi`, `forceRefresh=true` untuk tombol refresh, serta deteksi timestamp Spreadsheet. Endpoint portal juga mendapat aksi `cek_versi_lomba` untuk versi global Hasil Lomba.
-- Setelah memperbarui file `.gs` di repo, **paste ulang ke editor Apps Script masing-masing endpoint lalu Deploy → Manage deployments → Edit → Version: New version → Deploy** (URL tetap sama; izinkan akses Drive bila diminta): `gas/portal/Code.gs`, `gas/soal/Code.gs`, dan `gas/insya/Code.gs`.
+- `gas/soal/Code.gs` (ikhtibar), `gas/insya/Code.gs` (insya), dan `gas/lomba/Code.gs` (Hasil Lomba) memiliki mekanisme serupa: cache data di server 6 jam + `cek_versi`, `forceRefresh=true` untuk tombol refresh, serta deteksi timestamp Spreadsheet.
+- Setelah memperbarui file `.gs` di repo, **paste ulang ke editor Apps Script masing-masing endpoint lalu Deploy → Manage deployments → Edit → Version: New version → Deploy** (URL tetap sama; izinkan akses Drive bila diminta): `gas/portal/Code.gs`, `gas/soal/Code.gs`, `gas/insya/Code.gs`, dan `gas/lomba/Code.gs`.
 
 ## Scan KTP (`scanktp.html`)
 

@@ -20,6 +20,8 @@
  *    POST { action:"kirimPg", nama, semester, tiket, jawaban:{ "<no>":"A" }, meta }
  *    POST { action:"adminUpdate", sandi, status?, mulai?, selesai?, namaUjian?, keteranganAtas?, labelJumlahSoal?, labelNilaiMaksimal? }
  *    POST { action:"adminInfo", sandi }  → pengaturan Admin saat ini (untuk panel admin di halaman)
+ *    POST { action:"adminDaftar", sandi } → daftar riwayat pengerjaan & nilai (read-only)
+ *    POST { action:"adminDetail", sandi, baris } → detail jawaban per soal (read-only)
  *
  *  Catatan: Kunci Jawaban TIDAK pernah dikirim ke browser; penilaian di server.
  * ============================================================
@@ -163,13 +165,16 @@ function doPost(e) {
     try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
     catch (err) { return json_({ status: 'error', message: 'صيغة البيانات غير صحيحة' }); }
 
-    // Pastikan cache data mengikuti perubahan Spreadsheet sebelum aksi POST diproses
-    versiCacheGlobal_(false, true);
     const action = String(body.action || '');
+    // Aksi admin riwayat hanya membaca sheet — jangan sentuh cache/versi agar tidak mengganggu peserta ujian
+    const aksiBacaAdmin = (action === 'adminDaftar' || action === 'adminDetail');
+    if (!aksiBacaAdmin) versiCacheGlobal_(false, true);
     if (action === 'bukaSoal')    return json_(bukaSoal_(body));
     if (action === 'kirimPg')     return json_(prosesKirimPg_(body));
     if (action === 'adminUpdate') return json_(adminUpdate_(body));
     if (action === 'adminInfo')   return json_(adminInfo_(body));
+    if (action === 'adminDaftar') return json_(adminDaftarJawaban_(body));
+    if (action === 'adminDetail') return json_(adminDetailJawaban_(body));
     return json_({ status: 'error', message: 'إجراء غير معروف' });
   } catch (err) {
     const detail = (body && body.debug) ? String(err) : undefined;
@@ -745,6 +750,140 @@ function adminUpdate_(body) {
 /** Trigger (bila dipasang) untuk menginvalidasi cache saat Spreadsheet diedit manual. */
 function onEdit(e) { resetCacheGlobal_(); }
 function onChange(e) { resetCacheGlobal_(); }
+
+/* ============================ ADMIN: RIWAYAT PENGERJAAN (READ-ONLY) ============================ */
+
+function formatWaktuJawaban_(nilai) {
+  if (nilai instanceof Date) return isNaN(nilai.getTime()) ? '' : Utilities.formatDate(nilai, TZ, 'yyyy-MM-dd HH:mm:ss') + ' WIB';
+  const teks = String(nilai === undefined || nilai === null ? '' : nilai).trim();
+  if (teks === '') return '';
+  return /WIB$/.test(teks) ? teks : teks + ' WIB';
+}
+
+function sheetJawabanAdmin_() {
+  try { return ss_().getSheetByName(SHEET_JAWABAN); } catch (e) { return null; }
+}
+
+/** Daftar ringkas semua pengerjaan (tanpa rincian jawaban) untuk panel admin. */
+function adminDaftarJawaban_(body) {
+  if (String((body && body.sandi) || '') !== SANDI_ADMIN) {
+    return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
+  }
+  const shJ = sheetJawabanAdmin_();
+  if (!shJ) return { status: 'success', data: [] };
+  const terakhir = shJ.getLastRow();
+  if (terakhir <= 1) return { status: 'success', data: [] };
+  const n = terakhir - 1;
+  const waktuVals = shJ.getRange(2, 1, n, 1).getValues();
+  const disp = shJ.getRange(2, 2, n, 8).getDisplayValues(); // kolom 2..9
+  const durasiVals = shJ.getRange(2, 12, n, 1).getValues();
+  const data = [];
+  for (let i = 0; i < n; i++) {
+    const d = disp[i];
+    const namaArab = String(d[1] || '').trim();
+    const namaLatin = String(d[2] || '').trim();
+    if (namaArab === '' && namaLatin === '' && String(waktuVals[i][0] || '').trim() === '') continue;
+    data.push({
+      baris: i + 2,
+      waktu: formatWaktuJawaban_(waktuVals[i][0]),
+      semester: String(d[0] || '').trim(),
+      namaArab: namaArab,
+      namaLatin: namaLatin,
+      token: String(d[3] || '').trim(),
+      jumlahBenar: Number(d[4]) || 0,
+      jumlahSoal: Number(d[5]) || 0,
+      nilai: Number(d[6]) || 0,
+      nilaiMaksimal: Number(d[7]) || 0,
+      durasiDetik: Number(durasiVals[i][0]) || 0
+    });
+  }
+  return { status: 'success', data: data };
+}
+
+/** Detail satu baris pengerjaan beserta rincian jawaban per soal. */
+function adminDetailJawaban_(body) {
+  if (String((body && body.sandi) || '') !== SANDI_ADMIN) {
+    return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
+  }
+  const shJ = sheetJawabanAdmin_();
+  if (!shJ) return { status: 'error', message: 'Belum ada jawaban.' };
+  const terakhir = shJ.getLastRow();
+  if (terakhir <= 1) return { status: 'error', message: 'Belum ada jawaban.' };
+  const baris = Number(body && body.baris);
+  if (!(baris >= 2 && baris <= terakhir)) return { status: 'error', message: 'Data tidak ditemukan.' };
+
+  const raw = shJ.getRange(baris, 1, 1, 12).getValues()[0];
+  const disp = shJ.getRange(baris, 1, 1, 12).getDisplayValues()[0];
+
+  let rincian = [];
+  try {
+    const parsed = JSON.parse(String(raw[10] || ''));
+    if (Array.isArray(parsed)) rincian = parsed;
+  } catch (e) { rincian = []; }
+
+  const jawabanPg = String(disp[9] || '').trim();
+  if (!rincian.length && jawabanPg !== '') {
+    rincian = jawabanPg.split(';').map(function (part) {
+      const m = part.trim().match(/^(\d+)\s*=\s*([A-Da-d])$/);
+      return m ? { no: Number(m[1]), pilih: m[2].toUpperCase(), teksPilih: '', kunci: '', benar: null, poin: 0 } : null;
+    }).filter(Boolean);
+  }
+
+  // Lengkapi teks soal & kunci dari sheet Soal (baca langsung, tanpa mengubah apa pun)
+  const petaSoal = {};
+  try {
+    const shS = ss_().getSheetByName(SHEET_SOAL);
+    if (shS && shS.getLastRow() > 1) {
+      const rows = shS.getRange(2, 1, shS.getLastRow() - 1, 9).getValues();
+      rows.forEach(function (r, i) {
+        const pertanyaan = String(r[2] || '').trim();
+        if (pertanyaan === '') return;
+        const no = (r[0] === '' || r[0] === null || r[0] === undefined) ? String(i + 1) : String(r[0]).trim();
+        petaSoal[no] = {
+          teks: String(r[1] || '').trim(),
+          pertanyaan: pertanyaan,
+          opsi: {
+            A: String(r[3] || '').trim(), B: String(r[4] || '').trim(),
+            C: String(r[5] || '').trim(), D: String(r[6] || '').trim()
+          }
+        };
+      });
+    }
+  } catch (e) { /* teks soal opsional */ }
+
+  rincian = rincian.map(function (x) {
+    const no = String(x.no === undefined || x.no === null ? '' : x.no);
+    const s = petaSoal[no] || null;
+    const kunci = String(x.kunci || '').toUpperCase();
+    return {
+      no: x.no,
+      pilih: String(x.pilih || '').toUpperCase(),
+      teksPilih: String(x.teksPilih || (s && x.pilih ? (s.opsi[String(x.pilih).toUpperCase()] || '') : '')),
+      kunci: kunci,
+      teksKunci: (s && kunci && s.opsi[kunci]) ? s.opsi[kunci] : '',
+      benar: x.benar,
+      poin: Number(x.poin) || 0,
+      pertanyaan: s ? s.pertanyaan : '',
+      teks: s ? s.teks : ''
+    };
+  });
+
+  return { status: 'success', data: {
+    baris: baris,
+    waktu: formatWaktuJawaban_(raw[0]),
+    semester: String(disp[1] || '').trim(),
+    namaArab: String(disp[2] || '').trim(),
+    namaLatin: String(disp[3] || '').trim(),
+    token: String(disp[4] || '').trim(),
+    jumlahBenar: Number(disp[5]) || 0,
+    jumlahSoal: Number(disp[6]) || 0,
+    nilai: Number(disp[7]) || 0,
+    nilaiMaksimal: Number(disp[8]) || 0,
+    jawabanPg: jawabanPg,
+    rincian: rincian,
+    durasiDetik: Number(raw[11]) || 0
+  } };
+}
 
 /* ============================ UTILITAS ============================ */
 

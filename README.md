@@ -32,7 +32,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | Halaman | Endpoint (Apps Script) | Action |
 |---|---|---|
 | `spmb.html` | `AKfycbzX…` | `ambilDataSPMB` |
-| `ikhtibar.html` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate`, `adminInfo`, `cek_versi` |
+| `ikhtibar.html` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate`, `adminInfo`, `adminDaftar`, `adminDetail`, `cek_versi` |
 | `pengumuman.html` | `AKfycbzX…` | `ambilSemuaDataPengumuman` |
 | `sertifikat.html` | `AKfycbzX…` | `ambilDataSertifikat` |
 | `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
@@ -123,7 +123,9 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - Layar tertutup menampilkan satu baris keterangan jadwal berbahasa Arab di bawah judul (tanpa bingkai kartu), mis. `يبدأ الاختبار: الثلاثاء، 22 ديسمبر 2026، الساعة 20:00 — وينتهي: الساعة 22:00`; tanggal tidak diulang bila mulai & selesai di hari yang sama.
 - Hero menampilkan badge **Batas: …… WIB** (dari `Selesai`) dan **Sisa …** yang diperbarui tiap detik (dari `selesaiISO`/`selesaiTeks` di `getInfo`, versi singkat `selesaiSingkat` dipakai di HP); di HP keempat badge ditumpuk penuh satu kolom; saat habis langsung tertutup.
 - Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti halaman lain.
-- **Panel admin di halaman**: tautan kecil "Admin" di footer `ikhtibar.html` → masukkan sandi admin `hakim.92` → form untuk mengatur `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `NamaUjian`, `KeteranganAtas`, `LabelJumlahSoal`, `LabelNilaiMaksimal`, plus info status efektif saat ini. Menyimpan memakai `adminUpdate`; membaca pengaturan memakai `adminInfo` (keduanya wajib sandi admin). Setelah panel ditutup, halaman peserta dimuat ulang bila ada perubahan.
+- **Panel admin di halaman**: tautan kecil "Admin" di footer `ikhtibar.html` → masukkan sandi admin `hakim.92` → dua tab:
+  - **Pengaturan Ujian**: form `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `NamaUjian`, `KeteranganAtas`, `LabelJumlahSoal`, `LabelNilaiMaksimal`, plus info status efektif. Menyimpan memakai `adminUpdate`; membaca pengaturan memakai `adminInfo`.
+  - **Riwayat & Nilai**: daftar peserta yang sudah mengirim (nama, semester, waktu, durasi, nilai, jumlah benar), ringkasan total/rata-rata/tertinggi/terendah, pencarian & filter nilai, serta tombol **Lihat Jawaban** untuk detail per soal (pertanyaan, jawaban peserta, kunci, benar/salah, poin). Memakai `adminDaftar` & `adminDetail` yang hanya membaca sheet `Jawaban` (read-only, tanpa mengubah cache/versi sehingga tidak mengganggu peserta yang sedang mengerjakan).
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).
 
 ## Portal Ujian (`ujian.html`)

@@ -443,11 +443,58 @@
             font-family: inherit; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 999px; cursor: pointer;
         }
         .admin-body .alert { margin-top: 12px; font-size: 13.5px; }
+
+        /* Tab & riwayat pengerjaan di panel admin */
+        .adm-tabs { display: flex; gap: 6px; margin: 0 0 16px; padding: 4px; background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 12px; }
+        .adm-tab { flex: 1; appearance: none; border: 0; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 13px; font-weight: 700; padding: 9px 10px; border-radius: 9px; cursor: pointer; line-height: 1.25; }
+        .adm-tab.active { background: #FFF; color: var(--crimson-dark); box-shadow: 0 2px 6px rgba(104,19,26,.10); }
+        .adm-chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .adm-chip { font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--ivory-tint); color: var(--crimson-dark); border: 1px solid var(--border-light); }
+        .adm-chip.green { background: #EAF6EF; color: #155C3C; border-color: #BFE3CF; }
+        .adm-chip.red { background: #FDECEC; color: #8F1D24; border-color: #F3C2C6; }
+        .adm-riwayat-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; justify-content: space-between; }
+        .adm-riwayat-toolbar .left { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1 1 auto; }
+        .adm-riwayat-toolbar input, .adm-riwayat-toolbar select { font-family: inherit; font-size: 13.5px; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border-light); background: #FFFDFB; color: var(--text-dark); outline: none; max-width: 100%; }
+        .adm-riwayat-toolbar input { flex: 1 1 160px; min-width: 0; }
+        .adm-btn-small { appearance: none; border: 1px solid var(--border-light); background: #FFF; color: var(--crimson-dark); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .adm-btn-small:hover { background: var(--ivory-tint); }
+        .adm-muted { color: var(--text-muted); font-size: 13.5px; }
+        .adm-riwayat-list { display: flex; flex-direction: column; gap: 10px; }
+        .adm-sub-item { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: center; border: 1px solid var(--border-light); border-radius: 12px; padding: 12px 14px; background: #FFFDFB; }
+        .adm-sub-name { font-weight: 700; font-size: 14.5px; color: var(--text-dark); }
+        .adm-sub-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.6; }
+        .adm-sub-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .adm-pill { font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+        .adm-pill.green { background: #EAF6EF; color: #155C3C; border: 1px solid #BFE3CF; }
+        .adm-pill.red { background: #FDECEC; color: #8F1D24; border: 1px solid #F3C2C6; }
+        .adm-pill.gold { background: #FFF6E5; color: #8A5A0B; border: 1px solid #F0D9A8; }
+        .adm-detail-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .adm-detail-name { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--crimson-dark); margin: 4px 0; line-height: 1.4; }
+        .adm-detail-meta { font-size: 12.5px; color: var(--text-muted); margin: 0 0 10px; line-height: 1.65; }
+        .adm-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin: 12px 0 16px; }
+        .adm-detail-box { background: var(--ivory-tint); border: 1px solid var(--border-light); border-radius: 12px; padding: 10px 12px; }
+        .adm-detail-box .k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--gold-solid); font-weight: 700; }
+        .adm-detail-box .v { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-top: 3px; word-break: break-word; }
+        .adm-answer-list { display: flex; flex-direction: column; gap: 10px; }
+        .adm-answer-item { border: 1px solid var(--border-light); border-left: 4px solid #BFE3CF; border-radius: 12px; padding: 12px 14px; background: #FFFDFB; }
+        .adm-answer-item.salah { border-left-color: #F3C2C6; }
+        .adm-answer-item.kosong { border-left-color: #E2D8C9; }
+        .adm-answer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+        .adm-answer-no { font-weight: 800; color: var(--crimson-dark); font-size: 13px; }
+        .adm-answer-passage { font-family: 'Amiri', serif; font-size: 16px; line-height: 1.8; color: var(--text-muted); direction: rtl; text-align: right; margin: 0 0 6px; white-space: pre-wrap; }
+        .adm-answer-q { font-family: 'Amiri', serif; font-size: 19px; line-height: 1.8; color: var(--text-dark); direction: rtl; text-align: right; margin: 2px 0 8px; }
+        .adm-answer-row { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+        .adm-answer-row strong { color: var(--text-dark); font-weight: 700; }
+        .adm-answer-row .arab { font-family: 'Amiri', serif; font-size: 16px; direction: rtl; unicode-bidi: plaintext; }
         @media (max-width: 560px) {
             .adm-grid { grid-template-columns: 1fr; gap: 0; }
             .admin-body { padding: 16px 14px 20px; }
             .admin-head { padding: 14px 16px; }
             .admin-head h2 { font-size: 16px; }
+            .adm-sub-item { grid-template-columns: 1fr; }
+            .adm-sub-right { justify-content: flex-start; }
+            .adm-riwayat-toolbar .left { width: 100%; }
+            .adm-tab { font-size: 12.5px; padding: 9px 6px; }
         }
 
         @media print { footer, .footer, .admin-overlay { display: none !important; } }
@@ -602,10 +649,15 @@
         </div>
         <div class="admin-body">
             <div id="adminLogin" class="admin-login">
-                <p>Masukkan sandi admin untuk mengatur buka/tutup, jadwal, judul, dan teks ujian.</p>
+                <p>Masukkan sandi admin untuk mengatur buka/tutup, jadwal, judul, teks ujian, dan melihat riwayat pengerjaan.</p>
                 <input id="adminSandiInput" type="password" autocomplete="off" placeholder="Sandi admin">
                 <div class="alert error" id="adminLoginAlert" role="alert"></div>
                 <button class="primary" id="adminLoginBtn" type="button"><i class="fa-solid fa-lock-open"></i> Buka</button>
+            </div>
+
+            <div id="adminTabs" class="adm-tabs hidden" role="tablist" aria-label="Menu panel admin">
+                <button type="button" class="adm-tab active" id="admTabSetting" role="tab" aria-selected="true"><i class="fa-solid fa-sliders"></i> Pengaturan Ujian</button>
+                <button type="button" class="adm-tab" id="admTabRiwayat" role="tab" aria-selected="false"><i class="fa-solid fa-chart-column"></i> Riwayat &amp; Nilai</button>
             </div>
 
             <form id="adminForm" class="hidden" autocomplete="off">
@@ -658,6 +710,30 @@
                     <button class="primary" id="adminSave" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span id="adminSaveText">Simpan Perubahan</span></button>
                 </div>
             </form>
+
+            <div id="adminRiwayatWrap" class="hidden">
+                <div class="adm-chip-row" id="admRiwayatChips"></div>
+                <div class="adm-riwayat-toolbar">
+                    <div class="left">
+                        <input id="admRiwayatSearch" type="text" placeholder="Cari nama / semester / token…" autocomplete="off">
+                        <select id="admRiwayatFilter" aria-label="Filter nilai">
+                            <option value="">Semua nilai</option>
+                            <option value="tinggi">Nilai ≥ 60%</option>
+                            <option value="rendah">Nilai &lt; 60%</option>
+                        </select>
+                    </div>
+                    <button type="button" class="adm-btn-small" id="admRiwayatReload"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
+                </div>
+                <div class="adm-riwayat-list" id="admRiwayatList"></div>
+                <p class="adm-muted hidden" id="admRiwayatEmpty">Belum ada peserta yang mengirim jawaban.</p>
+            </div>
+
+            <div id="adminDetailWrap" class="hidden">
+                <div class="adm-detail-bar">
+                    <button type="button" class="adm-btn-small" id="admDetailBack"><i class="fa-solid fa-arrow-left"></i> Kembali ke daftar</button>
+                </div>
+                <div id="admDetail"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -1603,17 +1679,23 @@
 
     // ====== PANEL ADMIN (sandi hakim.92) ======
     const adm = {
-        overlay: $('adminOverlay'), link: $('adminLink'), close: $('adminClose'),
+        overlay: $('adminOverlay'), link: $('adminLink'), close: $('adminClose'), title: $('adminTitle'),
         login: $('adminLogin'), sandiInput: $('adminSandiInput'), loginBtn: $('adminLoginBtn'), loginAlert: $('adminLoginAlert'),
+        tabs: $('adminTabs'), tabSetting: $('admTabSetting'), tabRiwayat: $('admTabRiwayat'),
         form: $('adminForm'), statusInfo: $('adminStatusInfo'),
         status: $('admStatus'), mulai: $('admMulai'), selesai: $('admSelesai'),
         namaUjian: $('admNamaUjian'), keteranganAtas: $('admKeteranganAtas'),
         labelJumlah: $('admLabelJumlah'), labelMaks: $('admLabelMaks'),
-        formAlert: $('adminFormAlert'), save: $('adminSave'), saveText: $('adminSaveText')
+        formAlert: $('adminFormAlert'), save: $('adminSave'), saveText: $('adminSaveText'),
+        riwayatWrap: $('adminRiwayatWrap'), riwayatChips: $('admRiwayatChips'),
+        riwayatSearch: $('admRiwayatSearch'), riwayatFilter: $('admRiwayatFilter'),
+        riwayatList: $('admRiwayatList'), riwayatEmpty: $('admRiwayatEmpty'), riwayatReload: $('admRiwayatReload'),
+        detailWrap: $('adminDetailWrap'), detail: $('admDetail'), detailBack: $('admDetailBack')
     };
     let adminSandi = '';
     let adminMenyimpan = false;
     let adminAdaPerubahan = false;
+    let adminRiwayat = [];
 
     function adminPost(action, extra) {
         const payload = Object.assign({ action: action, sandi: adminSandi }, extra || {});
@@ -1641,15 +1723,33 @@
         return String(nilai || '').replace('T', ' ').trim();
     }
 
+    function tampilTabSetting() {
+        adm.tabSetting.classList.add('active');
+        adm.tabSetting.setAttribute('aria-selected', 'true');
+        adm.tabRiwayat.classList.remove('active');
+        adm.tabRiwayat.setAttribute('aria-selected', 'false');
+        adm.form.classList.remove('hidden');
+        adm.riwayatWrap.classList.add('hidden');
+        adm.detailWrap.classList.add('hidden');
+        adm.title.textContent = 'Panel Admin — Pengaturan Ujian';
+    }
+
     function bukaAdmin() {
         adm.overlay.classList.remove('hidden');
         admSembunyiAlert(adm.loginAlert);
         admSembunyiAlert(adm.formAlert);
         if (adminSandi) {
+            adm.login.classList.add('hidden');
+            adm.tabs.classList.remove('hidden');
+            tampilTabSetting();
             adminMuatInfo();
         } else {
             adm.login.classList.remove('hidden');
+            adm.tabs.classList.add('hidden');
             adm.form.classList.add('hidden');
+            adm.riwayatWrap.classList.add('hidden');
+            adm.detailWrap.classList.add('hidden');
+            adm.title.textContent = 'Panel Admin — Pengaturan Ujian';
             setTimeout(function () { adm.sandiInput.focus(); }, 60);
         }
     }
@@ -1673,7 +1773,8 @@
                 adm.sandiInput.value = '';
                 admSembunyiAlert(adm.loginAlert);
                 adm.login.classList.add('hidden');
-                adm.form.classList.remove('hidden');
+                adm.tabs.classList.remove('hidden');
+                tampilTabSetting();
                 isiFormAdmin(res);
             } else {
                 adminSandi = '';
@@ -1692,13 +1793,213 @@
                 isiFormAdmin(res);
             } else if (res && res.code === 'AKSES') {
                 adminSandi = '';
+                adm.tabs.classList.add('hidden');
                 adm.form.classList.add('hidden');
+                adm.riwayatWrap.classList.add('hidden');
+                adm.detailWrap.classList.add('hidden');
                 adm.login.classList.remove('hidden');
                 admAlert(adm.loginAlert, 'Sandi admin tidak valid. Silakan masukkan lagi.');
             } else {
                 admAlert(adm.formAlert, (res && res.message) || 'Gagal memuat pengaturan.');
             }
         }).catch(function () { admAlert(adm.formAlert, 'Gagal terhubung ke server.'); });
+    }
+
+    // ====== RIWAYAT PENGERJAAN & NILAI (ADMIN) ======
+    function formatWaktuAdmin(nilai) {
+        if (!nilai) return '-';
+        const teks = String(nilai).trim();
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(teks)) return /WIB$/.test(teks) ? teks : teks + ' WIB';
+        const d = new Date(teks);
+        if (isNaN(d.getTime())) return teks;
+        try {
+            const f = new Intl.DateTimeFormat('sv-SE', {
+                timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            }).format(d);
+            return f + ' WIB';
+        } catch (e) { return teks; }
+    }
+
+    function formatDurasiAdmin(detik) {
+        const total = Math.max(0, Math.round(Number(detik) || 0));
+        const menit = Math.floor(total / 60);
+        const sisa = total % 60;
+        if (menit > 0) return menit + ' menit ' + sisa + ' detik';
+        return sisa + ' detik';
+    }
+
+    function persenNilaiAdmin(d) {
+        const maks = Number(d && d.nilaiMaksimal) || 0;
+        return maks > 0 ? ((Number(d.nilai) || 0) / maks) * 100 : 0;
+    }
+
+    function tampilRiwayatList() {
+        adm.form.classList.add('hidden');
+        adm.detailWrap.classList.add('hidden');
+        adm.riwayatWrap.classList.remove('hidden');
+        adm.tabSetting.classList.remove('active');
+        adm.tabSetting.setAttribute('aria-selected', 'false');
+        adm.tabRiwayat.classList.add('active');
+        adm.tabRiwayat.setAttribute('aria-selected', 'true');
+        adm.title.textContent = 'Panel Admin — Riwayat & Nilai';
+    }
+
+    function bukaTabRiwayat() {
+        tampilRiwayatList();
+        muatRiwayatAdmin();
+    }
+
+    function muatRiwayatAdmin() {
+        adm.riwayatEmpty.classList.add('hidden');
+        adm.riwayatList.innerHTML = '<p class="adm-muted">Memuat data…</p>';
+        adminPost('adminDaftar').then(function (res) {
+            if (res && res.status === 'success') {
+                adminRiwayat = res.data || [];
+                renderRiwayatAdmin();
+            } else if (res && res.code === 'AKSES') {
+                adminSandi = '';
+                adm.tabs.classList.add('hidden');
+                adm.form.classList.add('hidden');
+                adm.riwayatWrap.classList.add('hidden');
+                adm.detailWrap.classList.add('hidden');
+                adm.login.classList.remove('hidden');
+                admAlert(adm.loginAlert, 'Sesi admin berakhir, masukkan sandi lagi.');
+            } else {
+                adm.riwayatList.innerHTML = '';
+                adm.riwayatEmpty.textContent = (res && res.message) || 'Gagal memuat riwayat.';
+                adm.riwayatEmpty.classList.remove('hidden');
+            }
+        }).catch(function () {
+            adm.riwayatList.innerHTML = '';
+            adm.riwayatEmpty.textContent = 'Gagal terhubung ke server. Periksa koneksi internet.';
+            adm.riwayatEmpty.classList.remove('hidden');
+        });
+    }
+
+    function renderRiwayatAdmin() {
+        const q = (adm.riwayatSearch.value || '').toLowerCase().trim();
+        const f = adm.riwayatFilter.value || '';
+        const total = adminRiwayat.length;
+        let jumlah = 0, tertinggi = -Infinity, terendah = Infinity;
+        adminRiwayat.forEach(function (d) {
+            const n = Number(d.nilai) || 0;
+            jumlah += n;
+            if (n > tertinggi) tertinggi = n;
+            if (n < terendah) terendah = n;
+        });
+        adm.riwayatChips.innerHTML =
+            '<span class="adm-chip">Total: ' + total + ' peserta</span>' +
+            (total ? '<span class="adm-chip green">Rata-rata: ' + (jumlah / total).toFixed(1) + '</span>' +
+                '<span class="adm-chip">Tertinggi: ' + tertinggi + '</span>' +
+                '<span class="adm-chip">Terendah: ' + terendah + '</span>' : '');
+
+        const rows = adminRiwayat.filter(function (d) {
+            const persen = persenNilaiAdmin(d);
+            if (f === 'tinggi' && persen < 60) return false;
+            if (f === 'rendah' && persen >= 60) return false;
+            if (!q) return true;
+            return [d.namaArab, d.namaLatin, d.semester, d.token, d.waktu].join(' ').toLowerCase().indexOf(q) >= 0;
+        }).slice().sort(function (a, b) {
+            return (Number(b.baris) || 0) - (Number(a.baris) || 0);
+        });
+
+        adm.riwayatEmpty.classList.toggle('hidden', rows.length > 0);
+        adm.riwayatEmpty.textContent = total ? 'Tidak ada data yang cocok dengan pencarian/filter.' : 'Belum ada peserta yang mengirim jawaban.';
+        adm.riwayatList.innerHTML = rows.map(function (d) {
+            const namaUtama = d.namaArab || d.namaLatin || '-';
+            const persen = persenNilaiAdmin(d);
+            const kelas = persen >= 60 ? 'green' : 'red';
+            return '<div class="adm-sub-item">' +
+                '<div>' +
+                    '<div class="adm-sub-name" dir="auto">' + esc(namaUtama) + '</div>' +
+                    '<div class="adm-sub-meta">' +
+                        (d.namaLatin && d.namaLatin !== d.namaArab ? esc(d.namaLatin) + ' · ' : '') +
+                        'Semester: ' + esc(d.semester || '-') +
+                        ' · ' + esc(formatWaktuAdmin(d.waktu)) +
+                        ' · Durasi: ' + esc(formatDurasiAdmin(d.durasiDetik)) +
+                    '</div>' +
+                '</div>' +
+                '<div class="adm-sub-right">' +
+                    '<span class="adm-pill ' + kelas + '">Nilai ' + esc(d.nilai) + ' / ' + esc(d.nilaiMaksimal) + '</span>' +
+                    '<span class="adm-pill gold">Benar ' + esc(d.jumlahBenar) + ' / ' + esc(d.jumlahSoal) + '</span>' +
+                    '<button type="button" class="adm-btn-small" data-baris="' + esc(d.baris) + '">' +
+                        '<i class="fa-solid fa-list-check"></i> Lihat Jawaban</button>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    function kotakDetailAdmin(k, v) {
+        return '<div class="adm-detail-box"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
+    }
+
+    function bukaDetailAdmin(baris) {
+        adm.riwayatWrap.classList.add('hidden');
+        adm.detailWrap.classList.remove('hidden');
+        adm.detail.innerHTML = '<p class="adm-muted">Memuat…</p>';
+        adminPost('adminDetail', { baris: baris }).then(function (res) {
+            if (!res || res.status !== 'success') {
+                adm.detail.innerHTML = '<p class="adm-muted">' + esc((res && res.message) || 'Gagal memuat detail.') + '</p>';
+                return;
+            }
+            renderDetailAdmin(res.data || {});
+        }).catch(function () {
+            adm.detail.innerHTML = '<p class="adm-muted">Gagal terhubung ke server.</p>';
+        });
+    }
+
+    function renderDetailAdmin(d) {
+        const nama = d.namaArab || d.namaLatin || '-';
+        const persen = d.nilaiMaksimal > 0 ? ((Number(d.nilai) || 0) / Number(d.nilaiMaksimal)) * 100 : 0;
+        let html = '<h3 class="adm-detail-name" dir="auto">' + esc(nama) + '</h3>' +
+            '<p class="adm-detail-meta">' +
+                (d.namaLatin && d.namaLatin !== d.namaArab ? 'Nama Latin: ' + esc(d.namaLatin) + ' · ' : '') +
+                'Semester: ' + esc(d.semester || '-') +
+                ' · Dikirim: ' + esc(formatWaktuAdmin(d.waktu)) +
+                (d.token ? ' · Token: ' + esc(d.token) : '') +
+            '</p>' +
+            '<div class="adm-detail-grid">' +
+                kotakDetailAdmin('Nilai', d.nilai + ' / ' + d.nilaiMaksimal) +
+                kotakDetailAdmin('Jawaban Benar', d.jumlahBenar + ' / ' + d.jumlahSoal) +
+                kotakDetailAdmin('Persentase', persen.toFixed(1) + '%') +
+                kotakDetailAdmin('Durasi', formatDurasiAdmin(d.durasiDetik)) +
+            '</div>';
+
+        const rincian = Array.isArray(d.rincian) ? d.rincian : [];
+        if (!rincian.length) {
+            html += '<p class="adm-muted">Rincian jawaban tidak tersedia untuk data ini.</p>';
+        } else {
+            let passageSebelumnya = '';
+            html += '<div class="adm-answer-list">';
+            rincian.forEach(function (x) {
+                const teks = String(x.teks || '').trim();
+                const passageHtml = (teks && teks !== passageSebelumnya)
+                    ? '<div class="adm-answer-passage" lang="ar" dir="rtl">' + esc(teks) + '</div>' : '';
+                if (teks) passageSebelumnya = teks;
+                const statusKelas = x.benar === true ? 'benar' : (x.pilih ? 'salah' : 'kosong');
+                const pillKelas = x.benar === true ? 'green' : (x.pilih ? 'red' : 'gold');
+                const statusTeks = x.benar === true ? 'Benar' : (x.pilih ? 'Salah' : 'Tidak dijawab');
+                html += '<div class="adm-answer-item ' + statusKelas + '">' +
+                    '<div class="adm-answer-head">' +
+                        '<span class="adm-answer-no">Soal ' + esc(x.no) + '</span>' +
+                        '<span class="adm-pill ' + pillKelas + '">' + statusTeks + (x.poin ? ' · ' + esc(x.poin) + ' poin' : '') + '</span>' +
+                    '</div>' +
+                    passageHtml +
+                    (x.pertanyaan ? '<div class="adm-answer-q" lang="ar" dir="rtl">' + esc(x.pertanyaan) + '</div>' : '') +
+                    '<div class="adm-answer-row">' +
+                        '<span>Jawaban peserta: <strong>' + esc(x.pilih || '-') + '</strong>' +
+                            (x.teksPilih ? ' <span class="arab" lang="ar" dir="rtl">' + esc(x.teksPilih) + '</span>' : '') +
+                        '</span>' +
+                        (x.kunci ? '<span>Kunci: <strong>' + esc(x.kunci) + '</strong>' +
+                            (x.teksKunci ? ' <span class="arab" lang="ar" dir="rtl">' + esc(x.teksKunci) + '</span>' : '') +
+                        '</span>' : '') +
+                    '</div>' +
+                '</div>';
+            });
+            html += '</div>';
+        }
+        adm.detail.innerHTML = html;
     }
 
     function isiFormAdmin(res) {
@@ -1773,6 +2074,21 @@
     adm.loginBtn.addEventListener('click', adminLogin);
     adm.sandiInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); adminLogin(); } });
     adm.form.addEventListener('submit', simpanAdmin);
+
+    adm.tabSetting.addEventListener('click', tampilTabSetting);
+    adm.tabRiwayat.addEventListener('click', bukaTabRiwayat);
+    adm.riwayatSearch.addEventListener('input', renderRiwayatAdmin);
+    adm.riwayatFilter.addEventListener('change', renderRiwayatAdmin);
+    adm.riwayatReload.addEventListener('click', muatRiwayatAdmin);
+    adm.riwayatList.addEventListener('click', function (ev) {
+        const btn = ev.target.closest ? ev.target.closest('button[data-baris]') : null;
+        if (!btn) return;
+        bukaDetailAdmin(Number(btn.getAttribute('data-baris')));
+    });
+    adm.detailBack.addEventListener('click', function () {
+        adm.detailWrap.classList.add('hidden');
+        adm.riwayatWrap.classList.remove('hidden');
+    });
 
     muatAwal();
 })();

@@ -166,6 +166,15 @@
       color: #8F1D24;
       border: 1px solid #F3C2C6;
     }
+    .status-usia {
+      display: block;
+      background: #FDECEC;
+      color: #9B1C24;
+      border: 1px solid #F3C2C6;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
     .form-group { margin-bottom: 12px; }
     label {
       display: block;
@@ -520,17 +529,17 @@
         tampilkanLanjutanWA(result.lanjutan, result.usia);
       } else {
         sembunyiLanjutanWA();
-        let pesan = result.message || 'Gagal membaca KTP. Silakan coba lagi.';
-        // Pesan penolakan usia selalu diringkas: "Usia saat ini X tahun."
         if (result.code === 'USIA') {
-          if (result.usia && result.usia.umurSaatIni !== null && result.usia.umurSaatIni !== undefined) {
-            pesan = 'Usia saat ini ' + result.usia.umurSaatIni + ' tahun.';
-          } else {
-            const m = String(pesan).match(/Usia saat ini\s+(\d+)\s+tahun/i);
-            pesan = m ? ('Usia saat ini ' + m[1] + ' tahun.') : pesan;
+          let umur = (result.usia && result.usia.umurSaatIni !== null && result.usia.umurSaatIni !== undefined)
+            ? result.usia.umurSaatIni : null;
+          if (umur === null) {
+            const m = String(result.message || '').match(/Usia saat ini\s+(\d+)\s+tahun/i);
+            if (m) umur = m[1];
           }
+          setStatus('usia', '❌ Usia saat ini ' + umur + ' tahun');
+        } else {
+          setStatus('error', '❌ ' + (result.message || 'Gagal membaca KTP. Silakan coba lagi.'));
         }
-        setStatus('error', '❌ ' + pesan);
       }
     } catch (err) {
       setStatus('error', '❌ Terjadi kesalahan saat memproses KTP. Silakan coba lagi.');

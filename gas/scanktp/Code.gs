@@ -419,7 +419,7 @@ function periksaBatasUsia_(tanggalLahirTeks) {
       umurSaatIni: umurSaatIni,
       umurAcuan: umurAcuan,
       umurTeks: umurSaatIni + ' tahun',
-      pesan: 'Usia saat ini ' + umurSaatIni + ' tahun.'
+      pesan: 'Usia saat ini ' + umurSaatIni + ' tahun'
     };
   }
   return {

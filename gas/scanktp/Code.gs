@@ -259,11 +259,12 @@ function prosesScanDanSimpan_(payload) {
   //    Baik yang memenuhi maupun tidak memenuhi tetap disimpan — ke sheet berbeda.
   const pengaturan = bacaPengaturanScan_();
   const infoUsia = periksaBatasUsia_(dataKTP.tanggal_lahir);
-  const lolos = pengaturan.batasUsiaAktif ? !!infoUsia.lolos : true;
-  const statusUsia = pengaturan.batasUsiaAktif
-    ? (lolos ? 'MEMENUHI' : 'TIDAK MEMENUHI')
-    : 'TANPA SYARAT';
-  const namaSheet = lolos ? SHEET_DATA_MEMENUHI : SHEET_DATA_TIDAK;
+  // Kategori usia selalu dihitung: > 22 tahun pada 1 Juli acuan = "Tidak Memenuhi",
+  // baik syarat usia AKTIF maupun NONAKTIF (hanya saja saat NONAKTIF tidak ditolak).
+  const lebih22 = !infoUsia.lolos;
+  const ditolak = pengaturan.batasUsiaAktif && lebih22;
+  const statusUsia = lebih22 ? 'TIDAK MEMENUHI' : (pengaturan.batasUsiaAktif ? 'MEMENUHI' : 'TANPA SYARAT');
+  const namaSheet = lebih22 ? SHEET_DATA_TIDAK : SHEET_DATA_MEMENUHI;
 
   // 3. Simpan foto KTP ke Google Drive (keduanya, baik lolos maupun tidak)
   const folder = DriveApp.getFolderById(FOLDER_KTP_ID);
@@ -301,8 +302,8 @@ function prosesScanDanSimpan_(payload) {
     statusUsia
   ]);
 
-  // 5. Bila tidak memenuhi syarat usia: data sudah tersimpan, tetapi kembalikan status error
-  if (!lolos) {
+  // 5. Bila syarat usia AKTIF dan tidak memenuhi: data sudah tersimpan, kembalikan status error
+  if (ditolak) {
     return {
       status: 'error',
       code: 'USIA',

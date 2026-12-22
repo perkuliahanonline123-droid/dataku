@@ -122,8 +122,8 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
   - Kotak hasil di halaman bertema hijau: selalu menampilkan `Usia saat ini X tahun Y bulan Z hari`; tombol **Gabung Grup WA** (logo WhatsApp) hanya muncul bila `LanjutanWA=YA` dan link untuk jenis kelamin tsb terisi (jadi saat `BatasUsiaAktif=NONAKTIF` usianya tetap tampil hijau tanpa tombol WA bila lanjutan nonaktif). Pesan penolakan usia diringkas menjadi `❌ Usia saat ini X tahun Y bulan Z hari` (tanpa titik).
 - Pengaturan tersimpan di sheet **`Pengaturan`** pada spreadsheet (dibuat otomatis; bawaan: `BatasUsiaAktif=AKTIF`, `LanjutanWA=TIDAK`, `LinkWALakiLaki`/`LinkWAPerempuan` kosong). Endpoint: `GET ?action=getInfo`, `POST adminInfo` / `adminUpdate` (wajib sandi admin), `POST scan_and_save`.
 - Data **selalu disimpan** (foto ke Drive + baris ke Spreadsheet), baik yang memenuhi syarat usia maupun tidak:
-  - memenuhi syarat / `BatasUsiaAktif=NONAKTIF` → sheet **`Data KTP Memenuhi`**
-  - tidak memenuhi syarat usia → sheet **`Data KTP Tidak Memenuhi`** (respons ke halaman tetap `status: error, code: USIA` agar peserta melihat pesan penolakan, dengan `tersimpan: true`)
+  - usia ≤ 22 tahun pada 1 Juli acuan → sheet **`Data KTP Memenuhi`**
+  - usia > 22 tahun pada 1 Juli acuan → sheet **`Data KTP Tidak Memenuhi`** — berlaku baik saat `BatasUsiaAktif=AKTIF` maupun `NONAKTIF` (saat NONAKTIF tetap diterima di halaman, tidak ditolak; saat AKTIF respons `status: error, code: USIA` dengan `tersimpan: true`)
   - kedua sheet dibuat otomatis dengan header 18 kolom, termasuk `Usia Saat Ini` dan `Status Usia` (`MEMENUHI` / `TIDAK MEMENUHI` / `TANPA SYARAT`).
 
 ## Catatan keamanan

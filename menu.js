@@ -41,23 +41,28 @@
             '.nav-links a:hover,.nav-links a.active{color:#68131A;font-weight:700;}',
             /* menu bawah lama tidak dipakai lagi */
             '.bottom-nav{display:none !important;}',
-            /* Tombol hamburger pojok kiri atas (hanya HP) */
-            '.dataku-menu-btn{display:none;position:fixed;top:10px;left:10px;z-index:10002;width:44px;height:44px;border-radius:12px;border:1px solid #E2D8C9;background:#FFFFFF;color:#68131A;font-size:18px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(104,19,26,.16);direction:ltr;-webkit-tap-highlight-color:transparent;}',
+            /* Tombol garis tiga: di navbar kanan (menyesuaikan logo), hanya HP */
+            '.dataku-menu-btn{display:none;width:42px;height:42px;border-radius:12px;border:1px solid #E2D8C9;background:#FFFFFF;color:#68131A;font-size:17px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(104,19,26,.12);margin-left:auto;flex:0 0 auto;direction:ltr;-webkit-tap-highlight-color:transparent;}',
             '.dataku-menu-btn:active{background:#F8F4EE;}',
-            /* Backdrop & panel drawer */
+            /* Halaman tanpa navbar: tombol melayang di pojok kanan atas */
+            '.dataku-menu-floating{position:fixed;top:14px;right:14px;z-index:10002;}',
+            /* Backdrop & panel drawer dari kanan */
             '.dataku-menu-backdrop{position:fixed;inset:0;z-index:10000;background:rgba(30,26,26,.48);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;direction:ltr;}',
             '.dataku-menu-backdrop.open{opacity:1;visibility:visible;}',
-            '.dataku-menu-panel{position:fixed;top:0;left:0;bottom:0;z-index:10001;width:280px;max-width:82vw;background:#FFFDFB;border-right:1px solid #E2D8C9;box-shadow:8px 0 30px rgba(30,26,26,.2);padding:66px 12px 24px;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease;direction:ltr;}',
+            '.dataku-menu-panel{position:fixed;top:0;right:0;bottom:0;z-index:10001;width:280px;max-width:82vw;background:#FFFDFB;border-left:1px solid #E2D8C9;box-shadow:-8px 0 30px rgba(30,26,26,.2);padding:14px 12px 24px;overflow-y:auto;transform:translateX(105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease;direction:ltr;}',
             '.dataku-menu-panel.open{transform:translateX(0);visibility:visible;}',
+            '.dataku-menu-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px;margin-bottom:8px;border-bottom:1px solid #E8DFD3;}',
+            '.dataku-menu-head span{font-family:"Playfair Display","Inter",serif;font-weight:700;font-size:16px;color:#68131A;letter-spacing:.3px;}',
+            '.dataku-menu-close{width:34px;height:34px;border-radius:50%;border:1px solid #E2D8C9;background:#FFFFFF;color:#68131A;font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}',
+            '.dataku-menu-close:active{background:#F8F4EE;}',
             '.dataku-menu-panel a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;text-decoration:none;color:#1E1A1A;font-family:"Inter",sans-serif;font-size:14px;font-weight:600;letter-spacing:.2px;transition:background .15s ease,color .15s ease;}',
             '.dataku-menu-panel a i{width:20px;text-align:center;color:#9A6B21;font-size:15px;}',
             '.dataku-menu-panel a:hover,.dataku-menu-panel a:active{background:#F8F4EE;}',
             '.dataku-menu-panel a.active{background:#F3ECE2;color:#68131A;font-weight:800;}',
             '.dataku-menu-panel a.active i{color:#68131A;}',
             '@media screen and (max-width:1100px){',
-            '  body{padding-top:54px !important;padding-bottom:0 !important;}',
             '  .nav-links{display:none !important;}',
-            '  .dataku-menu-btn{display:flex;}',
+            '  .dataku-menu-btn{display:inline-flex;}',
             '}',
             '@media print{.dataku-menu-btn,.dataku-menu-panel,.dataku-menu-backdrop,.nav-links{display:none !important;}}'
         ].join('\n');
@@ -86,6 +91,15 @@
         btn.setAttribute('aria-controls', 'datakuMenuPanel');
         btn.innerHTML = '<i class="fa-solid fa-bars"></i>';
 
+        // Tempatkan di kanan dalam navbar (sejajar logo); bila tak ada navbar → pojok kanan atas layar
+        var navbar = document.querySelector('.navbar');
+        if (navbar) {
+            navbar.appendChild(btn);
+        } else {
+            btn.classList.add('dataku-menu-floating');
+            document.body.appendChild(btn);
+        }
+
         var backdrop = document.createElement('div');
         backdrop.id = 'datakuMenuBackdrop';
         backdrop.className = 'dataku-menu-backdrop';
@@ -94,15 +108,17 @@
         panel.id = 'datakuMenuPanel';
         panel.className = 'dataku-menu-panel';
         panel.setAttribute('aria-label', 'Menu pintasan');
-        panel.innerHTML = MENU.map(function (m) {
-            var aktif = m.file === halaman ? ' active' : '';
-            return '<a href="' + m.file + '" class="' + aktif.trim() + '">' +
-                '<i class="' + m.icon + '"></i><span>' + m.label + '</span></a>';
-        }).join('');
+        panel.innerHTML =
+            '<div class="dataku-menu-head"><span>Menu</span>' +
+            '<button type="button" class="dataku-menu-close" id="datakuMenuClose" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button></div>' +
+            MENU.map(function (m) {
+                var aktif = m.file === halaman ? ' active' : '';
+                return '<a href="' + m.file + '" class="' + aktif.trim() + '">' +
+                    '<i class="' + m.icon + '"></i><span>' + m.label + '</span></a>';
+            }).join('');
 
         document.body.appendChild(backdrop);
         document.body.appendChild(panel);
-        document.body.appendChild(btn);
 
         function setBuka(buka) {
             panel.classList.toggle('open', buka);
@@ -116,6 +132,7 @@
         btn.addEventListener('click', function () {
             setBuka(!panel.classList.contains('open'));
         });
+        document.getElementById('datakuMenuClose').addEventListener('click', function () { setBuka(false); });
         backdrop.addEventListener('click', function () { setBuka(false); });
         panel.addEventListener('click', function (ev) {
             if (ev.target.closest && ev.target.closest('a')) setBuka(false);

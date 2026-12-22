@@ -78,7 +78,7 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 
 - `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`) dan mengisi otomatis `.nav-links` (desktop) dengan daftar halaman: Sertifikat, Hasil Lomba, Ujian, Exam, Pengumuman, INFO SPMB, Insya', Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
 - Kelas `active` ditandai otomatis sesuai nama file halaman yang sedang dibuka.
-- **Di HP (≤1100px)**: menu bawah lama tidak dipakai lagi; diganti tombol **garis tiga (hamburger)** di pojok kiri atas (fixed). Menu drawar dari kiri tersembunyi secara default dan hanya muncul saat tombol diklik; menutup lewat tombol ×, klik backdrop, Esc, atau memilih tautan. `menu.js` membuat tombol, panel, backdrop, gaya, dan ikon Font Awesome otomatis.
+- **Di HP (≤1100px)**: menu bawah lama tidak dipakai lagi; diganti tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar). Menu drawar dari kanan tersembunyi secara default dan hanya muncul saat tombol diklik; menutup lewat tombol × di panel, klik backdrop, Esc, atau memilih tautan. `menu.js` membuat tombol, panel, backdrop, gaya, dan ikon Font Awesome otomatis.
 - Halaman yang sebelumnya tidak punya menu (insya, ujian, scanktp, 404) ditambahi wadah `.nav-links` (desktop).
 
 ## Penghitung pengunjung

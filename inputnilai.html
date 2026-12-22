@@ -254,9 +254,6 @@
                 <a href="pengumuman.html">Pengumuman</a>
                 <a href="spmb.html">Info SPMB</a>
             </div>
-            <button type="button" id="btnRefreshCache" onclick="refreshServerCache()" class="btn-refresh-server" title="Perbarui Data dari Server">
-                <i id="iconRefresh" class="fa-solid fa-arrows-rotate"></i><span>REFRESH DATA</span>
-            </button>
         </div>
 
         <main class="flex-1 w-full max-w-5xl mx-auto">
@@ -645,9 +642,7 @@
                     appData = JSON.parse(cachedStr);
                     populateDosenDropdown(false);
                     pulihkanDraftNilai();
-                    fetch(`${SCRIPT_URL}?action=version&t=${now}`).then(r => r.json()).then(verInfo => {
-                        if (verInfo.cacheVersion && (!appData.cacheVersion || verInfo.cacheVersion !== appData.cacheVersion)) fetchPortalDataFromServer(false);
-                    }).catch(() => {});
+                    cekVersiPortalNilai();
                     return;
                 } catch (e) { localStorage.removeItem(LOCAL_CACHE_KEY); }
             }
@@ -657,16 +652,35 @@
             }
         });
 
+        function cekVersiPortalNilai() {
+            if (!appData) return;
+            fetch(`${SCRIPT_URL}?action=version&t=${Date.now()}`)
+                .then(r => r.json())
+                .then(verInfo => {
+                    if (verInfo && verInfo.cacheVersion && (!appData.cacheVersion || verInfo.cacheVersion !== appData.cacheVersion)) {
+                        return fetchPortalDataFromServer(false);
+                    }
+                    return null;
+                })
+                .catch(() => {});
+        }
+
         async function refreshServerCache() {
-            const btn = document.getElementById('btnRefreshCache');
-            const icon = document.getElementById('iconRefresh');
-            btn.disabled = true; icon.classList.add('fa-spin');
             try {
                 await fetchPortalDataFromServer(true);
-                showWaNotification("Cache Diperbarui!", "Data terbaru dari server telah disinkronkan.");
-            } catch (err) { showWaNotification("Gagal Refresh", "Tidak dapat menghubungi server.", true); } 
-            finally { btn.disabled = false; icon.classList.remove('fa-spin'); }
+                return { message: 'Data portal nilai berhasil diperbarui untuk semua perangkat.' };
+            } catch (err) {
+                throw new Error('Tidak dapat menghubungi server. Periksa koneksi internet Anda.');
+            }
         }
+        window.datakuRefreshAll = refreshServerCache;
+
+        setInterval(function () {
+            if (document.visibilityState === 'visible' && appData) cekVersiPortalNilai();
+        }, 60000);
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' && appData) cekVersiPortalNilai();
+        });
 
         function createCourseCardElement(c, displayIndex) {
             const isPba = String(c.prodi).toLowerCase().includes('arab') || String(c.prodi).toLowerCase().includes('pba');

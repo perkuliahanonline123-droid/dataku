@@ -716,7 +716,10 @@
 
     // ====== DRAF OTOMATIS (localStorage) ======
     const DRAFT_KEY = 'dataku_ujian_draft_v1';
+    const INFO_CACHE_KEY = 'dataku_ikhtibar_info_v1';
+    const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 tahun
     let modeOffline = false;
+    let infoCacheTerakhir = null;
 
     // ====== UTIL ======
     function esc(teks) {
@@ -1003,91 +1006,214 @@
         return 'identitas';
     }
 
-    // ====== MUAT INFO & SOAL ======
-    function muatAwal() {
-        tampilkan('loading');
-        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+    // ====== CACHE GLOBAL 1 TAHUN & SINKRONISASI VERSI ======
+    function bacaCacheInfoUjian() {
+        try {
+            const raw = localStorage.getItem(INFO_CACHE_KEY);
+            if (!raw) return null;
+            const c = JSON.parse(raw);
+            if (!c || !c.data || !c.ts) return null;
+            if (Date.now() - Number(c.ts) > CACHE_DURATION) {
+                localStorage.removeItem(INFO_CACHE_KEY);
+                return null;
+            }
+            return c;
+        } catch (e) { return null; }
+    }
+
+    function simpanCacheInfoUjian(info, versi) {
+        const c = {
+            ts: Date.now(),
+            version: String(versi || (info && info.cacheVersion) || (infoCacheTerakhir && infoCacheTerakhir.version) || ''),
+            data: info
+        };
+        try { localStorage.setItem(INFO_CACHE_KEY, JSON.stringify(c)); } catch (e) { /* penyimpanan penuh/diblokir */ }
+        infoCacheTerakhir = c;
+        return c;
+    }
+
+    // Status buka/tutup mengikuti waktu perangkat untuk info yang berasal dari jadwal
+    function infoSesuaiWaktu(info) {
+        if (!info) return info;
+        const x = Object.assign({}, info);
+        const now = Date.now();
+        const mulai = x.mulaiISO ? new Date(x.mulaiISO).getTime() : NaN;
+        const selesai = x.selesaiISO ? new Date(x.selesaiISO).getTime() : NaN;
+        const alasanAsli = String(info.alasan || '');
+        const dariJadwal = info.bolehMulai === true || alasanAsli.indexOf('يبدأ') >= 0 || alasanAsli.indexOf('انتهى') >= 0;
+        if (!dariJadwal) return x;
+        if (!isNaN(mulai) && now < mulai) {
+            x.bolehMulai = false; x.statusUjian = 'TUTUP'; x.alasan = 'لم يبدأ الاختبار بعد.';
+        } else if (!isNaN(selesai) && now > selesai) {
+            x.bolehMulai = false; x.statusUjian = 'TUTUP'; x.alasan = 'انتهى وقت الاختبار.';
+        } else if (Number(x.jumlahSoal) > 0) {
+            x.bolehMulai = true; x.statusUjian = 'BUKA'; x.alasan = '';
+        } else {
+            x.bolehMulai = false; x.statusUjian = 'TUTUP'; x.alasan = 'لا توجد أسئلة.';
+        }
+        return x;
+    }
+
+    function terapkanInfoUjian(info) {
+        infoJadwalTerakhir = info;
+        if (!info.bolehMulai) { keTutup(info.alasan || 'الاختبار مغلق حالياً.'); return; }
+
+        cfg = info;
+        soal = [];
+        jawaban = {};
+        soalTerbuka = false;
+        tiket = '';
+        modeOffline = false;
+
+        const labelJumlah = info.labelJumlahSoal || 'عدد الأسئلة';
+        const labelMaks = info.labelNilaiMaksimal || 'الدرجة الكاملة';
+        cfg.labelJumlahSoal = labelJumlah;
+        cfg.labelNilaiMaksimal = labelMaks;
+        document.title = (info.namaUjian || 'الاختبار') + ' | Dataku';
+        el.mJudul.textContent = info.namaUjian || 'الاختبار';
+        el.mAtas.textContent = info.keteranganAtas || 'القسم الأول: اختيار من متعدد';
+        totalPoin = Number(info.totalPoin) || 0;
+        el.mBadgeJumlah.querySelector('span').textContent = labelJumlah + ': ' + (Number(info.jumlahSoal) || 0);
+        el.mBadgeDerajat.querySelector('span').textContent = labelMaks + ': ' + totalPoin;
+        aturJadwalBadge(info);
+
+        hentikanHitungMundur();
+        tampilkan('mc');
+        const hasilPulih = pulihkanDraftUjian();
+        perbaruiTampilanSoal(false);
+        perbaruiMc();
+        if (hasilPulih === 'soal') {
+            tampilAlert(el.mcAlert, Object.keys(jawaban).length > 0
+                ? 'تم استئناف إجاباتك المحفوظة على هذا الجهاز.'
+                : 'تم استئناف أسئلتك المحفوظة على هذا الجهاز.', 'info');
+            setTimeout(function () {
+                if (el.mcAlert.classList.contains('info')) sembunyiAlert(el.mcAlert);
+            }, 7000);
+        }
+        // pemanas cache daftar peserta di server (sekali per halaman, tidak menunggu)
+        if (!pemanasanPeserta) {
+            pemanasanPeserta = true;
+            fetch(API_URL + '?action=cariPeserta&q=aaa&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).catch(function () {});
+        }
+    }
+
+    function tanganiGagalMuatUjian() {
+        const cache = bacaCacheInfoUjian();
+        if (cache) {
+            modeOffline = true;
+            terapkanInfoUjian(infoSesuaiWaktu(cache.data));
+            if (!el.mc.classList.contains('hidden') && !selesai && !terkirimPg) {
+                tampilAlert(el.mcAlert, 'لا يوجد اتصال بالإنترنت — يتم عرض البيانات المحفوظة على هذا الجهاز.', 'error');
+            }
+            return;
+        }
+        const d = ambilDraftUjian();
+        if (adaIsiDraftUjian(d) && d.cfg && Array.isArray(d.soal) && d.soal.length > 0) {
+            // Internet hilang / server tak terjangkau: lanjutkan ujian dari draf di perangkat
+            modeOffline = true;
+            cfg = Object.assign({}, d.cfg, { bolehMulai: true });
+            cfg.labelJumlahSoal = cfg.labelJumlahSoal || 'عدد الأسئلة';
+            cfg.labelNilaiMaksimal = cfg.labelNilaiMaksimal || 'الدرجة الكاملة';
+            infoJadwalTerakhir = {
+                status: 'success', namaUjian: cfg.namaUjian || 'الاختبار',
+                keteranganAtas: cfg.keteranganAtas || 'القسم الأول: اختيار من متعدد',
+                labelJumlahSoal: cfg.labelJumlahSoal, labelNilaiMaksimal: cfg.labelNilaiMaksimal,
+                bolehMulai: true, alasan: '', jumlahSoal: d.soal.length,
+                totalPoin: cfg.totalPoin || 0,
+                mulaiISO: cfg.mulaiISO || '', selesaiISO: cfg.selesaiISO || '',
+                mulaiTeks: cfg.mulaiTeks || '', selesaiTeks: cfg.selesaiTeks || '',
+                selesaiSingkat: cfg.selesaiSingkat || ''
+            };
+            document.title = (cfg.namaUjian || 'الاختبار') + ' | Dataku';
+            el.mJudul.textContent = cfg.namaUjian || 'الاختبار';
+            el.mAtas.textContent = cfg.keteranganAtas || 'القسم الأول: اختيار من متعدد';
+            hentikanHitungMundur();
+            tampilkan('mc');
+            aturJadwalBadge(infoJadwalTerakhir);
+            if (!el.mc.classList.contains('hidden')) {
+                pulihkanDraftUjian();
+                perbaruiTampilanSoal(false);
+                perbaruiMc();
+                tampilAlert(el.mcAlert, 'لا يوجد اتصال بالإنترنت — تم استئناف أسئلتك وإجاباتك المحفوظة على هذا الجهاز.', 'error');
+            }
+            return;
+        }
+        el.errorText.textContent = adaIsiDraftUjian(d)
+            ? 'تعذّر الاتصال بالخادم. بياناتك المحفوظة على هذا الجهاز آمنة، وسيتم استئنافها تلقائياً عند عودة الاتصال.'
+            : 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+        tampilkan('error');
+    }
+
+    function ambilInfoServer(opts) {
+        opts = opts || {};
+        const url = API_URL + '?action=getInfo&t=' + Date.now() + (opts.forceRefresh ? '&forceRefresh=true' : '');
+        return fetch(url, { cache: 'no-store', redirect: 'follow' })
             .then(function (r) { return r.json(); })
             .then(function (info) {
                 if (!info || info.status !== 'success') throw new Error('info');
-                infoJadwalTerakhir = info;
-                if (!info.bolehMulai) { keTutup(info.alasan); return; }
-
-                cfg = info;
-                soal = [];
-                jawaban = {};
-                soalTerbuka = false;
-                tiket = '';
+                const versi = opts.versi || info.cacheVersion || (infoCacheTerakhir && infoCacheTerakhir.version) || '';
+                simpanCacheInfoUjian(info, versi);
                 modeOffline = false;
-
-                const labelJumlah = info.labelJumlahSoal || 'عدد الأسئلة';
-                const labelMaks = info.labelNilaiMaksimal || 'الدرجة الكاملة';
-                cfg.labelJumlahSoal = labelJumlah;
-                cfg.labelNilaiMaksimal = labelMaks;
-                document.title = (info.namaUjian || 'الاختبار') + ' | Dataku';
-                el.mJudul.textContent = info.namaUjian || 'الاختبار';
-                el.mAtas.textContent = info.keteranganAtas || 'القسم الأول: اختيار من متعدد';
-                totalPoin = Number(info.totalPoin) || 0;
-                el.mBadgeJumlah.querySelector('span').textContent = labelJumlah + ': ' + (Number(info.jumlahSoal) || 0);
-                el.mBadgeDerajat.querySelector('span').textContent = labelMaks + ': ' + totalPoin;
-                aturJadwalBadge(info);
-
-                hentikanHitungMundur();
-                tampilkan('mc');
-                const hasilPulih = pulihkanDraftUjian();
-                perbaruiTampilanSoal(false);
-                perbaruiMc();
-                if (hasilPulih === 'soal') {
-                    tampilAlert(el.mcAlert, Object.keys(jawaban).length > 0
-                        ? 'تم استئناف إجاباتك المحفوظة على هذا الجهاز.'
-                        : 'تم استئناف أسئلتك المحفوظة على هذا الجهاز.', 'info');
-                    setTimeout(function () {
-                        if (el.mcAlert.classList.contains('info')) sembunyiAlert(el.mcAlert);
-                    }, 7000);
-                }
-                // pemanas cache daftar peserta di server (sekali per halaman, tidak menunggu)
-                if (!pemanasanPeserta) {
-                    pemanasanPeserta = true;
-                    fetch(API_URL + '?action=cariPeserta&q=aaa&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).catch(function () {});
-                }
-            }).catch(function () {
-                const d = ambilDraftUjian();
-                if (adaIsiDraftUjian(d) && d.cfg && Array.isArray(d.soal) && d.soal.length > 0) {
-                    // Internet hilang / server tak terjangkau: lanjutkan ujian dari draf di perangkat
-                    modeOffline = true;
-                    cfg = Object.assign({}, d.cfg, { bolehMulai: true });
-                    cfg.labelJumlahSoal = cfg.labelJumlahSoal || 'عدد الأسئلة';
-                    cfg.labelNilaiMaksimal = cfg.labelNilaiMaksimal || 'الدرجة الكاملة';
-                    infoJadwalTerakhir = {
-                        status: 'success', namaUjian: cfg.namaUjian || 'الاختبار',
-                        keteranganAtas: cfg.keteranganAtas || 'القسم الأول: اختيار من متعدد',
-                        labelJumlahSoal: cfg.labelJumlahSoal, labelNilaiMaksimal: cfg.labelNilaiMaksimal,
-                        bolehMulai: true, alasan: '', jumlahSoal: d.soal.length,
-                        totalPoin: cfg.totalPoin || 0,
-                        mulaiISO: cfg.mulaiISO || '', selesaiISO: cfg.selesaiISO || '',
-                        mulaiTeks: cfg.mulaiTeks || '', selesaiTeks: cfg.selesaiTeks || '',
-                        selesaiSingkat: cfg.selesaiSingkat || ''
-                    };
-                    document.title = (cfg.namaUjian || 'الاختبار') + ' | Dataku';
-                    el.mJudul.textContent = cfg.namaUjian || 'الاختبار';
-                    el.mAtas.textContent = cfg.keteranganAtas || 'القسم الأول: اختيار من متعدد';
-                    hentikanHitungMundur();
-                    tampilkan('mc');
-                    aturJadwalBadge(infoJadwalTerakhir);
-                    if (!el.mc.classList.contains('hidden')) {
-                        pulihkanDraftUjian();
-                        perbaruiTampilanSoal(false);
-                        perbaruiMc();
-                        tampilAlert(el.mcAlert, 'لا يوجد اتصال بالإنترنت — تم استئناف أسئلتك وإجاباتك المحفوظة على هذا الجهاز.', 'error');
-                    }
-                    return;
-                }
-                el.errorText.textContent = adaIsiDraftUjian(d)
-                    ? 'تعذّر الاتصال بالخادم. بياناتك المحفوظة على هذا الجهاز آمنة، وسيتم استئنافها تلقائياً عند عودة الاتصال.'
-                    : 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
-                tampilkan('error');
+                terapkanInfoUjian(infoSesuaiWaktu(info));
+                return info;
             });
     }
+
+    function cekVersiDanPerbarui(versiLokal) {
+        return fetch(API_URL + '?action=cek_versi&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (!res || res.status !== 'success' || selesai || terkirimPg) return null;
+                const versiServer = res.cacheVersion ? String(res.cacheVersion) : '';
+                const versiLama = versiLokal ? String(versiLokal) : '';
+                if (versiServer && versiServer !== versiLama) {
+                    return ambilInfoServer({ versi: versiServer }).catch(function () { return null; });
+                }
+                // Versi sama: perbarui status buka/tutup bila jadwal Mulai/Selesai sudah terlewati
+                const cache = bacaCacheInfoUjian();
+                if (cache) {
+                    const infoBaru = infoSesuaiWaktu(cache.data);
+                    const berubah = (!!infoBaru.bolehMulai !== !!cache.data.bolehMulai) ||
+                        (String(infoBaru.alasan || '') !== String(cache.data.alasan || ''));
+                    if (berubah) {
+                        simpanCacheInfoUjian(infoBaru, cache.version);
+                        terapkanInfoUjian(infoBaru);
+                    }
+                }
+                return null;
+            })
+            .catch(function () { return null; });
+    }
+
+    // ====== MUAT INFO & SOAL ======
+    function muatAwal(paksa) {
+        if (!paksa) {
+            const cache = bacaCacheInfoUjian();
+            if (cache) {
+                infoCacheTerakhir = cache;
+                const infoTampil = infoSesuaiWaktu(cache.data);
+                if (!!infoTampil.bolehMulai !== !!cache.data.bolehMulai || infoTampil.alasan !== cache.data.alasan) {
+                    simpanCacheInfoUjian(infoTampil, cache.version);
+                }
+                terapkanInfoUjian(infoTampil);
+                cekVersiDanPerbarui(cache.version || '');
+                return;
+            }
+        }
+        tampilkan('loading');
+        ambilInfoServer({}).catch(tanganiGagalMuatUjian);
+    }
+
+    async function refreshDataSemua() {
+        try {
+            // forceRefresh=true di server: versi global diperbarui + cache server dibersihkan
+            await ambilInfoServer({ forceRefresh: true });
+            return { message: 'Data ikhtibar berhasil diperbarui untuk semua perangkat.' };
+        } catch (err) {
+            throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');
+        }
+    }
+    window.datakuRefreshAll = refreshDataSemua;
 
     function renderSoal() {
         let html = '';
@@ -1452,38 +1578,13 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    el.btnReload.addEventListener('click', muatAwal);
+    el.btnReload.addEventListener('click', function () { muatAwal(true); });
 
-    // ====== Cek berkala: kalau admin menutup ujian ======
+    // ====== Cek berkala versi global (ringan; hanya muat ulang data bila ada perubahan) ======
     setInterval(function () {
         if (selesai || terkirimPg) return;
-        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
-            .then(function (r) { return r.json(); })
-            .then(function (info) {
-                if (!info || info.status !== 'success' || selesai || terkirimPg) return;
-                if (modeOffline && info.bolehMulai) {
-                    // Koneksi kembali normal: segarkan data server tanpa menghapus draf
-                    modeOffline = false;
-                    muatAwal();
-                    return;
-                }
-                const sedangDiUjian = !el.mc.classList.contains('hidden');
-                const sedangDitutup = !el.closed.classList.contains('hidden');
-                if (!info.bolehMulai) {
-                    // ditutup admin atau jadwal Selesai lewat
-                    infoJadwalTerakhir = info;
-                    if (sedangDiUjian) keTutup(info.alasan || 'الاختبار مغلق حالياً.');
-                    else if (sedangDitutup) {
-                        el.closedTitle.textContent = info.alasan || 'الاختبار مغلق حالياً.';
-                        aturJadwalTutup(info);
-                        mulaiHitungMundur(info);
-                    }
-                } else if (sedangDitutup) {
-                    // jadwal Mulai tiba (atau admin membuka lagi) → muat ulang halaman ujian
-                    muatAwal();
-                }
-            })
-            .catch(function () { /* coba lagi nanti */ });
+        const cache = bacaCacheInfoUjian();
+        if (cache) cekVersiDanPerbarui(cache.version || '');
     }, REFRESH_MS);
 
     // ====== SIMPAN DRAF: refresh / tutup halaman / tab disembunyikan ======
@@ -1491,6 +1592,10 @@
     window.addEventListener('pagehide', function () { simpanDraftUjian(); });
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'hidden') simpanDraftUjian();
+        else if (!selesai && !terkirimPg) {
+            const cache = bacaCacheInfoUjian();
+            if (cache) cekVersiDanPerbarui(cache.version || '');
+        }
     });
     window.addEventListener('online', function () {
         if (modeOffline && !selesai && !terkirimPg) { modeOffline = false; muatAwal(); }
@@ -1553,7 +1658,7 @@
         adm.overlay.classList.add('hidden');
         if (adminAdaPerubahan) {
             adminAdaPerubahan = false;
-            muatAwal();
+            muatAwal(true);
         }
     }
 

@@ -44,6 +44,13 @@
             '.dataku-nav-right .dataku-menu-btn{margin-left:0;}',
             '.dataku-menu-btn{display:inline-flex;width:42px;height:42px;border-radius:12px;border:1px solid #E2D8C9;background:#FFFFFF;color:#68131A;font-size:17px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(104,19,26,.12);margin-left:auto;flex:0 0 auto;direction:ltr;-webkit-tap-highlight-color:transparent;}',
             '.dataku-menu-btn:active{background:#F8F4EE;}',
+            '.dataku-menu-btn:disabled{opacity:.65;cursor:wait;}',
+            '.dataku-menu-btn.spinning i{animation:dataku-spin 1s linear infinite;}',
+            '@keyframes dataku-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}',
+            /* Toast singkat untuk tombol refresh */
+            '.dataku-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:10005;background:#68131A;color:#FFF8EC;font-family:"Inter",sans-serif;font-size:13px;font-weight:600;line-height:1.45;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(30,26,26,.28);max-width:86vw;text-align:center;opacity:0;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility .2s ease;pointer-events:none;direction:ltr;}',
+            '.dataku-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);}',
+            '.dataku-toast.error{background:#991B1B;}',
             /* Halaman tanpa navbar: tombol melayang di pojok kanan atas */
             '.dataku-menu-floating{position:fixed;top:14px;right:14px;z-index:10002;}',
             /* Backdrop & panel drawer dari kanan */
@@ -79,6 +86,51 @@
         }
     }
 
+    function tampilToastRefresh(pesan, error) {
+        var t = document.getElementById('datakuToast');
+        if (!t) {
+            t = document.createElement('div');
+            t.id = 'datakuToast';
+            t.className = 'dataku-toast';
+            t.setAttribute('role', 'status');
+            document.body.appendChild(t);
+        }
+        t.textContent = pesan;
+        t.classList.toggle('error', !!error);
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+    }
+
+    function buatTombolRefresh() {
+        if (typeof window.datakuRefreshAll !== 'function') return null;
+        var b = document.createElement('button');
+        b.id = 'datakuRefreshBtn';
+        b.type = 'button';
+        b.className = 'dataku-menu-btn dataku-refresh-btn';
+        b.title = 'Perbarui data dari server untuk semua perangkat';
+        b.setAttribute('aria-label', 'Perbarui data untuk semua perangkat');
+        b.innerHTML = '<i class="fa-solid fa-rotate"></i>';
+        b.addEventListener('click', function () {
+            if (b.disabled) return;
+            b.disabled = true;
+            b.classList.add('spinning');
+            Promise.resolve().then(function () {
+                return window.datakuRefreshAll();
+            }).then(function (res) {
+                if (!(res && res.handled)) {
+                    tampilToastRefresh((res && res.message) || 'Data berhasil diperbarui untuk semua perangkat.');
+                }
+            }).catch(function (err) {
+                tampilToastRefresh((err && err.message) || 'Gagal memperbarui data. Periksa koneksi internet.', true);
+            }).then(function () {
+                b.disabled = false;
+                b.classList.remove('spinning');
+            });
+        });
+        return b;
+    }
+
     function buatMenuHp() {
         if (document.getElementById('datakuMenuBtn')) return;
 
@@ -91,8 +143,10 @@
         btn.setAttribute('aria-controls', 'datakuMenuPanel');
         btn.innerHTML = '<i class="fa-solid fa-bars"></i>';
 
-        // Tempatkan di kanan dalam navbar (sejajar logo), berdampingan dengan tombol aksi halaman
-        // (CETAK PDF / CARI SERTIFIKAT / REFRESH) — bukan di sebelah logo.
+        var refreshBtn = buatTombolRefresh();
+
+        // Tempatkan di kanan dalam navbar (sejajar logo): tombol aksi halaman, tombol refresh
+        // (kiri), lalu tombol garis tiga (kanan).
         var navbar = document.querySelector('.navbar');
         if (navbar) {
             var aksi = [];
@@ -104,15 +158,18 @@
                     aksi.push(el);
                 }
             });
-            if (aksi.length) {
-                var kanan = document.createElement('div');
-                kanan.className = 'dataku-nav-right';
-                aksi.forEach(function (a) { kanan.appendChild(a); });
-                kanan.appendChild(btn);
-                navbar.appendChild(kanan);
-            } else {
-                navbar.appendChild(btn);
-            }
+            var kanan = document.createElement('div');
+            kanan.className = 'dataku-nav-right';
+            aksi.forEach(function (a) { kanan.appendChild(a); });
+            if (refreshBtn) kanan.appendChild(refreshBtn);
+            kanan.appendChild(btn);
+            navbar.appendChild(kanan);
+        } else if (refreshBtn) {
+            var grup = document.createElement('div');
+            grup.className = 'dataku-nav-right dataku-menu-floating';
+            grup.appendChild(refreshBtn);
+            grup.appendChild(btn);
+            document.body.appendChild(grup);
         } else {
             btn.classList.add('dataku-menu-floating');
             document.body.appendChild(btn);

@@ -32,7 +32,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | Halaman | Endpoint (Apps Script) | Action |
 |---|---|---|
 | `spmb.html` | `AKfycbzX…` | `ambilDataSPMB` |
-| `ikhtibar.html` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate` |
+| `ikhtibar.html` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate`, `adminInfo`, `cek_versi` |
 | `pengumuman.html` | `AKfycbzX…` | `ambilSemuaDataPengumuman` |
 | `sertifikat.html` | `AKfycbzX…` | `ambilDataSertifikat` |
 | `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
@@ -83,6 +83,14 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - `insya.html` — draf teks, identitas, dan metrik ketikan + info tugas terakhir untuk lanjut-offline (`dataku_insya_info_v1`).
 - `spmb.html`, `sertifikat.html`, `pengumuman.html`, `hasillomba.html`, `ujian.html` — menyimpan cache data yang sudah dimuat serta isian pencarian/filter/pilihan sehingga refresh atau internet putus tetap menampilkan data terakhir.
 
+## Cache global (1 tahun) & tombol refresh semua perangkat
+
+- Semua halaman data (`ikhtibar.html`, `ujian.html`, `pengumuman.html`, `sertifikat.html`, `spmb.html`, `inputnilai.html`, `hasillomba.html`) menyimpan cache data di `localStorage` selama **1 tahun** dan menampilkannya instan saat halaman dibuka — tidak ada loading spinner berulang setiap buka.
+- Sinkronisasi memakai **versi cache global** dari Apps Script (`cek_versi`): versi disimpan bersama cache di perangkat; halaman hanya mengecek versi ringan di latar belakang (saat buka, tab aktif kembali, dan berkala tiap 60 detik). Data lengkap hanya diambil ulang bila versi berubah.
+- **Perubahan Spreadsheet terdeteksi otomatis** (timestamp file Spreadsheet di `gas/portal/Code.gs` & `gas/soal/Code.gs`): saat ada data baru/diedit di Spreadsheet, versi global berubah dan semua perangkat yang membuka halaman otomatis memuat data terbaru. `adminUpdate` juga mereset versi & cache.
+- **Tombol refresh** ada di kiri tombol ☰ (hamburger) di navbar — bentuk & warnanya sama dengan tombol menu (42×42, sudut 12px). Tombol ini memanggil `forceRefresh=true` di server: memperbarui versi global + membersihkan cache server, sehingga perangkat lain ikut memuat data baru saat cek versi berikutnya. Toast singkat muncul di bawah layar.
+- `hasillomba.html` memakai endpoint eksternal yang tidak menyediakan `cek_versi`; halaman menampilkan cache lalu memeriksa data terbaru diam-diam saat dibuka/tab aktif (maks. tiap 5 menit) dan tombol refresh memaksa ambil data baru.
+
 ## Menu pintasan (`menu.js`)
 
 - `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Sertifikat, Hasil Lomba, Ikhtibar, Ujian, Pengumuman, Info SPMB, Insya', Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
@@ -122,6 +130,8 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - Sumber Apps Script (endpoint bersama `AKfycbzX…`, juga dipakai pengumuman/sertifikat/spmb): `gas/portal/Code.gs` — kode asli + tambahan `doPost` untuk admin.
 - Panel admin di halaman: klik nama **Abdul Hakim, S.H., M.A.** di footer → sandi `hakim.92` → atur **Tanggal Buka** & **Tanggal Tutup** portal ujian (sheet `Admin Aplikasi` di spreadsheet `1850L0U9iiZoXXnVPM_-07uLc-q1rZfBnMBnXTl5E8T0`, sel A2:B2, disimpan sebagai teks tanggal Indonesia mis. `14 Januari 2027`).
 - Aksi POST: `adminInfo` (baca jadwal) & `adminUpdate` (simpan; memvalidasi tanggal, tutup ≥ buka, lalu mereset `GLOBAL_CACHE_VERSION` + menghapus cache agar semua perangkat langsung memakai jadwal baru). Respons sukses berisi `data.buka/tutup` (yyyy-mm-dd) & `bukaTeks/tutupTeks`.
+- `cek_versi` sekarang juga memeriksa timestamp file Spreadsheet (bound + database akademik) sehingga edit manual di Spreadsheet otomatis menaikkan versi global untuk semua perangkat; memerlukan izin Drive saat deploy ulang.
+- `gas/soal/Code.gs` (ikhtibar) memiliki mekanisme serupa: cache data di server 6 jam + `cek_versi`, `forceRefresh=true` untuk tombol refresh, serta deteksi timestamp Spreadsheet. Setelah memperbarui file `.gs` di repo, **paste ulang ke editor Apps Script masing-masing endpoint lalu Deploy → Manage deployments → Edit → Version: New version → Deploy** (URL tetap sama; izinkan akses Drive bila diminta).
 
 ## Scan KTP (`scanktp.html`)
 

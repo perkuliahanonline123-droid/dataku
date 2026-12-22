@@ -757,6 +757,8 @@
 
         const HASIL_CACHE_KEY = "dataku_hasillomba_cache_v1";
         const HASIL_FILTER_KEY = "dataku_hasillomba_filter_v1";
+        const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 tahun
+        let terakhirCekLomba = 0;
 
         function terapkanHasilLomba(result) {
             const judulEl = document.getElementById("judulLomba");
@@ -820,40 +822,78 @@
             document.getElementById("mainContent").style.display = "block";
         }
 
-        async function fetchDataLomba() {
-            let adaCache = false;
+        function bacaCacheLomba() {
             try {
                 const rawCache = localStorage.getItem(HASIL_CACHE_KEY);
-                if (rawCache) {
-                    const cached = JSON.parse(rawCache);
-                    const hasilCache = cached && cached.result ? cached.result : cached;
-                    if (hasilCache && hasilCache.status === "success") {
-                        terapkanHasilLomba(hasilCache);
-                        adaCache = true;
-                        if (document.getElementById("searchInput").value.trim() !== "") cariNama();
-                    }
+                if (!rawCache) return null;
+                const cached = JSON.parse(rawCache);
+                const hasilCache = cached && cached.result ? cached.result : cached;
+                const ts = cached && cached.tersimpan ? Number(cached.tersimpan) : 0;
+                if (ts && Date.now() - ts > CACHE_DURATION) {
+                    localStorage.removeItem(HASIL_CACHE_KEY);
+                    return null;
                 }
+                if (hasilCache && hasilCache.status === "success") return hasilCache;
+                return null;
             } catch (e) {
                 try { localStorage.removeItem(HASIL_CACHE_KEY); } catch (_) { }
+                return null;
+            }
+        }
+
+        async function fetchDataLomba(paksa) {
+            let adaCache = false;
+            if (!paksa) {
+                const hasilCache = bacaCacheLomba();
+                if (hasilCache) {
+                    terapkanHasilLomba(hasilCache);
+                    adaCache = true;
+                    if (document.getElementById("searchInput").value.trim() !== "") cariNama();
+                }
             }
             try {
                 const response = await fetch(API_URL, { cache: "no-store" });
                 const result = await response.json();
 
-                if (result.status === "success") {
+                if (result && result.status === "success") {
+                    terakhirCekLomba = Date.now();
                     try { localStorage.setItem(HASIL_CACHE_KEY, JSON.stringify({ result: result, tersimpan: Date.now() })); } catch (e) { }
                     terapkanHasilLomba(result);
                     if (document.getElementById("searchInput").value.trim() !== "") cariNama();
-                } else if (!adaCache) {
-                    document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan refresh halaman.</div>';
+                    return result;
                 }
-            } catch (error) {
                 if (!adaCache) {
-                    document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan refresh halaman.</div>';
+                    document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan tekan tombol refresh di kanan atas.</div>';
+                }
+                if (paksa) throw new Error("Data hasil lomba tidak valid.");
+            } catch (error) {
+                if (!adaCache && !paksa) {
+                    document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan tekan tombol refresh di kanan atas.</div>';
                 }
                 console.error("Error fetching data:", error);
+                if (paksa) throw error;
             }
         }
+
+        function refreshDataSemua() {
+            return fetchDataLomba(true).then(function () {
+                return { message: 'Data hasil lomba berhasil diperbarui.' };
+            }).catch(function () {
+                throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');
+            });
+        }
+        window.datakuRefreshAll = refreshDataSemua;
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible" && Date.now() - terakhirCekLomba > 300000) {
+                fetchDataLomba(false);
+            }
+        });
+        setInterval(function () {
+            if (document.visibilityState === "visible" && Date.now() - terakhirCekLomba > 300000) {
+                fetchDataLomba(false);
+            }
+        }, 60000);
 
         // FUNGSI PENCARIAN NAMA PESERTA
         function cariNama() {

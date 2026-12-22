@@ -662,9 +662,6 @@
                             <option value="Genap">Semester Genap</option>
                         </select>
                         <input type="text" id="searchInput" class="search-box" placeholder="Cari Mata Kuliah, Dosen Pengampu, atau Prodi..." oninput="filterTableClient()">
-                        <button id="btnRefresh" class="refresh-btn" onclick="refreshDataServer()" title="Perbarui data dari server untuk semua perangkat">
-                            <i class="fas fa-sync-alt" id="iconRefresh"></i> Perbarui Data
-                        </button>
                     </div>
                 </div>
 
@@ -756,6 +753,7 @@
         const CACHE_DATA_KEY = "sijillat_pengumuman_data_v1";
         const CACHE_TIME_KEY = "sijillat_pengumuman_time_v1";
         const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 Tahun (365 Hari)
+        const CACHE_VERSION_KEY = "dataku_pengumuman_version_v1";
         const FILTER_KEY = "dataku_pengumuman_filter_v1";
 
         let dataRekapKeseluruhan = [];
@@ -809,9 +807,8 @@
                     const parsedCache = JSON.parse(cachedDataStr);
                     prosesDataJurnal(parsedCache);
                     perbaruiStatusSinkronisasi("Memuat instan dari cache (Memeriksa pembaruan Spreadsheet...)", parseInt(cachedTimeStr, 10));
-                    
-                    // Tetap periksa pembaruan Spreadsheet di latar belakang agar perubahan Spreadsheet langsung tampil tanpa terhalang cache
-                    ambilDataServer(false, true);
+                    // Hanya cek versi ringan; data lengkap diambil bila Spreadsheet berubah
+                    cekVersiPengumuman();
                     return;
                 } catch (e) {
                     console.warn("Cache rusak, mengambil ulang dari server...", e);
@@ -824,27 +821,37 @@
             ambilDataServer(false, false);
         }
 
-        function ambilDataServer(forceRefreshServer, isBackgroundSync) {
-            const btnRefresh = document.getElementById("btnRefresh");
-            const iconRefresh = document.getElementById("iconRefresh");
+        function cekVersiPengumuman() {
+            const versiLokal = localStorage.getItem(CACHE_VERSION_KEY) || "";
+            return fetch(`${API_URL}?action=cek_versi&t=${Date.now()}`, {
+                method: "GET", redirect: "follow", cache: "no-store"
+            }).then(response => response.json()).then(res => {
+                if (!res || res.status !== "success" || !res.cacheVersion) return null;
+                const versiServer = String(res.cacheVersion);
+                const adaData = !!localStorage.getItem(CACHE_DATA_KEY);
+                if (!adaData || versiLokal !== versiServer) {
+                    return ambilDataServer(false, true);
+                }
+                return null;
+            }).catch(() => null);
+        }
+
+        function ambilDataServer(forceRefreshServer, diam) {
             const loadingEl = document.getElementById("loading");
             const emptyStateEl = document.getElementById("emptyState");
 
             if (forceRefreshServer) {
-                btnRefresh.disabled = true;
-                iconRefresh.classList.add("fa-spin");
                 perbaruiStatusSinkronisasi("Memperbarui cache server & mengambil data terbaru Spreadsheet...", null);
             }
-
-            if (!isBackgroundSync) {
+            if (!diam) {
                 loadingEl.style.display = "block";
                 emptyStateEl.style.display = "none";
             }
 
-            const paramRefresh = forceRefreshServer ? "&refresh=true" : "";
+            const paramRefresh = forceRefreshServer ? "&forceRefresh=true" : "";
             const urlFetch = `${API_URL}?action=ambilSemuaDataPengumuman${paramRefresh}&t=${Date.now()}`;
 
-            fetch(urlFetch, {
+            return fetch(urlFetch, {
                 method: "GET",
                 redirect: "follow",
                 cache: "no-store"
@@ -864,41 +871,50 @@
                 const dataLamaStr = localStorage.getItem(CACHE_DATA_KEY);
                 const waktuSekarang = Date.now();
 
-                if (forceRefreshServer || !isBackgroundSync || dataBaruStr !== dataLamaStr) {
-                    localStorage.setItem(CACHE_DATA_KEY, dataBaruStr);
-                    localStorage.setItem(CACHE_TIME_KEY, waktuSekarang.toString());
-                    prosesDataJurnal(dataTerbaru);
-
-                    if (isBackgroundSync && dataLamaStr && dataBaruStr !== dataLamaStr) {
-                        perbaruiStatusSinkronisasi("Pembaruan Spreadsheet terdeteksi — Tabel diperbarui otomatis", waktuSekarang);
-                    } else if (forceRefreshServer) {
-                        perbaruiStatusSinkronisasi("Data server & perangkat berhasil diperbarui", waktuSekarang);
-                    } else {
-                        perbaruiStatusSinkronisasi("Data tersinkronisasi (Tersimpan di cache 1 tahun)", waktuSekarang);
-                    }
-                } else {
-                    localStorage.setItem(CACHE_TIME_KEY, waktuSekarang.toString());
-                    perbaruiStatusSinkronisasi("Data sudah paling mutakhir sesuai Spreadsheet", waktuSekarang);
+                localStorage.setItem(CACHE_DATA_KEY, dataBaruStr);
+                localStorage.setItem(CACHE_TIME_KEY, waktuSekarang.toString());
+                if (result && result.cacheVersion) {
+                    localStorage.setItem(CACHE_VERSION_KEY, String(result.cacheVersion));
                 }
+                prosesDataJurnal(dataTerbaru);
+
+                if (dataLamaStr && dataBaruStr !== dataLamaStr) {
+                    perbaruiStatusSinkronisasi("Pembaruan Spreadsheet terdeteksi — Tabel diperbarui otomatis", waktuSekarang);
+                } else if (forceRefreshServer) {
+                    perbaruiStatusSinkronisasi("Data server & perangkat berhasil diperbarui", waktuSekarang);
+                } else {
+                    perbaruiStatusSinkronisasi("Data tersinkronisasi (Tersimpan di cache 1 tahun)", waktuSekarang);
+                }
+                return result;
             })
             .catch(error => {
-                if (!isBackgroundSync && dataRekapKeseluruhan.length === 0) {
-                    tampilkanError(error);
+                if (dataRekapKeseluruhan.length === 0) {
+                    if (!diam) tampilkanError(error);
                 } else {
-                    console.warn("Gagal memeriksa pembaruan latar belakang, tetap menggunakan data cache:", error);
+                    console.warn("Gagal memuat data terbaru, tetap menggunakan data cache:", error);
                     const cachedTime = parseInt(localStorage.getItem(CACHE_TIME_KEY) || Date.now(), 10);
                     perbaruiStatusSinkronisasi("Mode Offline / Cache Aktif", cachedTime);
                 }
-            })
-            .finally(() => {
-                btnRefresh.disabled = false;
-                iconRefresh.classList.remove("fa-spin");
+                if (forceRefreshServer) throw error;
+                return null;
             });
         }
 
         function refreshDataServer() {
-            ambilDataServer(true, false);
+            return ambilDataServer(true, false).then(() => ({
+                message: 'Data pengumuman berhasil diperbarui untuk semua perangkat.'
+            })).catch(() => {
+                throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');
+            });
         }
+        window.datakuRefreshAll = refreshDataServer;
+
+        setInterval(function () {
+            if (document.visibilityState === "visible") cekVersiPengumuman();
+        }, 60000);
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible") cekVersiPengumuman();
+        });
 
         function perbaruiStatusSinkronisasi(pesan, timestamp) {
             const statusText = document.getElementById("syncStatusText");
@@ -916,7 +932,7 @@
             console.error("Gagal memuat data:", error);
             document.getElementById("loading").style.display = "none";
             document.getElementById("emptyState").style.display = "block";
-            document.getElementById("emptyState").innerHTML = "Gagal mengambil data dari server. Silakan tekan tombol <b>Perbarui Data</b> atau muat ulang halaman.";
+            document.getElementById("emptyState").innerHTML = "Gagal mengambil data dari server. Silakan tekan tombol refresh di kanan atas atau muat ulang halaman.";
             perbaruiStatusSinkronisasi("Gagal terhubung ke server", null);
         }
 

@@ -546,9 +546,11 @@
     <script>
         // URL API Google Web App Anda
         const API_URL = "https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec";
-        const SHEETS_KEY = "dataku_sertifikat_sheets_v1";
-        const RESULT_KEY = "dataku_sertifikat_hasil_v1";
+        const SHEETS_KEY = "dataku_sertifikat_sheets_v2";
+        const RESULT_KEY = "dataku_sertifikat_hasil_v2";
+        const VERSION_KEY = "dataku_sertifikat_version_v1";
         const FILTER_KEY = "dataku_sertifikat_filter_v1";
+        const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 tahun
         let timerPencarian; 
         let pilihanSheetTersimpan = "";
 
@@ -573,12 +575,66 @@
                 cari: document.getElementById("searchInput").value
             });
         }
-        function simpanHasilSertifikat(sheet, keyword, data) {
-            tulisJSONLokal(RESULT_KEY, { sheet: sheet, keyword: keyword, data: data || [], tersimpan: Date.now() });
+
+        function bacaSheetsCache() {
+            const c = bacaJSONLokal(SHEETS_KEY);
+            if (!c || !Array.isArray(c.data) || !c.ts) return null;
+            if (Date.now() - Number(c.ts) > CACHE_DURATION) {
+                try { localStorage.removeItem(SHEETS_KEY); } catch (e) { }
+                return null;
+            }
+            return c;
         }
-        function ambilHasilSertifikat() {
+        function tulisSheetsCache(data, versi) {
+            tulisJSONLokal(SHEETS_KEY, { ts: Date.now(), version: String(versi || ""), data: data || [] });
+        }
+        function kunciHasil(sheet, keyword) {
+            return sheet + "||" + String(keyword || "").trim().toLowerCase();
+        }
+        function bacaHasilCache() {
             const c = bacaJSONLokal(RESULT_KEY);
-            return (c && typeof c === "object") ? c : null;
+            if (!c || typeof c !== "object" || !c.queries || typeof c.queries !== "object") {
+                return { version: "", ts: Date.now(), queries: {} };
+            }
+            if (c.ts && Date.now() - Number(c.ts) > CACHE_DURATION) {
+                return { version: "", ts: Date.now(), queries: {} };
+            }
+            return c;
+        }
+        function ambilHasilCache(sheet, keyword) {
+            const versiLokal = localStorage.getItem(VERSION_KEY) || "";
+            const c = bacaHasilCache();
+            if (versiLokal && c.version && c.version !== versiLokal) return null;
+            const item = c.queries[kunciHasil(sheet, keyword)];
+            if (!item || !Array.isArray(item.data) || !item.ts) return null;
+            if (Date.now() - Number(item.ts) > CACHE_DURATION) return null;
+            return item;
+        }
+        function simpanHasilCache(sheet, keyword, data, versiServer) {
+            if (versiServer) {
+                const versiLama = localStorage.getItem(VERSION_KEY) || "";
+                const versiBaru = String(versiServer);
+                if (versiLama && versiLama !== versiBaru) {
+                    try { localStorage.removeItem(RESULT_KEY); } catch (e) { }
+                    try { localStorage.removeItem(SHEETS_KEY); } catch (e) { }
+                }
+                localStorage.setItem(VERSION_KEY, versiBaru);
+            }
+            const c = bacaHasilCache();
+            const versi = localStorage.getItem(VERSION_KEY) || c.version || "";
+            if (versi && c.version && c.version !== versi) c.queries = {};
+            c.version = versi;
+            c.ts = Date.now();
+            c.queries[kunciHasil(sheet, keyword)] = { data: data || [], ts: Date.now() };
+            const keys = Object.keys(c.queries);
+            if (keys.length > 30) {
+                keys.sort(function (a, b) { return (c.queries[a].ts || 0) - (c.queries[b].ts || 0); });
+                keys.slice(0, keys.length - 30).forEach(function (k) { delete c.queries[k]; });
+            }
+            tulisJSONLokal(RESULT_KEY, c);
+        }
+        function hapusHasilCache() {
+            try { localStorage.removeItem(RESULT_KEY); } catch (e) { }
         }
 
         function terapkanFilterTersimpan() {
@@ -588,6 +644,60 @@
                 sel.value = pilihanSheetTersimpan;
             }
             if (sel.value !== "" || cari.value.trim() !== "") filterTable();
+        }
+
+        function ambilDaftarSheet(forceRefresh, diam, janganFilter) {
+            const loadingText = document.getElementById("loading");
+            if (!diam) {
+                loadingText.style.display = "block";
+                loadingText.innerHTML = "Menyinkronkan daftar kegiatan dengan database Dataku...";
+                document.getElementById("emptyState").style.display = "none";
+                document.getElementById("dataTable").style.display = "none";
+            }
+            const url = `${API_URL}?action=getDaftarSheet&t=${Date.now()}${forceRefresh ? "&forceRefresh=true" : ""}`;
+            return fetch(url, { method: "GET", redirect: "follow", cache: "no-store" })
+                .then(response => response.json())
+                .then(result => {
+                    if (!result || result.status !== "success") {
+                        throw new Error((result && result.message) || "Gagal memuat kegiatan.");
+                    }
+                    const daftar = result.data || [];
+                    const versi = result.cacheVersion ? String(result.cacheVersion) : (localStorage.getItem(VERSION_KEY) || "");
+                    if (result.cacheVersion) {
+                        const versiLama = localStorage.getItem(VERSION_KEY) || "";
+                        if (versiLama && versiLama !== versi) hapusHasilCache();
+                        localStorage.setItem(VERSION_KEY, versi);
+                    }
+                    tulisSheetsCache(daftar, versi);
+                    susunDropdown(daftar);
+                    if (!janganFilter) terapkanFilterTersimpan();
+                    return result;
+                })
+                .catch(error => {
+                    if (!bacaSheetsCache() && !diam) {
+                        loadingText.style.display = "block";
+                        loadingText.innerHTML = "Terjadi kesalahan jaringan.";
+                    }
+                    console.error("Error fetching sheets:", error);
+                    if (forceRefresh) throw error;
+                    return null;
+                });
+        }
+
+        function cekVersiSertifikat() {
+            const versiLokal = localStorage.getItem(VERSION_KEY) || "";
+            return fetch(`${API_URL}?action=cek_versi&t=${Date.now()}`, {
+                method: "GET", redirect: "follow", cache: "no-store"
+            }).then(response => response.json()).then(res => {
+                if (!res || res.status !== "success" || !res.cacheVersion) return null;
+                const versiServer = String(res.cacheVersion);
+                const sheets = bacaSheetsCache();
+                if (!sheets || versiLokal !== versiServer) {
+                    hapusHasilCache();
+                    return ambilDaftarSheet(false, true);
+                }
+                return null;
+            }).catch(() => null);
         }
 
         window.onload = function() {
@@ -600,29 +710,17 @@
             document.getElementById("emptyState").style.display = "none";
             document.getElementById("dataTable").style.display = "none";
 
-            const daftarCache = bacaJSONLokal(SHEETS_KEY);
-            const adaCache = Array.isArray(daftarCache) && daftarCache.length > 0;
-            if (adaCache) {
-                susunDropdown(daftarCache);
+            const cache = bacaSheetsCache();
+            if (cache) {
+                if (cache.version && !localStorage.getItem(VERSION_KEY)) {
+                    localStorage.setItem(VERSION_KEY, cache.version);
+                }
+                susunDropdown(cache.data);
                 terapkanFilterTersimpan();
+                cekVersiSertifikat();
+            } else {
+                ambilDaftarSheet(false, false);
             }
-            
-            fetch(`${API_URL}?action=getDaftarSheet`, { method: "GET", redirect: "follow", cache: "no-store" })
-                .then(response => response.json())
-                .then(result => {
-                    if(result.status === "success") {
-                        const daftar = result.data || [];
-                        tulisJSONLokal(SHEETS_KEY, daftar);
-                        susunDropdown(daftar);
-                        terapkanFilterTersimpan();
-                    } else if (!adaCache) {
-                        document.getElementById("loading").innerHTML = "Gagal memuat kegiatan. " + escapeHTML(result.message);
-                    }
-                })
-                .catch(error => {
-                    if (!adaCache) document.getElementById("loading").innerHTML = "Terjadi kesalahan jaringan.";
-                    console.error("Error fetching sheets:", error);
-                });
         };
 
         function susunDropdown(daftarSheet) {
@@ -638,7 +736,26 @@
             document.getElementById("emptyState").style.display = "block";
         }
 
-        function filterTable() {
+        function ambilDataSertifikatServer(sheet, keyword, tampilkan) {
+            const url = `${API_URL}?action=ambilDataSertifikat&sheet=${encodeURIComponent(sheet)}&keyword=${encodeURIComponent(keyword)}&t=${Date.now()}`;
+            return fetch(url, { method: "GET", redirect: "follow", cache: "no-store" })
+                .then(response => response.json())
+                .then(result => {
+                    if (!result || result.status !== "success") {
+                        throw new Error((result && result.message) || "Gagal memuat data.");
+                    }
+                    simpanHasilCache(sheet, keyword, result.data || [], result.cacheVersion);
+                    const selNow = document.getElementById("sheetFilter").value;
+                    const cariNow = document.getElementById("searchInput").value;
+                    if (tampilkan !== false && selNow === sheet &&
+                        cariNow.trim().toLowerCase() === String(keyword || "").trim().toLowerCase()) {
+                        susunTabel(result.data || []);
+                    }
+                    return result;
+                });
+        }
+
+        function filterTable(paksaAmbil) {
             clearTimeout(timerPencarian); 
             simpanFilterSertifikat();
 
@@ -674,12 +791,11 @@
                 return;
             }
 
-            const cache = ambilHasilSertifikat();
-            const cocokCache = !!(cache && cache.sheet === namaSheetTarget &&
-                String(cache.keyword || "").trim().toLowerCase() === kataKunci.trim().toLowerCase() &&
-                Array.isArray(cache.data));
+            const cache = ambilHasilCache(namaSheetTarget, kataKunci);
+            const cocokCache = !!(cache && Array.isArray(cache.data));
             if (cocokCache) {
                 susunTabel(cache.data);
+                if (paksaAmbil !== true) return; // cache valid 1 tahun: tidak perlu request ulang
             } else {
                 table.style.display = "none";
                 emptyState.style.display = "none";
@@ -689,30 +805,48 @@
 
             timerPencarian = setTimeout(function() {
                 if (!cocokCache) loadingText.innerHTML = "Sedang mencari data di pangkalan data...";
-                
-                const fetchUrl = `${API_URL}?action=ambilDataSertifikat&sheet=${encodeURIComponent(namaSheetTarget)}&keyword=${encodeURIComponent(kataKunci)}`;
-                
-                fetch(fetchUrl, { method: "GET", redirect: "follow", cache: "no-store" })
-                    .then(response => response.json())
-                    .then(result => {
-                        if(result.status === "success") {
-                            simpanHasilSertifikat(namaSheetTarget, kataKunci, result.data || []);
-                            susunTabel(result.data || []);
-                        } else if (!cocokCache) {
-                            loadingText.innerHTML = "Gagal memuat data. " + escapeHTML(result.message);
-                        }
-                    })
+                ambilDataSertifikatServer(namaSheetTarget, kataKunci, true)
                     .catch(error => {
-                        if (!cocokCache) loadingText.innerHTML = "Terjadi kesalahan jaringan.";
+                        const masihCache = ambilHasilCache(namaSheetTarget, kataKunci);
+                        if (!masihCache) loadingText.innerHTML = "Terjadi kesalahan jaringan.";
                         console.error("Error fetching certificates:", error);
                     });
-
             }, 800); 
         }
 
+        async function refreshDataSemua() {
+            try {
+                await ambilDaftarSheet(true, true, true);
+                hapusHasilCache();
+                const sel = document.getElementById("sheetFilter");
+                const cari = document.getElementById("searchInput");
+                if (sel.value && cari.value.trim().length >= 3) {
+                    const loadingText = document.getElementById("loading");
+                    loadingText.style.display = "block";
+                    loadingText.innerHTML = "Sedang mencari data di pangkalan data...";
+                    document.getElementById("dataTable").style.display = "none";
+                    await ambilDataSertifikatServer(sel.value, cari.value, true);
+                } else {
+                    filterTable(false);
+                }
+                return { message: 'Data sertifikat berhasil diperbarui untuk semua perangkat.' };
+            } catch (err) {
+                throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');
+            }
+        }
+        window.datakuRefreshAll = refreshDataSemua;
+
         document.getElementById("searchInput").addEventListener("input", simpanFilterSertifikat);
+        document.getElementById("searchInput").addEventListener("input", function () { filterTable(); });
         window.addEventListener("beforeunload", simpanFilterSertifikat);
         window.addEventListener("pagehide", simpanFilterSertifikat);
+
+        setInterval(function () {
+            if (document.visibilityState === "visible") cekVersiSertifikat();
+        }, 60000);
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible") cekVersiSertifikat();
+        });
 
         function susunTabel(dataArray) {
             let table = document.getElementById("dataTable");

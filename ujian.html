@@ -1077,9 +1077,6 @@
                 <a href="spmb.html">Info SPMB</a>
             </div>
             <div class="nav-actions">
-                <button id="btnRefresh" onclick="refreshData()" class="btn-refresh-server" title="Perbarui Data dari Server (Berlaku untuk Semua Perangkat)">
-                    <i class="fas fa-sync-alt"></i>
-                </button>
                 <button class="nav-search-btn" onclick="document.getElementById('searchInput').focus()">
                     <i class="fas fa-search"></i> CARI UJIAN
                 </button>
@@ -1254,12 +1251,6 @@
         // FUNGSI TOMBOL PERBARUI DATA DARI SERVER (SEMUA PERANGKAT)
         // ==========================================
         async function refreshData() {
-            const btn = document.getElementById('btnRefresh');
-            const icon = btn.querySelector('i');
-            
-            icon.classList.add('fa-spin');
-            btn.disabled = true;
-
             try {
                 hapusSemuaCacheLokal();
                 isDataFetched = false;
@@ -1272,31 +1263,29 @@
                 });
                 const timerResult = await timerResponse.json();
 
-                if (timerResult.status === "success") {
-                    setCachedData(KEY_TIMER_CACHE, timerResult, timerResult.cacheVersion);
-
-                    const examResponse = await fetch(`${API_URL}?action=ambilSemuaDataUjian&t=${timestamp}`, {
-                        method: "GET",
-                        redirect: "follow",
-                        cache: "no-store"
-                    });
-                    const examResult = await examResponse.json();
-                    if (examResult.status === "success") {
-                        setCachedData(KEY_EXAM_CACHE, examResult, timerResult.cacheVersion);
-                    }
-
-                    processTimerResult(timerResult);
-                    showToast('success', 'Data berhasil diperbarui dari server dan berlaku untuk semua perangkat!');
-                } else {
-                    showToast('error', 'Gagal memperbarui data: ' + (timerResult.message || 'Error Server'));
+                if (!timerResult || timerResult.status !== "success") {
+                    throw new Error((timerResult && timerResult.message) || 'Gagal memperbarui data.');
                 }
+
+                setCachedData(KEY_TIMER_CACHE, timerResult, timerResult.cacheVersion);
+
+                const examResponse = await fetch(`${API_URL}?action=ambilSemuaDataUjian&t=${timestamp}`, {
+                    method: "GET",
+                    redirect: "follow",
+                    cache: "no-store"
+                });
+                const examResult = await examResponse.json();
+                if (examResult && examResult.status === "success") {
+                    setCachedData(KEY_EXAM_CACHE, examResult, timerResult.cacheVersion);
+                }
+
+                processTimerResult(timerResult);
+                return { message: 'Data ujian berhasil diperbarui untuk semua perangkat.' };
             } catch (error) {
-                showToast('error', 'Gagal menghubungi server. Periksa koneksi internet Anda.');
-            } finally {
-                icon.classList.remove('fa-spin');
-                btn.disabled = false;
+                throw new Error('Gagal menghubungi server. Periksa koneksi internet Anda.');
             }
         }
+        window.datakuRefreshAll = refreshData;
 
         // ==========================================
         // FUNGSI SINKRONISASI VERSI CACHE OTOMATIS ANTARPERANGKAT
@@ -1375,6 +1364,11 @@
                 cekSinkronisasiServer();
             }
         });
+        setInterval(function() {
+            if (document.visibilityState === 'visible') {
+                cekSinkronisasiServer();
+            }
+        }, 60000);
 
         // FUNGSI PARSING TANGGAL INDONESIA YANG LEBIH AMAN
         function parseIndonesianDateTimer(dateStr) {

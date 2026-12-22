@@ -5,6 +5,26 @@ const SANDI_ADMIN = 'hakim.92';
 const SHEET_ADMIN_APLIKASI = 'Admin Aplikasi';
 const ZONA_WAKTU = 'Asia/Jakarta';
 
+function versiBaru_() {
+  return String(new Date().getTime()) + '_' + Math.floor(Math.random() * 10000);
+}
+
+/** Timestamp modifikasi file Spreadsheet (0 bila gagal / tidak tersedia). */
+function tsFile_(fileId) {
+  if (!fileId) return 0;
+  try { return DriveApp.getFileById(fileId).getLastUpdated().getTime() || 0; } catch (e) { return 0; }
+}
+
+/** Gabungan timestamp spreadsheet yang dibaca endpoint ini (bound + database akademik). */
+function tsSpreadsheetGabungan_() {
+  var idAktif = '';
+  try { var ss = SpreadsheetApp.getActiveSpreadsheet(); if (ss) idAktif = ss.getId(); } catch (e) {}
+  var ts1 = tsFile_(idAktif);
+  var ts2 = tsFile_(ID_DATABASE_AKADEMIK);
+  if (!ts1 && !ts2) return '';
+  return ts1 + ':' + ts2;
+}
+
 function doGet(e) {
   // Mencegah error jika diakses tanpa parameter
   if (!e || !e.parameter || !e.parameter.action) {
@@ -31,8 +51,23 @@ function doGet(e) {
   // Ambil versi cache global saat ini
   var currentVersion = scriptProps.getProperty("GLOBAL_CACHE_VERSION");
   if (!currentVersion) {
-    currentVersion = new Date().getTime().toString();
+    currentVersion = versiBaru_();
     scriptProps.setProperty("GLOBAL_CACHE_VERSION", currentVersion);
+  }
+
+  // Deteksi otomatis perubahan data di Spreadsheet (tanpa perlu trigger manual):
+  // bila file Spreadsheet berubah, versi global diubah sehingga SEMUA perangkat memuat data baru.
+  var tsSekarang = tsSpreadsheetGabungan_();
+  if (tsSekarang !== '') {
+    var tsLama = scriptProps.getProperty("LAST_SPREADSHEET_TS");
+    if (!tsLama) {
+      scriptProps.setProperty("LAST_SPREADSHEET_TS", tsSekarang);
+    } else if (tsLama !== tsSekarang) {
+      scriptProps.setProperty("LAST_SPREADSHEET_TS", tsSekarang);
+      currentVersion = versiBaru_();
+      scriptProps.setProperty("GLOBAL_CACHE_VERSION", currentVersion);
+      scriptCache.removeAll(DAFTAR_KEY_CACHE);
+    }
   }
 
   // 1. ENDPOINT RINGAN UNTUK CEK VERSI DARI SEMUA PERANGKAT
@@ -45,9 +80,10 @@ function doGet(e) {
 
   // 2. JIKA TOMBOL PERBARUI DATA DIKLIK DI SALAH SATU PERANGKAT
   if (forceRefresh) {
-    currentVersion = new Date().getTime().toString();
+    currentVersion = versiBaru_();
     scriptProps.setProperty("GLOBAL_CACHE_VERSION", currentVersion); // Perbarui versi untuk SEMUA perangkat
     scriptCache.removeAll(DAFTAR_KEY_CACHE); // Bersihkan seluruh cache lama di server
+    if (tsSekarang !== '') scriptProps.setProperty("LAST_SPREADSHEET_TS", tsSekarang);
   }
 
   try {
@@ -172,11 +208,13 @@ function tanggalISOkeIndo_(iso) {
 function resetCacheGlobal_() {
   var scriptProps = PropertiesService.getScriptProperties();
   var scriptCache = CacheService.getScriptCache();
-  scriptProps.setProperty("GLOBAL_CACHE_VERSION", new Date().getTime().toString());
+  scriptProps.setProperty("GLOBAL_CACHE_VERSION", versiBaru_());
   scriptCache.removeAll([
     "CACHE_DAFTAR_SHEET", "CACHE_SEMUA_UJIAN",
     "CACHE_SEMUA_PENGUMUMAN", "CACHE_SPMB", "CACHE_TIMER"
   ]);
+  var ts = tsSpreadsheetGabungan_();
+  if (ts !== '') scriptProps.setProperty("LAST_SPREADSHEET_TS", ts);
 }
 
 function adminInfoJadwal_(body) {
@@ -237,14 +275,7 @@ function ambilAtauSimpanCache(scriptCache, cacheKey, forceRefresh, fetchCallback
 // [BARU] Jika Anda mengetik/mengubah data langsung di Spreadsheet, 
 // fungsi ini akan mereset versi global otomatis untuk semua perangkat.
 function onEdit(e) {
-  var scriptProps = PropertiesService.getScriptProperties();
-  var scriptCache = CacheService.getScriptCache();
-  
-  scriptProps.setProperty("GLOBAL_CACHE_VERSION", new Date().getTime().toString());
-  scriptCache.removeAll([
-    "CACHE_DAFTAR_SHEET", "CACHE_SEMUA_UJIAN", 
-    "CACHE_SEMUA_PENGUMUMAN", "CACHE_SPMB", "CACHE_TIMER"
-  ]);
+  resetCacheGlobal_();
 }
 
 // ==========================================

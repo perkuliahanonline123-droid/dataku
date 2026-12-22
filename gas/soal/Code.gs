@@ -33,6 +33,7 @@ const SHEET_JAWABAN   = 'Jawaban';
 const TZ              = 'Asia/Jakarta';
 const SANDI_ADMIN     = 'hakim.92';
 const OPSI_SAH        = ['A', 'B', 'C', 'D'];
+const CACHE_DATA_KEYS = ['CACHE_SOAL_V1', 'CACHE_ADMIN_RAW_V1', 'PESERTA_TES_V3'];
 
 const ADMIN_TEKS = [
   ['NamaUjian',           'اختبار اللغة العربية',          'Judul utama ujian di halaman (bahasa Arab)'],
@@ -58,13 +59,88 @@ const HEADER_JAWABAN = [
 
 const HEADER_PESERTA = ['No.', 'الاسم الكامل', 'Nama Lengkap'];
 
+/* ============================ CACHE GLOBAL & VERSI ============================ */
+
+function versiBaru_() {
+  return String(new Date().getTime()) + '_' + Math.floor(Math.random() * 10000);
+}
+
+function tsSpreadsheet_() {
+  try { return String(DriveApp.getFileById(SPREADSHEET_ID).getLastUpdated().getTime() || ''); }
+  catch (e) { return ''; }
+}
+
+function hapusCacheData_() {
+  try { CacheService.getScriptCache().removeAll(CACHE_DATA_KEYS); } catch (e) { /* abaikan */ }
+}
+
+function tandaiSheetTerbaru_() {
+  try {
+    const ts = tsSpreadsheet_();
+    if (ts) PropertiesService.getScriptProperties().setProperty('LAST_SHEET_TS', ts);
+  } catch (e) { /* abaikan */ }
+}
+
+function resetCacheGlobal_() {
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('GLOBAL_CACHE_VERSION', versiBaru_());
+  hapusCacheData_();
+  tandaiSheetTerbaru_();
+}
+
+/**
+ * Ambil versi cache global. Bila Spreadsheet berubah (diedit langsung), versi otomatis
+ * diperbarui sehingga semua perangkat memuat data terbaru. forceRefresh = tombol refresh.
+ */
+function versiCacheGlobal_(forceRefresh, cekSheet) {
+  const props = PropertiesService.getScriptProperties();
+  let versi = props.getProperty('GLOBAL_CACHE_VERSION');
+  if (!versi) {
+    versi = versiBaru_();
+    props.setProperty('GLOBAL_CACHE_VERSION', versi);
+  }
+  if (forceRefresh) {
+    versi = versiBaru_();
+    props.setProperty('GLOBAL_CACHE_VERSION', versi);
+    tandaiSheetTerbaru_();
+    hapusCacheData_();
+    return versi;
+  }
+  if (!cekSheet) return versi;
+  const ts = tsSpreadsheet_();
+  if (ts) {
+    const tsLama = props.getProperty('LAST_SHEET_TS') || '';
+    if (!tsLama) {
+      props.setProperty('LAST_SHEET_TS', ts);
+    } else if (ts !== tsLama) {
+      props.setProperty('LAST_SHEET_TS', ts);
+      versi = versiBaru_();
+      props.setProperty('GLOBAL_CACHE_VERSION', versi);
+      hapusCacheData_();
+    }
+  }
+  return versi;
+}
+
 /* ============================ ROUTING ============================ */
 
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) || 'getInfo';
-    if (action === 'getInfo')   return json_(infoPublik_());
-    if (action === 'ambilSoal') return json_(ambilSoalPublik_());
+    const forceRefresh = !!(e && e.parameter && e.parameter.forceRefresh === 'true');
+    const cekSheet = (action === 'cek_versi' || action === 'getInfo' || action === 'ambilSoal');
+    const versi = versiCacheGlobal_(forceRefresh, cekSheet);
+    if (action === 'cek_versi') return json_({ status: 'success', cacheVersion: versi });
+    if (action === 'getInfo') {
+      const info = infoPublik_();
+      if (info && info.status === 'success') info.cacheVersion = versi;
+      return json_(info);
+    }
+    if (action === 'ambilSoal') {
+      const data = ambilSoalPublik_();
+      if (data && data.status === 'success') data.cacheVersion = versi;
+      return json_(data);
+    }
     if (action === 'cariPeserta') return json_(cariPesertaPublik_((e && e.parameter && e.parameter.q) || ''));
     return json_({ status: 'error', message: 'إجراء غير معروف' });
   } catch (err) {
@@ -79,6 +155,8 @@ function doPost(e) {
     try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
     catch (err) { return json_({ status: 'error', message: 'صيغة البيانات غير صحيحة' }); }
 
+    // Pastikan cache data mengikuti perubahan Spreadsheet sebelum aksi POST diproses
+    versiCacheGlobal_(false, true);
     const action = String(body.action || '');
     if (action === 'bukaSoal')    return json_(bukaSoal_(body));
     if (action === 'kirimPg')     return json_(prosesKirimPg_(body));
@@ -177,8 +255,8 @@ function pastikanStruktur_() {
       shJ.setFrozenRows(1);
       shJ.setColumnWidth(13, 600);
     } else {
-      shJ.setFrozenRows(1);
-      shJ.setColumnWidth(13, 600);
+      if (shJ.getFrozenRows() !== 1) shJ.setFrozenRows(1);
+      if (shJ.getColumnWidth(13) !== 600) shJ.setColumnWidth(13, 600);
     }
   }
 
@@ -272,7 +350,14 @@ function cariPesertaPublik_(q) {
   return { status: 'success', hasil: hasil };
 }
 
-function bacaAdmin_() {
+/** Pengaturan Admin mentah (di-cache 6 jam di server; diinvalidasi saat versi berubah). */
+function bacaAdminMentah_(force) {
+  if (!force) {
+    try {
+      const cached = CacheService.getScriptCache().get('CACHE_ADMIN_RAW_V1');
+      if (cached) return JSON.parse(cached);
+    } catch (e) { /* baca ulang dari sheet */ }
+  }
   const { shA } = pastikanStruktur_();
   const peta = {};
   if (shA.getLastRow() > 1) {
@@ -297,15 +382,27 @@ function bacaAdmin_() {
     const nilai = String(peta[kunci] === null || peta[kunci] === undefined ? '' : peta[kunci]).trim();
     teks[kunci] = nilai !== '' ? nilai : bawaan;
   });
+  const mentah = {
+    statusManual: String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA',
+    mulaiTeks: (peta['Mulai'] === undefined || peta['Mulai'] === null) ? '' : peta['Mulai'],
+    selesaiTeks: (peta['Selesai'] === undefined || peta['Selesai'] === null) ? '' : peta['Selesai'],
+    namaUjian: teks['NamaUjian'],
+    keteranganAtas: teks['KeteranganAtas'],
+    labelJumlahSoal: teks['LabelJumlahSoal'],
+    labelNilaiMaksimal: teks['LabelNilaiMaksimal'],
+  };
+  try { CacheService.getScriptCache().put('CACHE_ADMIN_RAW_V1', JSON.stringify(mentah), 21600); } catch (e) { /* abaikan */ }
+  return mentah;
+}
 
-  // Status efektif: Status manual + jadwal Mulai/Selesai (WIB)
-  const statusManual = String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA';
-  const mulai = parseWaktu_(peta['Mulai']);
-  const selesai = parseWaktu_(peta['Selesai']);
+/** Hitung status efektif (Status manual + jadwal Mulai/Selesai WIB) memakai waktu sekarang. */
+function statusAdminEfektif_(mentah) {
+  const mulai = parseWaktu_(mentah.mulaiTeks);
+  const selesai = parseWaktu_(mentah.selesaiTeks);
   const sekarang = new Date();
-  let status = statusManual;
+  let status = mentah.statusManual;
   let alasan = '';
-  if (statusManual === 'TUTUP') {
+  if (status === 'TUTUP') {
     alasan = 'الاختبار مغلق حالياً.';
   } else if (mulai && sekarang.getTime() < mulai.getTime()) {
     status = 'TUTUP';
@@ -314,21 +411,43 @@ function bacaAdmin_() {
     status = 'TUTUP';
     alasan = 'انتهى وقت الاختبار.';
   }
-
   return {
     status: status,
     buka: status === 'BUKA',
     alasan: alasan,
-    namaUjian: teks['NamaUjian'],
-    keteranganAtas: teks['KeteranganAtas'],
-    labelJumlahSoal: teks['LabelJumlahSoal'],
-    labelNilaiMaksimal: teks['LabelNilaiMaksimal'],
-    mulai: mulai ? Utilities.formatDate(mulai, TZ, 'yyyy-MM-dd HH:mm') : '',
-    selesai: selesai ? Utilities.formatDate(selesai, TZ, 'yyyy-MM-dd HH:mm') : '',
+    mulai: mulai,
+    selesai: selesai,
+    mulaiTeks: mulai ? Utilities.formatDate(mulai, TZ, 'yyyy-MM-dd HH:mm') : '',
+    selesaiTeks: selesai ? Utilities.formatDate(selesai, TZ, 'yyyy-MM-dd HH:mm') : '',
   };
 }
 
-function bacaSoal_() {
+function bacaAdmin_(force) {
+  const mentah = bacaAdminMentah_(force);
+  const eff = statusAdminEfektif_(mentah);
+  return {
+    status: eff.status,
+    buka: eff.buka,
+    alasan: eff.alasan,
+    namaUjian: mentah.namaUjian,
+    keteranganAtas: mentah.keteranganAtas,
+    labelJumlahSoal: mentah.labelJumlahSoal,
+    labelNilaiMaksimal: mentah.labelNilaiMaksimal,
+    mulai: eff.mulaiTeks,
+    selesai: eff.selesaiTeks,
+  };
+}
+
+function bacaSoal_(force) {
+  if (!force) {
+    try {
+      const cached = CacheService.getScriptCache().get('CACHE_SOAL_V1');
+      if (cached) {
+        const arr = JSON.parse(cached);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch (e) { /* baca ulang dari sheet */ }
+  }
   const { shS } = pastikanStruktur_();
   const terakhir = shS.getLastRow();
   if (terakhir < 2) return [];
@@ -354,12 +473,13 @@ function bacaSoal_() {
       kunci: String(r[7] || '').trim().toUpperCase(),
     });
   });
+  try { CacheService.getScriptCache().put('CACHE_SOAL_V1', JSON.stringify(daftar), 21600); } catch (e) { /* abaikan */ }
   return daftar;
 }
 
-function infoPublik_() {
-  const admin = bacaAdmin_();
-  const soal = bacaSoal_();
+function infoPublik_(force) {
+  const admin = bacaAdmin_(force);
+  const soal = bacaSoal_(force);
   const mulaiDate = parseWaktu_(admin.mulai);
   const selesaiDate = parseWaktu_(admin.selesai);
   return {
@@ -418,7 +538,7 @@ function tiketValid_(tiket) {
 /* ============================ KIRIM JAWABAN PILIHAN GANDA ============================ */
 
 function prosesKirimPg_(body) {
-  const admin = bacaAdmin_();
+  const admin = bacaAdmin_(true);
   if (!admin.buka) return { status: 'error', code: 'TUTUP', message: 'الاختبار مغلق حالياً.' };
 
   if (!tiketValid_(body.tiket)) {
@@ -451,7 +571,7 @@ function prosesKirimPg_(body) {
     namaArab = nama; namaLatin = nama;
   }
 
-  const soal = bacaSoal_();
+  const soal = bacaSoal_(true);
   if (!soal.length) return { status: 'error', code: 'TUTUP', message: 'لا توجد أسئلة.' };
 
   const jawaban = (body.jawaban && typeof body.jawaban === 'object') ? body.jawaban : {};
@@ -509,6 +629,7 @@ function prosesKirimPg_(body) {
       ringkas.join('; '), JSON.stringify(rincian), durasiPg
     ];
     shJ.appendRow(baris);
+    tandaiSheetTerbaru_();
 
     return {
       status: 'success', token: token,
@@ -527,18 +648,12 @@ function adminInfo_(body) {
   if (String((body && body.sandi) || '') !== SANDI_ADMIN) {
     return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
   }
-  const { shA } = pastikanStruktur_();
-  const peta = {};
-  if (shA.getLastRow() > 1) {
-    shA.getRange(2, 1, shA.getLastRow() - 1, 2).getValues().forEach(function (r) {
-      if (r[0]) peta[String(r[0]).trim()] = r[1];
-    });
-  }
-  const info = infoPublik_();
+  const mentah = bacaAdminMentah_(true);
+  const info = infoPublik_(true);
   return {
     status: 'success',
     data: {
-      statusManual: String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA',
+      statusManual: mentah.statusManual,
       mulai: info.mulai || '',
       selesai: info.selesai || '',
       namaUjian: info.namaUjian || '',
@@ -599,8 +714,13 @@ function adminUpdate_(body) {
   if (body.keteranganAtas !== undefined)      set('KeteranganAtas', String(body.keteranganAtas).trim());
   if (body.labelJumlahSoal !== undefined)     set('LabelJumlahSoal', String(body.labelJumlahSoal).trim());
   if (body.labelNilaiMaksimal !== undefined)  set('LabelNilaiMaksimal', String(body.labelNilaiMaksimal).trim());
-  return infoPublik_();
+  resetCacheGlobal_(); // Perbarui versi global agar SEMUA perangkat memakai pengaturan terbaru
+  return infoPublik_(true);
 }
+
+/** Trigger (bila dipasang) untuk menginvalidasi cache saat Spreadsheet diedit manual. */
+function onEdit(e) { resetCacheGlobal_(); }
+function onChange(e) { resetCacheGlobal_(); }
 
 /* ============================ UTILITAS ============================ */
 

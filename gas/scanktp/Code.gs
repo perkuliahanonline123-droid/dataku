@@ -21,8 +21,9 @@
 
 const SPREADSHEET_ID   = '1-PbY2CYRBgNWxWppqKXv4R2kBjotc_1c6MfDymn97mI';
 const FOLDER_KTP_ID    = '1kkwUNiFIUu9tj1QeD-iYFwOToeuzp_S0';
-const SHEET_PENGATURAN = 'Pengaturan';
-const SHEET_DATA_BARU  = 'Data KTP';
+const SHEET_PENGATURAN      = 'Pengaturan';
+const SHEET_DATA_MEMENUHI   = 'Data KTP Memenuhi';
+const SHEET_DATA_TIDAK      = 'Data KTP Tidak Memenuhi';
 const TZ               = 'Asia/Jakarta';
 const SANDI_ADMIN      = 'hakim.92';
 const BATAS_UMUR_TAHUN = 22;
@@ -203,14 +204,16 @@ function adminUpdate_(payload) {
 
 /* ============================ SCAN & SIMPAN ============================ */
 
-function ambilSheetData_(ss) {
-  let sh = ss.getSheetByName(SHEET_DATA_BARU);
-  if (sh) return sh;
-  const semua = ss.getSheets();
-  for (let i = 0; i < semua.length; i++) {
-    if (semua[i].getName() !== SHEET_PENGATURAN) return semua[i];
+function ambilSheetData_(ss, nama) {
+  let sh = ss.getSheetByName(nama);
+  if (!sh) {
+    sh = ss.insertSheet(nama);
+    sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  } else if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
+    sh.setFrozenRows(1);
   }
-  sh = ss.insertSheet(SHEET_DATA_BARU);
   return sh;
 }
 
@@ -226,16 +229,19 @@ function prosesScanDanSimpan_(payload) {
   const dataKTP = ekstrakKTPdenganDriveOCR(ocrImage, payload.mimeType);
 
   // 2. Cek batas usia (bila diaktifkan admin di sheet Pengaturan)
+  //    Baik yang memenuhi maupun tidak memenuhi tetap disimpan — ke sheet berbeda.
   const pengaturan = bacaPengaturanScan_();
-  let infoUsia = null;
+  let infoUsia = { lolos: true, umurTeks: '-' };
   if (pengaturan.batasUsiaAktif) {
     infoUsia = periksaBatasUsia_(dataKTP.tanggal_lahir);
-    if (!infoUsia.lolos) {
-      return { status: 'error', code: 'USIA', message: infoUsia.pesan };
-    }
   }
+  const lolos = pengaturan.batasUsiaAktif ? !!infoUsia.lolos : true;
+  const statusUsia = pengaturan.batasUsiaAktif
+    ? (lolos ? 'MEMENUHI' : 'TIDAK MEMENUHI')
+    : 'TANPA SYARAT';
+  const namaSheet = lolos ? SHEET_DATA_MEMENUHI : SHEET_DATA_TIDAK;
 
-  // 3. Langsung simpan foto KTP ke Google Drive
+  // 3. Simpan foto KTP ke Google Drive (keduanya, baik lolos maupun tidak)
   const folder = DriveApp.getFolderById(FOLDER_KTP_ID);
   const safeNama = (dataKTP.nama || 'TANPA_NAMA').replace(/[^a-zA-Z0-9\s]/g, '').trim().replace(/\s+/g, '_');
   const safeNik = (dataKTP.nik || Date.now()).toString().replace(/[^0-9]/g, '');
@@ -246,17 +252,9 @@ function prosesScanDanSimpan_(payload) {
   const savedFile = folder.createFile(blob);
   const fileUrl = savedFile.getUrl();
 
-  // 4. Langsung simpan seluruh data ke Google Spreadsheet
+  // 4. Simpan data ke Google Spreadsheet — sheet dibedakan menurut hasil syarat usia
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = ambilSheetData_(ss);
-
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADER_DATA);
-  }
-
-  const statusUsia = pengaturan.batasUsiaAktif
-    ? (infoUsia ? infoUsia.lolos : false) ? 'MEMENUHI' : 'TIDAK MEMENUHI'
-    : 'TANPA SYARAT';
+  const sheet = ambilSheetData_(ss, namaSheet);
 
   sheet.appendRow([
     new Date(),
@@ -279,6 +277,20 @@ function prosesScanDanSimpan_(payload) {
     statusUsia
   ]);
 
+  // 5. Bila tidak memenuhi syarat usia: data sudah tersimpan, tetapi kembalikan status error
+  if (!lolos) {
+    return {
+      status: 'error',
+      code: 'USIA',
+      message: infoUsia.pesan + ' Data tetap tersimpan di sheet "' + namaSheet + '".',
+      tersimpan: true,
+      sheet: namaSheet,
+      fileUrl: fileUrl,
+      data: dataKTP,
+      usia: infoUsia
+    };
+  }
+
   // Pilih link grup WhatsApp sesuai jenis kelamin pada data KTP
   const jk = String(dataKTP.jenis_kelamin || '').trim().toUpperCase();
   const grup = /PEREMPUAN/.test(jk) ? 'PEREMPUAN' : (/LAKI/.test(jk) ? 'LAKI-LAKI' : '');
@@ -291,6 +303,8 @@ function prosesScanDanSimpan_(payload) {
     message: 'Data KTP berhasil dibaca dan tersimpan otomatis ke Spreadsheet & Drive.',
     data: dataKTP,
     fileUrl: fileUrl,
+    tersimpan: true,
+    sheet: namaSheet,
     usia: pengaturan.batasUsiaAktif && infoUsia ? infoUsia : null,
     lanjutan: {
       aktif: lanjutanAktif,

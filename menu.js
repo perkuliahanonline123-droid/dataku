@@ -14,7 +14,7 @@
         { file: 'ujian.html',       label: 'Ujian',       icon: 'fa-solid fa-file-alt' },
         { file: 'exam.html',        label: 'Exam',        icon: 'fa-solid fa-clipboard-list' },
         { file: 'pengumuman.html',  label: 'Pengumuman',  icon: 'fa-solid fa-bullhorn' },
-        { file: 'spmb.html',        label: 'INFO SPMB',   icon: 'fa-solid fa-user-graduate' },
+        { file: 'spmb.html',        label: 'Info SPMB',   icon: 'fa-solid fa-user-graduate' },
         { file: 'insya.html',       label: "Insya'",      icon: 'fa-solid fa-feather-pointed' },
         { file: 'inputnilai.html',  label: 'Input Nilai', icon: 'fa-solid fa-pen-to-square' },
         { file: 'scanktp.html',     label: 'Scan KTP',    icon: 'fa-solid fa-id-card' }

@@ -634,7 +634,6 @@
                 <div class="alert" id="adminFormAlert" role="alert"></div>
 
                 <div class="adm-actions">
-                    <button class="btn-ghost" id="adminReload" type="button"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
                     <button class="primary" id="adminSave" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span id="adminSaveText">Simpan Perubahan</span></button>
                 </div>
             </form>
@@ -1248,7 +1247,7 @@
         status: $('admStatus'), mulai: $('admMulai'), selesai: $('admSelesai'),
         namaUjian: $('admNamaUjian'), keteranganAtas: $('admKeteranganAtas'),
         labelJumlah: $('admLabelJumlah'), labelMaks: $('admLabelMaks'),
-        formAlert: $('adminFormAlert'), reload: $('adminReload'), save: $('adminSave'), saveText: $('adminSaveText')
+        formAlert: $('adminFormAlert'), save: $('adminSave'), saveText: $('adminSaveText')
     };
     let adminSandi = '';
     let adminMenyimpan = false;
@@ -1412,7 +1411,6 @@
     adm.loginBtn.addEventListener('click', adminLogin);
     adm.sandiInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); adminLogin(); } });
     adm.form.addEventListener('submit', simpanAdmin);
-    adm.reload.addEventListener('click', adminMuatInfo);
 
     muatAwal();
 })();

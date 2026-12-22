@@ -347,6 +347,18 @@
             border-radius: 0; padding: 0; max-width: 100%; text-align: center;
         }
         @media (max-width: 720px) { .closed-jadwal-line { font-size: 15px; } }
+
+        /* Hitung mundur pada layar tertutup (sebelum ujian dimulai) */
+        .closed-countdown { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 18px; direction: ltr; }
+        .cd-box {
+            min-width: 58px; background: #FFFDFB; border: 1.5px solid var(--gold-accent);
+            border-radius: 12px; padding: 9px 6px 7px; text-align: center;
+            box-shadow: 0 4px 12px rgba(104, 19, 26, .06);
+        }
+        .cd-val { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--crimson-dark); line-height: 1.1; }
+        .cd-lbl { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-solid); margin-top: 4px; }
+        .cd-sep { font-size: 22px; font-weight: 700; color: var(--gold-solid); line-height: 1; padding-top: 13px; }
+        @media (max-width: 720px) { .cd-box { min-width: 50px; padding: 8px 4px 6px; } .cd-val { font-size: 22px; } .cd-sep { padding-top: 10px; } }
         .spinner {
             width: 34px; height: 34px; border-radius: 50%;
             border: 3px solid var(--border-light); border-top-color: var(--crimson-dark);
@@ -503,6 +515,15 @@
             <div class="closed-jadwal hidden" id="closedJadwal">
                 <div class="closed-jadwal-line" id="closedJadwalTeks" dir="rtl" lang="ar"></div>
             </div>
+            <div class="closed-countdown hidden" id="closedCountdown" aria-label="Hitung mundur menuju pembukaan ujian">
+                <div class="cd-box"><div class="cd-val" id="cdHari">00</div><div class="cd-lbl">Hari</div></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-box"><div class="cd-val" id="cdJam">00</div><div class="cd-lbl">Jam</div></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-box"><div class="cd-val" id="cdMenit">00</div><div class="cd-lbl">Menit</div></div>
+                <div class="cd-sep">:</div>
+                <div class="cd-box"><div class="cd-val" id="cdDetik">00</div><div class="cd-lbl">Detik</div></div>
+            </div>
         </section>
 
         <!-- TAHAP 1: PILIHAN GANDA -->
@@ -657,6 +678,7 @@
         mc: $('stateMc'), success: $('stateSuccess'),
         errorText: $('errorText'), btnReload: $('btnReload'), closedTitle: $('closedTitle'),
         closedJadwal: $('closedJadwal'), closedJadwalTeks: $('closedJadwalTeks'),
+        closedCountdown: $('closedCountdown'), cdHari: $('cdHari'), cdJam: $('cdJam'), cdMenit: $('cdMenit'), cdDetik: $('cdDetik'),
         mJudul: $('mJudul'), mAtas: $('mAtas'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
         mBadgeBatas: $('mBadgeBatas'), mBadgeSisa: $('mBadgeSisa'),
         inpNama: $('inpNama'), inpSemester: $('inpSemester'),
@@ -681,6 +703,7 @@
     let timerSisa = null;
     let batasSelesaiMs = 0;
     let infoJadwalTerakhir = null;
+    let timerHitungMundur = null;
     const layarHp = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
     const TEKS_HINT = 'اكتب اسمك الكامل واختر اسمك من القائمة المقترحة، وأدخل الفصل الدراسي لتظهر الأسئلة.';
     let saranTimer = null;
@@ -765,10 +788,46 @@
         if (el.closedJadwal) el.closedJadwal.classList.toggle('hidden', !teks);
     }
 
+    function hentikanHitungMundur() {
+        if (timerHitungMundur) { clearInterval(timerHitungMundur); timerHitungMundur = null; }
+        if (el.closedCountdown) el.closedCountdown.classList.add('hidden');
+    }
+
+    // Hitung mundur (hari : jam : menit : detik) menuju tanggal Mulai saat ujian belum dibuka
+    function mulaiHitungMundur(info) {
+        hentikanHitungMundur();
+        if (!el.closedCountdown || !info) return;
+        const alasan = String(info.alasan || '');
+        if (alasan.indexOf('يبدأ') < 0) return; // hanya saat "لم يبدأ الاختبار بعد."
+        const target = info.mulaiISO ? new Date(info.mulaiISO).getTime() : NaN;
+        if (isNaN(target) || target <= Date.now()) return;
+
+        function duaDigit(n) { return ('0' + n).slice(-2); }
+        function perbarui() {
+            const sisa = target - Date.now();
+            if (sisa <= 0) {
+                el.cdHari.textContent = '00'; el.cdJam.textContent = '00';
+                el.cdMenit.textContent = '00'; el.cdDetik.textContent = '00';
+                hentikanHitungMundur();
+                setTimeout(function () { if (!selesai && !terkirimPg) muatAwal(); }, 800);
+                return;
+            }
+            const totalDetik = Math.floor(sisa / 1000);
+            el.cdHari.textContent = duaDigit(Math.floor(totalDetik / 86400));
+            el.cdJam.textContent = duaDigit(Math.floor((totalDetik % 86400) / 3600));
+            el.cdMenit.textContent = duaDigit(Math.floor((totalDetik % 3600) / 60));
+            el.cdDetik.textContent = duaDigit(totalDetik % 60);
+        }
+        el.closedCountdown.classList.remove('hidden');
+        perbarui();
+        timerHitungMundur = setInterval(perbarui, 1000);
+    }
+
     function keTutup(pesan) {
         el.closedTitle.textContent = pesan || 'الاختبار مغلق حالياً.';
         aturJadwalTutup(infoJadwalTerakhir);
         if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
+        mulaiHitungMundur(infoJadwalTerakhir);
         tampilkan('closed');
     }
 
@@ -870,6 +929,7 @@
                 el.mBadgeDerajat.querySelector('span').textContent = labelMaks + ': ' + totalPoin;
                 aturJadwalBadge(info);
 
+                hentikanHitungMundur();
                 tampilkan('mc');
                 perbaruiTampilanSoal(false);
                 perbaruiMc();
@@ -1220,6 +1280,7 @@
                     else if (sedangDitutup) {
                         el.closedTitle.textContent = info.alasan || 'الاختبار مغلق حالياً.';
                         aturJadwalTutup(info);
+                        mulaiHitungMundur(info);
                     }
                 } else if (sedangDitutup) {
                     // jadwal Mulai tiba (atau admin membuka lagi) → muat ulang halaman ujian

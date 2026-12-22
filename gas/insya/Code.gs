@@ -44,7 +44,8 @@ const HEADER_JAWABAN = [
 
 /* ============================ CACHE GLOBAL & VERSI ============================ */
 
-const CACHE_DATA_KEYS = ['CACHE_PENGATURAN_V1'];
+const CACHE_SCHEMA = '2';
+const CACHE_DATA_KEYS = ['CACHE_PENGATURAN_V1', 'CACHE_PENGATURAN_V2'];
 
 function versiBaru_() {
   return String(new Date().getTime()) + '_' + Math.floor(Math.random() * 10000);
@@ -80,6 +81,13 @@ function versiCacheGlobal_(forceRefresh, cekSheet) {
   if (!versi) {
     versi = versiBaru_();
     props.setProperty('GLOBAL_CACHE_VERSION', versi);
+  }
+  // Migrasi format cache: paksa semua perangkat mengambil ulang data dengan format waktu yang benar
+  if (props.getProperty('CACHE_SCHEMA_VERSION') !== CACHE_SCHEMA) {
+    props.setProperty('CACHE_SCHEMA_VERSION', CACHE_SCHEMA);
+    versi = versiBaru_();
+    props.setProperty('GLOBAL_CACHE_VERSION', versi);
+    hapusCacheData_();
   }
   if (forceRefresh) {
     versi = versiBaru_();
@@ -187,11 +195,27 @@ function pastikanStruktur_() {
   return { shP: shP, shJ: shJ };
 }
 
+/** Normalisasi nilai jam dari sheet menjadi teks WIB "YYYY-MM-DD HH:mm" agar aman disimpan di cache JSON. */
+function normalWaktuMentah_(nilai) {
+  if (nilai === null || nilai === undefined || nilai === '') return '';
+  if (nilai instanceof Date) {
+    return isNaN(nilai.getTime()) ? '' : Utilities.formatDate(nilai, TZ, 'yyyy-MM-dd HH:mm');
+  }
+  const s = String(nilai).trim();
+  if (s === '') return '';
+  // String ISO (mis. sisa cache lama "2026-12-22T13:00:00.000Z") → konversi ke WIB
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return Utilities.formatDate(d, TZ, 'yyyy-MM-dd HH:mm');
+  }
+  return s;
+}
+
 /** Pengaturan mentah (cache server 6 jam; diinvalidasi saat versi global berubah). */
 function bacaPengaturanMentah_(force) {
   if (!force) {
     try {
-      const cached = CacheService.getScriptCache().get('CACHE_PENGATURAN_V1');
+      const cached = CacheService.getScriptCache().get('CACHE_PENGATURAN_V2');
       if (cached) return JSON.parse(cached);
     } catch (e) { /* baca ulang dari sheet */ }
   }
@@ -203,10 +227,10 @@ function bacaPengaturanMentah_(force) {
     judul: String(peta['Judul'] || "Menulis Insya' Bahasa Arab").trim(),
     statusSheet: String(peta['Status'] || 'BUKA').trim().toUpperCase(),
     minimalKata: Math.max(1, Number(peta['MinimalKata']) || 700),
-    mulaiTeks: peta['Mulai'] === undefined ? '' : peta['Mulai'],
-    selesaiTeks: peta['Selesai'] !== undefined ? peta['Selesai'] : peta['Deadline'],
+    mulaiTeks: normalWaktuMentah_(peta['Mulai']),
+    selesaiTeks: normalWaktuMentah_(peta['Selesai'] !== undefined ? peta['Selesai'] : peta['Deadline']),
   };
-  try { CacheService.getScriptCache().put('CACHE_PENGATURAN_V1', JSON.stringify(mentah), 21600); } catch (e) { /* abaikan */ }
+  try { CacheService.getScriptCache().put('CACHE_PENGATURAN_V2', JSON.stringify(mentah), 21600); } catch (e) { /* abaikan */ }
   return mentah;
 }
 

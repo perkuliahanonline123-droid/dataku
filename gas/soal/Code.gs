@@ -33,7 +33,8 @@ const SHEET_JAWABAN   = 'Jawaban';
 const TZ              = 'Asia/Jakarta';
 const SANDI_ADMIN     = 'hakim.92';
 const OPSI_SAH        = ['A', 'B', 'C', 'D'];
-const CACHE_DATA_KEYS = ['CACHE_SOAL_V1', 'CACHE_ADMIN_RAW_V1', 'PESERTA_TES_V3'];
+const CACHE_SCHEMA    = '2';
+const CACHE_DATA_KEYS = ['CACHE_SOAL_V1', 'CACHE_ADMIN_RAW_V1', 'CACHE_ADMIN_RAW_V2', 'PESERTA_TES_V3'];
 
 const ADMIN_TEKS = [
   ['NamaUjian',           'اختبار اللغة العربية',          'Judul utama ujian di halaman (bahasa Arab)'],
@@ -98,6 +99,13 @@ function versiCacheGlobal_(forceRefresh, cekSheet) {
   if (!versi) {
     versi = versiBaru_();
     props.setProperty('GLOBAL_CACHE_VERSION', versi);
+  }
+  // Migrasi format cache: paksa semua perangkat mengambil ulang data dengan format waktu yang benar
+  if (props.getProperty('CACHE_SCHEMA_VERSION') !== CACHE_SCHEMA) {
+    props.setProperty('CACHE_SCHEMA_VERSION', CACHE_SCHEMA);
+    versi = versiBaru_();
+    props.setProperty('GLOBAL_CACHE_VERSION', versi);
+    hapusCacheData_();
   }
   if (forceRefresh) {
     versi = versiBaru_();
@@ -350,11 +358,27 @@ function cariPesertaPublik_(q) {
   return { status: 'success', hasil: hasil };
 }
 
+/** Normalisasi nilai jam dari sheet menjadi teks WIB "YYYY-MM-DD HH:mm" agar aman disimpan di cache JSON. */
+function normalWaktuMentah_(nilai) {
+  if (nilai === null || nilai === undefined || nilai === '') return '';
+  if (nilai instanceof Date) {
+    return isNaN(nilai.getTime()) ? '' : Utilities.formatDate(nilai, TZ, 'yyyy-MM-dd HH:mm');
+  }
+  const s = String(nilai).trim();
+  if (s === '') return '';
+  // String ISO (mis. sisa cache lama "2026-12-22T13:00:00.000Z") → konversi ke WIB
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return Utilities.formatDate(d, TZ, 'yyyy-MM-dd HH:mm');
+  }
+  return s;
+}
+
 /** Pengaturan Admin mentah (di-cache 6 jam di server; diinvalidasi saat versi berubah). */
 function bacaAdminMentah_(force) {
   if (!force) {
     try {
-      const cached = CacheService.getScriptCache().get('CACHE_ADMIN_RAW_V1');
+      const cached = CacheService.getScriptCache().get('CACHE_ADMIN_RAW_V2');
       if (cached) return JSON.parse(cached);
     } catch (e) { /* baca ulang dari sheet */ }
   }
@@ -384,14 +408,14 @@ function bacaAdminMentah_(force) {
   });
   const mentah = {
     statusManual: String(peta['Status'] || 'BUKA').trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA',
-    mulaiTeks: (peta['Mulai'] === undefined || peta['Mulai'] === null) ? '' : peta['Mulai'],
-    selesaiTeks: (peta['Selesai'] === undefined || peta['Selesai'] === null) ? '' : peta['Selesai'],
+    mulaiTeks: normalWaktuMentah_(peta['Mulai']),
+    selesaiTeks: normalWaktuMentah_(peta['Selesai']),
     namaUjian: teks['NamaUjian'],
     keteranganAtas: teks['KeteranganAtas'],
     labelJumlahSoal: teks['LabelJumlahSoal'],
     labelNilaiMaksimal: teks['LabelNilaiMaksimal'],
   };
-  try { CacheService.getScriptCache().put('CACHE_ADMIN_RAW_V1', JSON.stringify(mentah), 21600); } catch (e) { /* abaikan */ }
+  try { CacheService.getScriptCache().put('CACHE_ADMIN_RAW_V2', JSON.stringify(mentah), 21600); } catch (e) { /* abaikan */ }
   return mentah;
 }
 

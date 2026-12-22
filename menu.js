@@ -51,15 +51,19 @@
             '.dataku-menu-backdrop.open{opacity:1;visibility:visible;}',
             '.dataku-menu-panel{position:fixed;top:0;right:0;bottom:0;z-index:10001;width:280px;max-width:82vw;background:#FFFDFB;border-left:1px solid #E2D8C9;box-shadow:-8px 0 30px rgba(30,26,26,.2);padding:14px 12px 24px;overflow-y:auto;transform:translateX(105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease;direction:ltr;}',
             '.dataku-menu-panel.open{transform:translateX(0);visibility:visible;}',
-            '.dataku-menu-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px;margin-bottom:8px;border-bottom:1px solid #E8DFD3;}',
-            '.dataku-menu-head span{font-family:"Playfair Display","Inter",serif;font-weight:700;font-size:16px;color:#68131A;letter-spacing:.3px;}',
-            '.dataku-menu-close{width:34px;height:34px;border-radius:50%;border:1px solid #E2D8C9;background:#FFFFFF;color:#68131A;font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}',
+            '.dataku-menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 4px 12px;margin-bottom:8px;border-bottom:1px solid #E8DFD3;}',
+            '.dataku-menu-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;text-decoration:none;color:inherit;}',
+            '.dataku-menu-brand img{height:44px;width:auto;max-width:76px;object-fit:contain;display:block;flex:0 0 auto;}',
+            '.dataku-menu-brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.15;}',
+            '.dataku-menu-brand-text strong{font-family:"Playfair Display","Inter",serif;font-weight:700;font-size:17px;color:#68131A;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+            '.dataku-menu-brand-text small{font-family:"Inter",sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.7px;text-transform:uppercase;color:#8A7A6B;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+            '.dataku-menu-close{width:36px;height:36px;border-radius:50%;border:1px solid #E8DFD3;background:#F6F3EF;color:#68131A;font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;}',
             '.dataku-menu-close:active{background:#F8F4EE;}',
-            '.dataku-menu-panel a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;text-decoration:none;color:#1E1A1A;font-family:"Inter",sans-serif;font-size:14px;font-weight:600;letter-spacing:.2px;transition:background .15s ease,color .15s ease;}',
-            '.dataku-menu-panel a i{width:20px;text-align:center;color:#9A6B21;font-size:15px;}',
-            '.dataku-menu-panel a:hover,.dataku-menu-panel a:active{background:#F8F4EE;}',
-            '.dataku-menu-panel a.active{background:#F3ECE2;color:#68131A;font-weight:800;}',
-            '.dataku-menu-panel a.active i{color:#68131A;}',
+            '.dataku-menu-panel > a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;text-decoration:none;color:#1E1A1A;font-family:"Inter",sans-serif;font-size:14px;font-weight:600;letter-spacing:.2px;transition:background .15s ease,color .15s ease;}',
+            '.dataku-menu-panel > a i{width:20px;text-align:center;color:#9A6B21;font-size:15px;}',
+            '.dataku-menu-panel > a:hover,.dataku-menu-panel > a:active{background:#F8F4EE;}',
+            '.dataku-menu-panel > a.active{background:#F3ECE2;color:#68131A;font-weight:800;}',
+            '.dataku-menu-panel > a.active i{color:#68131A;}',
             '@media print{.dataku-menu-btn,.dataku-menu-panel,.dataku-menu-backdrop,.nav-links{display:none !important;}}'
         ].join('\n');
         document.head.appendChild(st);
@@ -123,8 +127,13 @@
         panel.className = 'dataku-menu-panel';
         panel.setAttribute('aria-label', 'Menu pintasan');
         panel.innerHTML =
-            '<div class="dataku-menu-head"><span>Menu</span>' +
-            '<button type="button" class="dataku-menu-close" id="datakuMenuClose" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button></div>' +
+            '<div class="dataku-menu-head">' +
+                '<a class="dataku-menu-brand" href="index.html" aria-label="Dataku — Beranda">' +
+                    '<img src="/logo.webp" alt="Logo Dataku">' +
+                    '<span class="dataku-menu-brand-text"><strong>Dataku</strong><small>Portal Akademik</small></span>' +
+                '</a>' +
+                '<button type="button" class="dataku-menu-close" id="datakuMenuClose" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>' +
+            '</div>' +
             MENU.map(function (m) {
                 var aktif = m.file === halaman ? ' active' : '';
                 return '<a href="' + m.file + '" class="' + aktif.trim() + '">' +

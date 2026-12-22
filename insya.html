@@ -638,7 +638,10 @@
     let batasLewat = false;
     let formDiinisialisasi = false;
     const DRAFT_KEY = 'dataku_insya_draft_v1';
-    const INFO_KEY = 'dataku_insya_info_v1';
+    const INFO_KEY = 'dataku_insya_info_v2';
+    const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 tahun
+    let infoCacheTerakhir = null;
+    let modeOffline = false;
     let timerDraft = null;
     let draftSudahDicek = false;
 
@@ -827,32 +830,56 @@
         try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* abaikan */ }
     }
 
-    function simpanInfoOffline(info) {
-        try {
-            localStorage.setItem(INFO_KEY, JSON.stringify({
-                judul: info.judul || '',
-                minimalKata: Number(info.minimalKata) || 700,
-                selesai: info.selesai || info.deadline || '',
-                selesaiTeks: info.selesaiTeks || info.deadlineTeks || '',
-                mulai: info.mulai || '',
-                bolehKirim: !!info.bolehKirim,
-                alasan: info.alasan || '',
-                tersimpan: Date.now()
-            }));
-        } catch (e) { /* abaikan */ }
-    }
-
-    function ambilInfoOffline() {
+    function bacaCacheInfoInsya() {
         try {
             const raw = localStorage.getItem(INFO_KEY);
             if (!raw) return null;
-            const d = JSON.parse(raw);
-            return (d && typeof d === 'object' && d.bolehKirim) ? d : null;
+            const c = JSON.parse(raw);
+            if (!c || !c.data || !c.ts) return null;
+            if (Date.now() - Number(c.ts) > CACHE_DURATION) {
+                localStorage.removeItem(INFO_KEY);
+                return null;
+            }
+            return c;
         } catch (e) { return null; }
     }
 
-    function hapusInfoOffline() {
+    function simpanCacheInfoInsya(info, versi) {
+        const c = {
+            ts: Date.now(),
+            version: String(versi || (info && info.cacheVersion) || (infoCacheTerakhir && infoCacheTerakhir.version) || ''),
+            data: info
+        };
+        try { localStorage.setItem(INFO_KEY, JSON.stringify(c)); } catch (e) { /* penyimpanan penuh/diblokir */ }
+        infoCacheTerakhir = c;
+        return c;
+    }
+
+    function hapusCacheInfoInsya() {
         try { localStorage.removeItem(INFO_KEY); } catch (e) { /* abaikan */ }
+        infoCacheTerakhir = null;
+    }
+
+    // Status buka/tutup mengikuti waktu perangkat untuk info yang berasal dari jadwal
+    function infoInsyaSesuaiWaktu(info) {
+        if (!info) return info;
+        const x = Object.assign({}, info);
+        if (x.statusTugas === 'TUTUP') return x; // ditutup manual oleh admin
+        const now = Date.now();
+        const mulai = x.mulai ? new Date(x.mulai).getTime() : NaN;
+        const selesai = (x.selesai || x.deadline) ? new Date(x.selesai || x.deadline).getTime() : NaN;
+        const alasanAsli = String(info.alasan || '');
+        const dariJadwal = info.bolehKirim === true ||
+            alasanAsli.indexOf('belum dimulai') >= 0 || alasanAsli.indexOf('berakhir') >= 0;
+        if (!dariJadwal) return x;
+        if (!isNaN(mulai) && now < mulai) {
+            x.bolehKirim = false; x.alasan = 'Waktu pengerjaan belum dimulai.';
+        } else if (!isNaN(selesai) && now > selesai) {
+            x.bolehKirim = false; x.alasan = 'Waktu pengerjaan sudah berakhir.';
+        } else {
+            x.bolehKirim = true; x.alasan = '';
+        }
+        return x;
     }
 
     function tampilStatusDraft(ts) {
@@ -925,33 +952,101 @@
     window.addEventListener('beforeunload', function () { simpanDraft(); });
     window.addEventListener('pagehide', function () { simpanDraft(); });
     document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'hidden') simpanDraft();
+        if (document.visibilityState === 'hidden') {
+            simpanDraft();
+        } else if (!dikirim) {
+            const cache = bacaCacheInfoInsya();
+            if (cache) cekVersiInsya(cache.version || '');
+        }
+    });
+    window.addEventListener('online', function () {
+        if (!dikirim && modeOffline) { modeOffline = false; muatInfo(); }
     });
 
-    // ====== MUAT INFO ======
-    function muatInfo() {
-        tampilkan('loading');
-        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+    // ====== MUAT INFO (CACHE GLOBAL 1 TAHUN + CEK VERSI) ======
+    function ambilInfoInsyaServer(opts) {
+        opts = opts || {};
+        const url = API_URL + '?action=getInfo&t=' + Date.now() + (opts.forceRefresh ? '&forceRefresh=true' : '');
+        return fetch(url, { cache: 'no-store', redirect: 'follow' })
             .then(function (r) { return r.json(); })
             .then(function (res) {
                 if (!res || res.status !== 'success') throw new Error((res && res.message) || 'Respon tidak valid');
-                terapkanInfo(res, true);
-            })
-            .catch(function (err) {
-                const infoCache = ambilInfoOffline();
-                if (infoCache) {
-                    // Internet hilang / server tak terjangkau: lanjutkan dari draf & info terakhir
-                    terapkanInfo(infoCache, true);
-                    if (!el.form.classList.contains('hidden')) {
-                        tampilAlert('Tidak ada koneksi internet. Draf Anda tetap aman di perangkat ini dan dapat dilanjutkan; pengiriman akan diproses saat koneksi kembali.', 'info');
-                        setTimeout(sembunyiAlert, 7000);
-                    }
-                    return;
-                }
-                el.errorText.textContent = 'Tidak dapat memuat informasi tugas (' + (err.message || 'jaringan error') + '). Periksa koneksi lalu coba lagi.';
-                tampilkan('error');
+                const versi = opts.versi || res.cacheVersion || (infoCacheTerakhir && infoCacheTerakhir.version) || '';
+                simpanCacheInfoInsya(res, versi);
+                modeOffline = false;
+                terapkanInfo(infoInsyaSesuaiWaktu(res), true);
+                return res;
             });
     }
+
+    function tanganiGagalMuatInsya(err) {
+        const cache = bacaCacheInfoInsya();
+        if (cache) {
+            modeOffline = true;
+            terapkanInfo(infoInsyaSesuaiWaktu(cache.data), true);
+            if (!el.form.classList.contains('hidden')) {
+                tampilAlert('Tidak ada koneksi internet. Draf Anda tetap aman di perangkat ini dan dapat dilanjutkan; pengiriman akan diproses saat koneksi kembali.', 'info');
+                setTimeout(sembunyiAlert, 7000);
+            }
+            return;
+        }
+        el.errorText.textContent = 'Tidak dapat memuat informasi tugas (' + ((err && err.message) || 'jaringan error') + '). Periksa koneksi lalu coba lagi.';
+        tampilkan('error');
+    }
+
+    function cekVersiInsya(versiLokal) {
+        return fetch(API_URL + '?action=cek_versi&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (!res || res.status !== 'success' || dikirim) return null;
+                const versiServer = res.cacheVersion ? String(res.cacheVersion) : '';
+                const versiLama = versiLokal ? String(versiLokal) : '';
+                if (versiServer && versiServer !== versiLama) {
+                    return ambilInfoInsyaServer({ versi: versiServer }).catch(function () { return null; });
+                }
+                const cache = bacaCacheInfoInsya();
+                if (cache) {
+                    const infoBaru = infoInsyaSesuaiWaktu(cache.data);
+                    const berubah = (!!infoBaru.bolehKirim !== !!cache.data.bolehKirim) ||
+                        (String(infoBaru.alasan || '') !== String(cache.data.alasan || ''));
+                    if (berubah) {
+                        simpanCacheInfoInsya(infoBaru, cache.version);
+                        terapkanInfo(infoBaru, false);
+                    }
+                }
+                return null;
+            })
+            .catch(function () { return null; });
+    }
+
+    function muatInfo(paksa) {
+        if (!paksa) {
+            const cache = bacaCacheInfoInsya();
+            if (cache) {
+                infoCacheTerakhir = cache;
+                const infoTampil = infoInsyaSesuaiWaktu(cache.data);
+                if (!!infoTampil.bolehKirim !== !!cache.data.bolehKirim || infoTampil.alasan !== cache.data.alasan) {
+                    simpanCacheInfoInsya(infoTampil, cache.version);
+                }
+                terapkanInfo(infoTampil, true);
+                cekVersiInsya(cache.version || '');
+                return;
+            }
+        }
+        tampilkan('loading');
+        ambilInfoInsyaServer({}).catch(tanganiGagalMuatInsya);
+    }
+
+    async function refreshDataSemua() {
+        try {
+            // forceRefresh=true di server: versi global diperbarui + cache server dibersihkan
+            await ambilInfoInsyaServer({ forceRefresh: true });
+            return { message: "Data Insya' berhasil diperbarui untuk semua perangkat." };
+        } catch (err) {
+            throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');
+        }
+    }
+    window.datakuRefreshAll = refreshDataSemua;
 
     function terapkanInfo(info, pertama) {
         cfg = {
@@ -963,7 +1058,6 @@
             bolehKirim: !!info.bolehKirim,
             alasan: info.alasan || ''
         };
-        if (cfg.bolehKirim) simpanInfoOffline(info); else hapusInfoOffline();
 
         // Judul
         const arab = /[\u0600-\u06FF]/.test(cfg.judul || '');
@@ -1086,15 +1180,13 @@
     }
 
     el.btnSubmit.addEventListener('click', kirim);
-    el.btnReload.addEventListener('click', muatInfo);
+    el.btnReload.addEventListener('click', function () { muatInfo(true); });
 
-    // Cek ulang status secara berkala (judul / buka-tutup bisa diubah admin)
+    // Cek versi global secara berkala (ringan; hanya muat ulang data bila ada perubahan)
     setInterval(function () {
         if (dikirim) return;
-        fetch(API_URL + '?action=getInfo&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' })
-            .then(function (r) { return r.json(); })
-            .then(function (res) { if (res && res.status === 'success') terapkanInfo(res, false); })
-            .catch(function () { /* abaikan, coba lagi nanti */ });
+        const cache = bacaCacheInfoInsya();
+        if (cache) cekVersiInsya(cache.version || '');
     }, REFRESH_MS);
 
     // ====== PANEL ADMIN (riwayat kiriman) ======

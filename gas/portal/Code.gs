@@ -70,6 +70,23 @@ function doGet(e) {
     }
   }
 
+  // Endpoint versi khusus Hasil Lomba (refresh semua perangkat + ikut perubahan data portal)
+  if (action === 'cek_versi_lomba') {
+    var versiLomba = scriptProps.getProperty('GLOBAL_LOMBA_VERSION');
+    if (!versiLomba) {
+      versiLomba = versiBaru_();
+      scriptProps.setProperty('GLOBAL_LOMBA_VERSION', versiLomba);
+    }
+    if (e.parameter.forceRefresh === 'true') {
+      versiLomba = versiBaru_();
+      scriptProps.setProperty('GLOBAL_LOMBA_VERSION', versiLomba);
+    }
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'success',
+      cacheVersion: versiLomba + '|' + currentVersion
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+
   // 1. ENDPOINT RINGAN UNTUK CEK VERSI DARI SEMUA PERANGKAT
   if (action === "cek_versi") {
     return ContentService.createTextOutput(JSON.stringify({

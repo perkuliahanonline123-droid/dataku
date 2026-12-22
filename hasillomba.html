@@ -755,8 +755,10 @@
                 .replace(/'/g, '&#39;');
         }
 
+        const PORTAL_API = 'https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec';
         const HASIL_CACHE_KEY = "dataku_hasillomba_cache_v1";
         const HASIL_FILTER_KEY = "dataku_hasillomba_filter_v1";
+        const HASIL_VERSION_KEY = "dataku_hasillomba_version_v1";
         const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 tahun
         let terakhirCekLomba = 0;
 
@@ -841,7 +843,7 @@
             }
         }
 
-        async function fetchDataLomba(paksa) {
+        async function fetchDataLomba(paksa, versi) {
             let adaCache = false;
             if (!paksa) {
                 const hasilCache = bacaCacheLomba();
@@ -857,7 +859,10 @@
 
                 if (result && result.status === "success") {
                     terakhirCekLomba = Date.now();
-                    try { localStorage.setItem(HASIL_CACHE_KEY, JSON.stringify({ result: result, tersimpan: Date.now() })); } catch (e) { }
+                    const versiSimpan = String(versi || localStorage.getItem(HASIL_VERSION_KEY) || "");
+                    try {
+                        localStorage.setItem(HASIL_CACHE_KEY, JSON.stringify({ result: result, tersimpan: Date.now(), version: versiSimpan }));
+                    } catch (e) { }
                     terapkanHasilLomba(result);
                     if (document.getElementById("searchInput").value.trim() !== "") cariNama();
                     return result;
@@ -875,24 +880,56 @@
             }
         }
 
-        function refreshDataSemua() {
-            return fetchDataLomba(true).then(function () {
-                return { message: 'Data hasil lomba berhasil diperbarui.' };
-            }).catch(function () {
+        async function sinkronLomba(selaluAmbil) {
+            const adaCache = !!bacaCacheLomba();
+            try {
+                const res = await fetch(`${PORTAL_API}?action=cek_versi_lomba&t=${Date.now()}`, {
+                    method: "GET", redirect: "follow", cache: "no-store"
+                });
+                const data = await res.json();
+                if (!data || data.status !== "success" || !data.cacheVersion) throw new Error('versi');
+                const versiServer = String(data.cacheVersion);
+                const versiLokal = localStorage.getItem(HASIL_VERSION_KEY) || "";
+                if (!adaCache || !versiLokal || versiServer !== versiLokal) {
+                    localStorage.setItem(HASIL_VERSION_KEY, versiServer);
+                    await fetchDataLomba(false, versiServer);
+                } else if (selaluAmbil) {
+                    // cek data terbaru diam-diam saat halaman dibuka (tanpa spinner)
+                    await fetchDataLomba(false, versiServer);
+                }
+            } catch (e) {
+                if (!adaCache || selaluAmbil) await fetchDataLomba(false);
+            }
+        }
+
+        async function refreshDataSemua() {
+            try {
+                const res = await fetch(`${PORTAL_API}?action=cek_versi_lomba&forceRefresh=true&t=${Date.now()}`, {
+                    method: "GET", redirect: "follow", cache: "no-store"
+                });
+                const data = await res.json();
+                if (!data || data.status !== "success" || !data.cacheVersion) {
+                    throw new Error('versi');
+                }
+                const versiBaru = String(data.cacheVersion);
+                localStorage.setItem(HASIL_VERSION_KEY, versiBaru);
+                await fetchDataLomba(true, versiBaru);
+                return { message: 'Data hasil lomba berhasil diperbarui untuk semua perangkat.' };
+            } catch (err) {
                 throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');
-            });
+            }
         }
         window.datakuRefreshAll = refreshDataSemua;
 
         document.addEventListener("visibilitychange", function () {
-            if (document.visibilityState === "visible" && Date.now() - terakhirCekLomba > 300000) {
-                fetchDataLomba(false);
-            }
+            if (document.visibilityState !== "visible") return;
+            sinkronLomba(false);
+            if (Date.now() - terakhirCekLomba > 300000) fetchDataLomba(false);
         });
         setInterval(function () {
-            if (document.visibilityState === "visible" && Date.now() - terakhirCekLomba > 300000) {
-                fetchDataLomba(false);
-            }
+            if (document.visibilityState !== "visible") return;
+            sinkronLomba(false);
+            if (Date.now() - terakhirCekLomba > 300000) fetchDataLomba(false);
         }, 60000);
 
         // FUNGSI PENCARIAN NAMA PESERTA
@@ -937,7 +974,14 @@
                 const cariTersimpan = localStorage.getItem(HASIL_FILTER_KEY);
                 if (cariTersimpan) document.getElementById("searchInput").value = cariTersimpan;
             } catch (e) { }
-            fetchDataLomba();
+            const hasilCache = bacaCacheLomba();
+            if (hasilCache) {
+                terapkanHasilLomba(hasilCache);
+                if (document.getElementById("searchInput").value.trim() !== "") cariNama();
+                sinkronLomba(true);
+            } else {
+                sinkronLomba(false);
+            }
         };
     </script>
         <script src="/menu.js" defer></script>

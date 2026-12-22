@@ -14,6 +14,7 @@ Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, 
 | `sertifikat.html` | Daftar sertifikat |
 | `hasillomba.html` | Pengumuman hasil lomba |
 | `ujian.html` | Ujian pilihan ganda bahasa Arab (Nama + Semester; tanpa insya'; semua jawaban direkam) |
+| `exam.html` | Portal Ujian lama (dipulihkan dari versi `ujian.html` sebelumnya — endpoint `AKfycbzX…`, timer/soal ujian) |
 | `inputnilai.html` | Input nilai per mata kuliah |
 | `scanktp.html` | Scan & arsip KTP (OCR) |
 | `insya.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |

@@ -378,6 +378,8 @@ function infoPublik_() {
     selesaiISO: selesaiDate ? selesaiDate.toISOString() : '',
     mulaiTeks: mulaiDate ? formatTanggalIndo_(mulaiDate) : '',
     selesaiTeks: selesaiDate ? formatTanggalIndo_(selesaiDate) : '',
+    mulaiArab: mulaiDate ? formatTanggalArab_(mulaiDate) : '',
+    selesaiArab: selesaiDate ? formatTanggalArab_(selesaiDate) : '',
     selesaiSingkat: selesaiDate ? formatTanggalSingkat_(selesaiDate) : '',
     alasan: admin.status === 'TUTUP' ? (admin.alasan || 'الاختبار مغلق حالياً.') : (soal.length === 0 ? 'لا توجد أسئلة.' : ''),
     waktuServer: new Date().toISOString(),
@@ -615,6 +617,15 @@ function parseWaktu_(nilai) {
 }
 
 function pad2_(n) { return ('0' + n).slice(-2); }
+
+/** Contoh hasil: "الاثنين، 21 ديسمبر 2026، الساعة 10:00 (بتوقيت جاكرتا)" */
+function formatTanggalArab_(tgl) {
+  const hari = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const bulan = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const p = function (f) { return Utilities.formatDate(tgl, TZ, f); };
+  return hari[Number(p('u')) % 7] + '، ' + Number(p('d')) + ' ' + bulan[Number(p('M')) - 1] +
+    ' ' + p('yyyy') + '، الساعة ' + p('HH:mm') + ' (بتوقيت جاكرتا)';
+}
 
 /** Contoh hasil: "Sen, 21 Des 2026 · 22.00 WIB" (untuk layar HP) */
 function formatTanggalSingkat_(tgl) {

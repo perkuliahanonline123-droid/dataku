@@ -338,6 +338,13 @@
         }
         .center-state h2:last-child { margin-bottom: 0; }
         .center-state p { color: var(--text-muted); font-size: 15.5px; line-height: 1.8; margin: 0 auto 18px; max-width: 48ch; }
+        .closed-jadwal { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; }
+        .closed-jadwal-line {
+            direction: rtl; font-family: 'Amiri', 'Inter', sans-serif; font-size: 16px; line-height: 1.8;
+            color: var(--text-dark); background: var(--ivory-tint); border: 1px solid var(--border-light);
+            border-radius: 12px; padding: 10px 18px; max-width: 100%;
+        }
+        @media (max-width: 720px) { .closed-jadwal-line { font-size: 14.5px; padding: 9px 14px; } }
         .spinner {
             width: 34px; height: 34px; border-radius: 50%;
             border: 3px solid var(--border-light); border-top-color: var(--crimson-dark);
@@ -490,6 +497,10 @@
         <section id="stateClosed" class="center-state hidden">
             <div class="icon-wrap"><i class="fa-solid fa-lock"></i></div>
             <h2 id="closedTitle">الاختبار مغلق حالياً</h2>
+            <div class="closed-jadwal hidden" id="closedJadwal">
+                <div class="closed-jadwal-line hidden" id="closedMulai" dir="rtl" lang="ar"></div>
+                <div class="closed-jadwal-line hidden" id="closedSelesai" dir="rtl" lang="ar"></div>
+            </div>
         </section>
 
         <!-- TAHAP 1: PILIHAN GANDA -->
@@ -642,6 +653,7 @@
         loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
         mc: $('stateMc'), success: $('stateSuccess'),
         errorText: $('errorText'), btnReload: $('btnReload'), closedTitle: $('closedTitle'),
+        closedJadwal: $('closedJadwal'), closedMulai: $('closedMulai'), closedSelesai: $('closedSelesai'),
         mJudul: $('mJudul'), mAtas: $('mAtas'), mBadgeJumlah: $('mBadgeJumlah'), mBadgeDerajat: $('mBadgeDerajat'),
         mBadgeBatas: $('mBadgeBatas'), mBadgeSisa: $('mBadgeSisa'),
         inpNama: $('inpNama'), inpSemester: $('inpSemester'),
@@ -701,8 +713,43 @@
         box.innerHTML = '';
     }
 
+    function formatWaktuArab(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        try {
+            const parts = {};
+            new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Jakarta', weekday: 'short', day: 'numeric', month: 'numeric',
+                year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+            }).formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+            const hariIng = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const hariAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const bulanAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            const h = hariAr[hariIng.indexOf(parts.weekday)] || '';
+            const b = bulanAr[Number(parts.month) - 1] || '';
+            return h + '، ' + Number(parts.day) + ' ' + b + ' ' + parts.year +
+                '، الساعة ' + parts.hour + ':' + parts.minute + ' (بتوقيت جاكرتا)';
+        } catch (e) { return ''; }
+    }
+
+    function aturJadwalTutup(info) {
+        const teksMulai = (info && info.mulaiArab) || formatWaktuArab(info && info.mulaiISO);
+        const teksSelesai = (info && info.selesaiArab) || formatWaktuArab(info && info.selesaiISO);
+        if (el.closedMulai) {
+            el.closedMulai.textContent = teksMulai ? ('يبدأ الاختبار: ' + teksMulai) : '';
+            el.closedMulai.classList.toggle('hidden', !teksMulai);
+        }
+        if (el.closedSelesai) {
+            el.closedSelesai.textContent = teksSelesai ? ('ينتهي الاختبار: ' + teksSelesai) : '';
+            el.closedSelesai.classList.toggle('hidden', !teksSelesai);
+        }
+        if (el.closedJadwal) el.closedJadwal.classList.toggle('hidden', !teksMulai && !teksSelesai);
+    }
+
     function keTutup(pesan) {
         el.closedTitle.textContent = pesan || 'الاختبار مغلق حالياً.';
+        aturJadwalTutup(infoJadwalTerakhir);
         if (timerSisa) { clearInterval(timerSisa); timerSisa = null; }
         tampilkan('closed');
     }
@@ -784,6 +831,7 @@
             .then(function (r) { return r.json(); })
             .then(function (info) {
                 if (!info || info.status !== 'success') throw new Error('info');
+                infoJadwalTerakhir = info;
                 if (!info.bolehMulai) { keTutup(info.alasan); return; }
 
                 cfg = info;
@@ -1149,8 +1197,12 @@
                 const sedangDitutup = !el.closed.classList.contains('hidden');
                 if (!info.bolehMulai) {
                     // ditutup admin atau jadwal Selesai lewat
+                    infoJadwalTerakhir = info;
                     if (sedangDiUjian) keTutup(info.alasan || 'الاختبار مغلق حالياً.');
-                    else if (sedangDitutup) el.closedTitle.textContent = info.alasan || 'الاختبار مغلق حالياً.';
+                    else if (sedangDitutup) {
+                        el.closedTitle.textContent = info.alasan || 'الاختبار مغلق حالياً.';
+                        aturJadwalTutup(info);
+                    }
                 } else if (sedangDitutup) {
                     // jadwal Mulai tiba (atau admin membuka lagi) → muat ulang halaman ujian
                     muatAwal();

@@ -509,7 +509,6 @@
         <section id="stateClosed" class="center-state hidden">
             <div class="icon-wrap"><i class="fa-solid fa-lock"></i></div>
             <h2 id="closedTitle">Tugas sedang ditutup</h2>
-            <p id="closedText">Pengiriman insya sudah ditutup.</p>
             <a href="index.html" class="primary" style="text-decoration:none"><i class="fa-solid fa-house"></i> Kembali ke Beranda</a>
         </section>
 
@@ -656,7 +655,7 @@
         loading: $('stateLoading'), error: $('stateError'), closed: $('stateClosed'),
         form: $('stateForm'), success: $('stateSuccess'),
         errorText: $('errorText'), btnReload: $('btnReload'),
-        closedTitle: $('closedTitle'), closedText: $('closedText'),
+        closedTitle: $('closedTitle'),
         taskTitle: $('taskTitle'),
         badgeDeadline: $('badgeDeadline'), badgeMin: $('badgeMin'), badgeCountdown: $('badgeCountdown'),
         inpNim: $('inpNim'), inpNama: $('inpNama'), inpSemester: $('inpSemester'),
@@ -717,7 +716,6 @@
             batasLewat = true;
             if (!dikirim) {
                 el.closedTitle.textContent = 'Waktu pengerjaan berakhir';
-                el.closedText.textContent = 'Batas waktu pengumpulan sudah lewat. Jawaban tidak dapat dikirim lagi.';
                 tampilkan('closed');
             }
         }
@@ -958,7 +956,6 @@
             if (cfg.alasan.indexOf('belum dimulai') >= 0) judulTutup = 'Tugas belum dimulai';
             else if (cfg.alasan.indexOf('berakhir') >= 0 || batasLewat) judulTutup = 'Waktu pengerjaan berakhir';
             el.closedTitle.textContent = judulTutup;
-            el.closedText.textContent = cfg.alasan || 'Batas waktu pengumpulan sudah lewat.';
             tampilkan('closed');
             return;
         }

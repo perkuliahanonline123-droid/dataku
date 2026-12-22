@@ -98,8 +98,23 @@ function pastikanSheetPengaturan_() {
   return sh;
 }
 
+function pastikanKeduaSheetData_(ss) {
+  [SHEET_DATA_MEMENUHI, SHEET_DATA_TIDAK].forEach(function (nama) {
+    let sh = ss.getSheetByName(nama);
+    if (!sh) {
+      sh = ss.insertSheet(nama);
+      sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    } else if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, HEADER_DATA.length).setValues([HEADER_DATA]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    }
+  });
+}
+
 function bacaPengaturanScan_() {
   const sh = pastikanSheetPengaturan_();
+  pastikanKeduaSheetData_(SpreadsheetApp.openById(SPREADSHEET_ID));
   const peta = {};
   if (sh.getLastRow() > 1) {
     sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(function (r) {

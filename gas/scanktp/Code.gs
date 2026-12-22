@@ -7,14 +7,15 @@
  *  Folder Drive foto KTP: 1kkwUNiFIUu9tj1QeD-iYFwOToeuzp_S0
  *  Sheet "Pengaturan" dibuat otomatis berisi:
  *    - BatasUsiaAktif : AKTIF / NONAKTIF  (maksimal 22 tahun pada 1 Juli acuan)
- *    - LanjutanWA     : YA / TIDAK
- *    - LinkWA         : https://chat.whatsapp.com/...
+ *    - LanjutanWA       : YA / TIDAK
+ *    - LinkWALakiLaki   : https://chat.whatsapp.com/... (untuk peserta LAKI-LAKI)
+ *    - LinkWAPerempuan  : https://chat.whatsapp.com/... (untuk peserta PEREMPUAN)
  *
  *  Endpoint:
  *    GET  ?action=getInfo                → pengaturan publik (untuk halaman)
  *    POST { action:"scan_and_save", ocrBase64, archiveBase64, mimeType }
  *    POST { action:"adminInfo", sandi }  → pengaturan untuk panel admin
- *    POST { action:"adminUpdate", sandi, batasUsiaAktif?, lanjutanWA?, linkWA? }
+ *    POST { action:"adminUpdate", sandi, batasUsiaAktif?, lanjutanWA?, linkWALakiLaki?, linkWAPerempuan? }
  * ============================================================
  */
 
@@ -28,8 +29,9 @@ const BATAS_UMUR_TAHUN = 22;
 
 const PENGATURAN_AWAL = [
   ['BatasUsiaAktif', 'AKTIF',    'AKTIF atau NONAKTIF — bila AKTIF: usia maksimal 22 tahun pada 1 Juli acuan (periode scan 1 Agustus – 30 Juni)'],
-  ['LanjutanWA',     'TIDAK',    'YA atau TIDAK — tampilkan ajakan bergabung ke grup WhatsApp setelah scan berhasil'],
-  ['LinkWA',         '',         'Link grup WhatsApp (https://chat.whatsapp.com/...) yang ditampilkan bila LanjutanWA = YA'],
+  ['LanjutanWA',      'TIDAK', 'YA atau TIDAK — tampilkan ajakan bergabung ke grup WhatsApp setelah scan berhasil'],
+  ['LinkWALakiLaki',  '',      'Link grup WhatsApp untuk peserta LAKI-LAKI (https://chat.whatsapp.com/...)'],
+  ['LinkWAPerempuan', '',      'Link grup WhatsApp untuk peserta PEREMPUAN (https://chat.whatsapp.com/...)'],
 ];
 
 const HEADER_DATA = [
@@ -80,6 +82,17 @@ function pastikanSheetPengaturan_() {
     sh.getRange(2, 1, PENGATURAN_AWAL.length, 3).setValues(PENGATURAN_AWAL);
     sh.setColumnWidth(1, 170); sh.setColumnWidth(2, 320); sh.setColumnWidth(3, 560);
     sh.setFrozenRows(1);
+  } else if (sh.getLastRow() > 1) {
+    // Migrasi: baris lama "LinkWA" → "LinkWALakiLaki" (bila belum ada)
+    const kunci = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0] || '').trim(); });
+    const iLama = kunci.indexOf('LinkWA');
+    const iLk = kunci.indexOf('LinkWALakiLaki');
+    if (iLama >= 0 && iLk < 0) {
+      sh.getRange(iLama + 2, 1).setValue('LinkWALakiLaki');
+      sh.getRange(iLama + 2, 3).setValue('Link grup WhatsApp untuk peserta LAKI-LAKI (https://chat.whatsapp.com/...)');
+    } else if (iLama >= 0 && iLk >= 0) {
+      sh.deleteRow(iLama + 2);
+    }
   }
   return sh;
 }
@@ -104,12 +117,14 @@ function bacaPengaturanScan_() {
 
   const batasUsiaAktif = String(peta['BatasUsiaAktif'] || 'AKTIF').trim().toUpperCase() !== 'NONAKTIF';
   const lanjutanWA = String(peta['LanjutanWA'] || 'TIDAK').trim().toUpperCase() === 'YA';
-  const linkWA = String(peta['LinkWA'] === null || peta['LinkWA'] === undefined ? '' : peta['LinkWA']).trim();
+  const linkWALakiLaki = String(peta['LinkWALakiLaki'] === null || peta['LinkWALakiLaki'] === undefined ? '' : peta['LinkWALakiLaki']).trim();
+  const linkWAPerempuan = String(peta['LinkWAPerempuan'] === null || peta['LinkWAPerempuan'] === undefined ? '' : peta['LinkWAPerempuan']).trim();
 
   return {
     batasUsiaAktif: batasUsiaAktif,
     lanjutanWA: lanjutanWA,
-    linkWA: linkWA,
+    linkWALakiLaki: linkWALakiLaki,
+    linkWAPerempuan: linkWAPerempuan,
   };
 }
 
@@ -132,7 +147,8 @@ function infoPublikScan_() {
     status: 'success',
     batasUsiaAktif: c.batasUsiaAktif,
     lanjutanWA: c.lanjutanWA,
-    linkWA: c.linkWA,
+    linkWALakiLaki: c.linkWALakiLaki,
+    linkWAPerempuan: c.linkWAPerempuan,
     acuanUsia: teksAcuanUsia_(),
   };
 }
@@ -149,7 +165,8 @@ function adminInfo_(payload) {
     data: {
       batasUsiaAktif: c.batasUsiaAktif ? 'AKTIF' : 'NONAKTIF',
       lanjutanWA: c.lanjutanWA ? 'YA' : 'TIDAK',
-      linkWA: c.linkWA,
+      linkWALakiLaki: c.linkWALakiLaki,
+      linkWAPerempuan: c.linkWAPerempuan,
     },
     info: { acuanUsia: teksAcuanUsia_(), batasUmur: BATAS_UMUR_TAHUN }
   };
@@ -167,12 +184,19 @@ function adminUpdate_(payload) {
     const v = String(payload.lanjutanWA).trim().toUpperCase() === 'YA' ? 'YA' : 'TIDAK';
     tulisPengaturan_('LanjutanWA', v);
   }
-  if (payload.linkWA !== undefined) {
-    const link = String(payload.linkWA).trim();
+  if (payload.linkWALakiLaki !== undefined) {
+    const link = String(payload.linkWALakiLaki).trim();
     if (link !== '' && !/^https?:\/\//i.test(link)) {
-      return { status: 'error', code: 'VALIDASI', message: 'Link WhatsApp harus diawali http:// atau https://' };
+      return { status: 'error', code: 'VALIDASI', message: 'Link WhatsApp laki-laki harus diawali http:// atau https://' };
     }
-    tulisPengaturan_('LinkWA', link);
+    tulisPengaturan_('LinkWALakiLaki', link);
+  }
+  if (payload.linkWAPerempuan !== undefined) {
+    const link = String(payload.linkWAPerempuan).trim();
+    if (link !== '' && !/^https?:\/\//i.test(link)) {
+      return { status: 'error', code: 'VALIDASI', message: 'Link WhatsApp perempuan harus diawali http:// atau https://' };
+    }
+    tulisPengaturan_('LinkWAPerempuan', link);
   }
   return adminInfo_({ sandi: payload.sandi });
 }
@@ -255,7 +279,12 @@ function prosesScanDanSimpan_(payload) {
     statusUsia
   ]);
 
-  const lanjutanAktif = pengaturan.lanjutanWA && pengaturan.linkWA !== '';
+  // Pilih link grup WhatsApp sesuai jenis kelamin pada data KTP
+  const jk = String(dataKTP.jenis_kelamin || '').trim().toUpperCase();
+  const grup = /PEREMPUAN/.test(jk) ? 'PEREMPUAN' : (/LAKI/.test(jk) ? 'LAKI-LAKI' : '');
+  const linkGrup = grup === 'PEREMPUAN' ? pengaturan.linkWAPerempuan
+    : (grup === 'LAKI-LAKI' ? pengaturan.linkWALakiLaki : '');
+  const lanjutanAktif = pengaturan.lanjutanWA && grup !== '' && linkGrup !== '';
 
   return {
     status: 'success',
@@ -263,7 +292,12 @@ function prosesScanDanSimpan_(payload) {
     data: dataKTP,
     fileUrl: fileUrl,
     usia: pengaturan.batasUsiaAktif && infoUsia ? infoUsia : null,
-    lanjutan: { aktif: lanjutanAktif, link: lanjutanAktif ? pengaturan.linkWA : '' }
+    lanjutan: {
+      aktif: lanjutanAktif,
+      link: lanjutanAktif ? linkGrup : '',
+      grup: grup,
+      jenisKelamin: dataKTP.jenis_kelamin || ''
+    }
   };
 }
 

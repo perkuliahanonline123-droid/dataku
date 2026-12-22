@@ -330,9 +330,9 @@
   <div id="statusBox" class="status-box"></div>
 
   <div id="waLanjutan" class="wa-box hidden">
-    <div class="wa-title">Lanjutan Pendaftaran</div>
-    <p>Silakan lanjutkan ke grup WhatsApp untuk informasi selanjutnya.</p>
-    <a id="waLink" class="btn-wa" href="#" target="_blank" rel="noopener">💬 Gabung Grup WhatsApp</a>
+    <div class="wa-title" id="waTitle">Lanjutan Pendaftaran</div>
+    <p id="waDesc">Silakan lanjutkan ke grup WhatsApp untuk informasi selanjutnya.</p>
+    <a id="waLink" class="btn-wa" href="#" target="_blank" rel="noopener"><span id="waBtnText">💬 Gabung Grup WhatsApp</span></a>
   </div>
 
   <form id="formKTP">
@@ -454,9 +454,15 @@
         </div>
 
         <div class="adm-field">
-          <label for="admLinkWA">Link grup WhatsApp</label>
-          <input id="admLinkWA" type="url" placeholder="https://chat.whatsapp.com/..." dir="ltr">
-          <div class="adm-help">Dipakai saat "Lanjutan ke grup WhatsApp" = YA.</div>
+          <label for="admLinkWALaki">Link grup WhatsApp — Laki-laki</label>
+          <input id="admLinkWALaki" type="url" placeholder="https://chat.whatsapp.com/..." dir="ltr">
+          <div class="adm-help">Dipakai bila jenis kelamin pada KTP = LAKI-LAKI.</div>
+        </div>
+
+        <div class="adm-field">
+          <label for="admLinkWAPerempuan">Link grup WhatsApp — Perempuan</label>
+          <input id="admLinkWAPerempuan" type="url" placeholder="https://chat.whatsapp.com/..." dir="ltr">
+          <div class="adm-help">Dipakai bila jenis kelamin pada KTP = PEREMPUAN.</div>
         </div>
 
         <div class="adm-alert" id="adminFormAlert"></div>
@@ -482,9 +488,17 @@
   const btnReset    = document.getElementById('btnReset');
   const waLanjutan  = document.getElementById('waLanjutan');
   const waLink      = document.getElementById('waLink');
+  const waTitle     = document.getElementById('waTitle');
+  const waDesc      = document.getElementById('waDesc');
+  const waBtnText   = document.getElementById('waBtnText');
 
   function tampilkanLanjutanWA(lanjutan) {
     if (lanjutan && lanjutan.aktif && lanjutan.link) {
+      const grup = String(lanjutan.grup || '').toUpperCase();
+      const label = grup === 'PEREMPUAN' ? 'Perempuan' : (grup === 'LAKI-LAKI' ? 'Laki-laki' : '');
+      waTitle.textContent = 'Lanjutan Pendaftaran' + (label ? ' — Grup WhatsApp ' + label : '');
+      waDesc.textContent = 'Silakan lanjutkan ke grup WhatsApp' + (label ? ' ' + label : '') + ' untuk informasi selanjutnya.';
+      waBtnText.textContent = '💬 Gabung Grup WhatsApp' + (label ? ' (' + label + ')' : '');
       waLink.href = lanjutan.link;
       waLanjutan.classList.remove('hidden');
     } else {
@@ -654,7 +668,8 @@
     overlay: $('adminOverlay'), link: $('adminLink'), close: $('adminClose'),
     login: $('adminLogin'), sandiInput: $('adminSandiInput'), loginBtn: $('adminLoginBtn'), loginAlert: $('adminLoginAlert'),
     form: $('adminForm'), statusInfo: $('adminStatusInfo'),
-    batasUsia: $('admBatasUsia'), lanjutanWA: $('admLanjutanWA'), linkWA: $('admLinkWA'),
+    batasUsia: $('admBatasUsia'), lanjutanWA: $('admLanjutanWA'),
+    linkWALaki: $('admLinkWALaki'), linkWAPerempuan: $('admLinkWAPerempuan'),
     formAlert: $('adminFormAlert'), reload: $('adminReload')
   };
   var adminSandi = '';
@@ -724,12 +739,14 @@
     var d = res.data || {};
     adm.batasUsia.value = d.batasUsiaAktif === 'AKTIF' ? 'AKTIF' : 'NONAKTIF';
     adm.lanjutanWA.value = d.lanjutanWA === 'YA' ? 'YA' : 'TIDAK';
-    adm.linkWA.value = d.linkWA || '';
+    adm.linkWALaki.value = d.linkWALakiLaki || '';
+    adm.linkWAPerempuan.value = d.linkWAPerempuan || '';
     var info = res.info || {};
     adm.statusInfo.textContent = 'Syarat usia: ' + (d.batasUsiaAktif === 'AKTIF' ? 'AKTIF' : 'NONAKTIF') +
       ' · Acuan usia saat ini: ' + (info.acuanUsia || '-') + ' (maksimal ' + (info.batasUmur || 22) + ' tahun)' +
       ' · Lanjutan WA: ' + (d.lanjutanWA === 'YA' ? 'YA' : 'TIDAK') +
-      (d.linkWA ? ' · Link: ' + d.linkWA : '');
+      ' · Link L: ' + (d.linkWALakiLaki ? 'terisi' : '-') +
+      ' · Link P: ' + (d.linkWAPerempuan ? 'terisi' : '-');
   }
 
   function simpanAdmin(ev) {
@@ -740,7 +757,8 @@
     admPost('adminUpdate', {
       batasUsiaAktif: adm.batasUsia.value,
       lanjutanWA: adm.lanjutanWA.value,
-      linkWA: adm.linkWA.value.trim()
+      linkWALakiLaki: adm.linkWALaki.value.trim(),
+      linkWAPerempuan: adm.linkWAPerempuan.value.trim()
     }).then(function (res) {
       menyimpan = false;
       if (res && res.status === 'success') {

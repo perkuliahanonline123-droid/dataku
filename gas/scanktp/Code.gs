@@ -99,6 +99,10 @@ function pastikanSheetPengaturan_() {
 }
 
 function pastikanKeduaSheetData_(ss) {
+  // Bersihkan sheet lama "DATA_KTP" (sudah digantikan Data KTP Memenuhi / Tidak Memenuhi)
+  const shLama = ss.getSheetByName('DATA_KTP');
+  if (shLama) ss.deleteSheet(shLama);
+
   [SHEET_DATA_MEMENUHI, SHEET_DATA_TIDAK].forEach(function (nama) {
     let sh = ss.getSheetByName(nama);
     if (!sh) {

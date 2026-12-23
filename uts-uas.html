@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#68131A">
+    <title>Dataku | UTS/UAS</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --bronze-dark: #734C12;
+            --bronze-mid: #8C5E18;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --gold-text: #855A18;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            width: 100%;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* KONTAINER UTAMA FULL LAYAR */
+        .container {
+            max-width: 100%;
+            width: 100%;
+            padding: 18px 3.5% 44px 3.5%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER & NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
+        }
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .logo-img {
+            height: 165px;
+            width: auto;
+            max-width: 560px;
+            object-fit: contain;
+            display: block;
+            margin: -18px 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #6E6460;
+            transition: color 0.25s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--crimson-dark); }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-search-btn {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1.5px solid var(--gold-accent);
+            padding: 9px 20px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .nav-search-btn:hover { background-color: var(--crimson-mid); }
+        .nav-search-btn:active { transform: scale(0.96); }
+
+        /* TOMBOL PERBARUI DATA DARI SERVER */
+        .btn-refresh-server {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold-accent);
+            background-color: #ffffff;
+            color: var(--crimson-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(104, 19, 26, 0.08);
+        }
+        .btn-refresh-server:hover {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border-color: var(--crimson-dark);
+            transform: rotate(180deg);
+        }
+        .btn-refresh-server:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* TOAST NOTIFICATION */
+        #toast-container {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            width: 90%;
+            max-width: 400px;
+        }
+        .toast-item {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 14px 18px;
+            box-shadow: 0 10px 30px rgba(104, 19, 26, 0.14);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(-15px);
+        }
+        .toast-item.show { opacity: 1; transform: translateY(0); }
+        .toast-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
+        }
+        .toast-success { background-color: var(--ivory-header); color: var(--gold-text); border: 1px solid #D4C5B0; }
+        .toast-error { background-color: #FBE9EA; color: var(--crimson-dark); border: 1px solid #E8B8BC; }
+        .toast-text { font-size: 13px; font-weight: 600; color: var(--text-dark); line-height: 1.4; flex: 1; }
+
+        /* GRID UTAMA */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 28px;
+            flex: 1;
+            align-items: start;
+        }
+
+        /* HERO BANNER ROYAL CRIMSON & ANTIQUE GOLD */
+        .hero-section {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border-bottom: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 36px 40px;
+            color: #ffffff;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.08);
+        }
+        .hero-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #E8C788;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.22;
+            margin: 0 0 12px 0;
+            color: #ffffff;
+        }
+        .hero-divider {
+            border: none;
+            border-top: 1px solid rgba(232, 199, 136, 0.32);
+            margin: 0 0 14px 0;
+        }
+        .hero-desc {
+            font-size: 14.5px;
+            color: #FAF5EE;
+            margin: 0 0 24px 0;
+            line-height: 1.65;
+            max-width: 92%;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid rgba(232, 199, 136, 0.55);
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-box:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(184, 134, 59, 0.28);
+        }
+
+        /* KARTU DATA UJIAN */
+        .data-section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.06);
+            border: 1px solid var(--border-light);
+            max-width: 100%;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0 0 18px 0;
+            padding-left: 12px;
+            border-left: 4.5px solid var(--gold-accent);
+            line-height: 1.25;
+        }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+        .table-responsive::-webkit-scrollbar { height: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #D4C5B0; border-radius: 10px; }
+
+        th, td {
+            padding: 15px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+            vertical-align: middle;
+        }
+        th {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.7px;
+            border-bottom: 1.2px solid #D8CBB8;
+        }
+        tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background-color: var(--ivory-tint); }
+
+        .btn-wrapper { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-download {
+            padding: 7px 15px;
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1px solid var(--gold-accent);
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .btn-download:hover {
+            background-color: var(--crimson-mid);
+        }
+        .btn-disabled {
+            background-color: var(--ivory-header);
+            border: 1px solid #D4C5B0;
+            color: #8A7F7B;
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: not-allowed;
+            text-align: center;
+        }
+
+        /* Meta info khusus tampilan HP (disembunyikan di desktop) */
+        .matkul-name { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+        .mobile-meta { display: none; }
+
+        /* =========================================
+           DESAIN KARTU SEMESTER & PRODI TERPISAH
+           ========================================= */
+        .semester-card {
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+            overflow: hidden;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(104, 19, 26, 0.03);
+            max-width: 100%;
+        }
+        .semester-card:last-child {
+            margin-bottom: 0;
+        }
+        .semester-header {
+            padding: 16px 22px;
+            background-color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            user-select: none;
+            transition: all 0.25s ease;
+        }
+        .semester-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+        .semester-grad-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 17px;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+        .semester-pill {
+            font-family: 'Playfair Display', serif;
+            font-size: 16.5px;
+            font-weight: 700;
+            padding: 7px 18px;
+            border-radius: 999px;
+            line-height: 1.2;
+            white-space: nowrap;
+            transition: all 0.25s ease;
+        }
+        .semester-divider {
+            width: 1.5px;
+            height: 26px;
+            background-color: #D4C5B0;
+            flex-shrink: 0;
+            transition: background-color 0.25s ease;
+        }
+        .prodi-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18.5px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin: 0;
+            line-height: 1.3;
+            white-space: nowrap;
+            transition: color 0.25s ease;
+        }
+        .semester-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+        .matkul-count-badge {
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 16px;
+            border-radius: 999px;
+            white-space: nowrap;
+            transition: all 0.25s ease;
+        }
+        .semester-icon {
+            font-size: 16px;
+            transition: transform 0.3s ease, color 0.25s ease;
+        }
+
+        /* TEMA 1: PENDIDIKAN BAHASA ARAB (ROYAL CRIMSON) */
+        .semester-card.theme-pba:hover {
+            border-color: var(--crimson-dark);
+            box-shadow: 0 4px 14px rgba(104, 19, 26, 0.1);
+        }
+        .semester-card.theme-pba .semester-header:hover {
+            background-color: #FCF7F7;
+        }
+        .semester-card.theme-pba .semester-grad-icon {
+            background-color: #F6E6E7;
+            color: var(--crimson-dark);
+        }
+        .semester-card.theme-pba .semester-pill {
+            background-color: #F6E6E7;
+            color: var(--crimson-dark);
+        }
+        .semester-card.theme-pba .matkul-count-badge {
+            background-color: #F6E6E7;
+            color: var(--crimson-dark);
+        }
+        .semester-card.theme-pba .semester-icon {
+            color: var(--crimson-dark);
+        }
+        /* Saat Kartu PBA Diklik (Gelap) */
+        .semester-card.theme-pba.active {
+            border-color: var(--crimson-dark);
+        }
+        .semester-card.theme-pba.active .semester-header {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+        }
+
+        /* TEMA 2: AHWAL AL-SYAKHSHIYYAH (ANTIQUE BRONZE GOLD) */
+        .semester-card.theme-as:hover {
+            border-color: var(--bronze-dark);
+            box-shadow: 0 4px 14px rgba(115, 76, 18, 0.12);
+        }
+        .semester-card.theme-as .semester-header:hover {
+            background-color: #FAF6F0;
+        }
+        .semester-card.theme-as .semester-grad-icon {
+            background-color: var(--ivory-header);
+            color: var(--bronze-dark);
+        }
+        .semester-card.theme-as .semester-pill {
+            background-color: var(--ivory-header);
+            color: var(--bronze-dark);
+        }
+        .semester-card.theme-as .matkul-count-badge {
+            background-color: var(--ivory-header);
+            color: var(--bronze-dark);
+        }
+        .semester-card.theme-as .semester-icon {
+            color: var(--bronze-dark);
+        }
+        /* Saat Kartu AS Diklik (Gelap) */
+        .semester-card.theme-as.active {
+            border-color: var(--bronze-dark);
+        }
+        .semester-card.theme-as.active .semester-header {
+            background: linear-gradient(135deg, #63400E 0%, #825616 100%);
+        }
+
+        /* ELEMEN HEADER SAAT KARTU AKTIF (DIKLIK) */
+        .semester-card.active .semester-grad-icon {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #E8C788;
+        }
+        .semester-card.active .semester-pill {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+        }
+        .semester-card.active .semester-divider {
+            background-color: rgba(232, 199, 136, 0.45);
+        }
+        .semester-card.active .prodi-title {
+            color: #ffffff;
+        }
+        .semester-card.active .matkul-count-badge {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #FAF5EE;
+        }
+        .semester-card.active .semester-icon {
+            color: #E8C788;
+            transform: rotate(180deg);
+        }
+
+        .semester-body {
+            display: none;
+            padding: 8px 22px 18px 22px;
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .semester-card.active .semester-body {
+            display: block;
+        }
+        .semester-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-top: 1.5px solid var(--crimson-dark);
+            margin-top: 8px;
+            font-size: 14px;
+            min-width: 650px;
+        }
+
+        #loading {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 22px 12px;
+            font-size: 14px;
+        }
+        #emptyState {
+            text-align: center;
+            color: var(--text-muted);
+            background-color: var(--ivory-tint);
+            border: 1px dashed #D4C5B0;
+            border-radius: 8px;
+            padding: 20px 16px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* SIDEBAR INFORMASI */
+        .sidebar {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-top: 3px solid var(--crimson-dark);
+            border-radius: 12px;
+            padding: 26px 24px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.05);
+        }
+        .sidebar-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--crimson-dark);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 12px;
+        }
+        .sidebar-item {
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .sidebar-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .sidebar-item span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--gold-text);
+            display: block;
+            margin-bottom: 5px;
+        }
+        .sidebar-item h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            color: var(--text-dark);
+            margin: 0;
+            line-height: 1.42;
+            font-weight: 700;
+        }
+
+        .newsletter-box {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border: 1.5px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 22px 24px;
+            color: #ffffff;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(104, 19, 26, 0.12);
+        }
+        .newsletter-box div span {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: #E8C788;
+            display: block;
+        }
+        .newsletter-box div h4 {
+            margin: 5px 0 0 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .arrow-btn {
+            width: 34px;
+            height: 34px;
+            border: 1.5px solid var(--gold-accent);
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #E8C788;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 24px 0 8px 0;
+            margin-top: 32px;
+            font-size: 12.5px;
+            color: #786F6B;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* MENU BAWAH KHUSUS HP */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -4px 20px rgba(104, 19, 26, 0.08);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+            z-index: 9999;
+            padding: 10px 5px 18px 5px;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #7D736F;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            flex: 1;
+            padding: 8px 0;
+            transition: all 0.25s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bottom-nav-item i {
+            font-size: 19px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.25s;
+        }
+        .bottom-nav-item.active, .bottom-nav-item:hover, .bottom-nav-item:active {
+            color: var(--crimson-dark);
+        }
+        .bottom-nav-item.active i, .bottom-nav-item:hover i, .bottom-nav-item:active i {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+        }
+
+        /* =========================================
+           TIMER / LOCK SCREEN GAYA DATAKU
+           ========================================= */
+        #timerSection {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 32px 16px;
+            flex: 1;
+            margin-bottom: 20px;
+        }
+        .timer-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 44px 36px;
+            text-align: center;
+            box-shadow: 0 10px 36px rgba(104, 19, 26, 0.08);
+            border: 1px solid var(--border-light);
+            border-top: 4px solid var(--crimson-dark);
+            max-width: 540px;
+            width: 100%;
+        }
+
+        .lock-icon-container {
+            width: 78px;
+            height: 78px;
+            background-color: #FBE9EA;
+            border: 2px solid var(--gold-accent);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 22px auto;
+            color: var(--crimson-dark);
+            font-size: 30px;
+        }
+
+        .timer-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0 0 10px 0;
+        }
+        .timer-subtitle {
+            font-size: 15px;
+            color: var(--text-muted);
+            font-weight: 500;
+            line-height: 1.65;
+            margin: 0 0 22px 0;
+        }
+        .timer-subtitle strong {
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .countdown-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 14px;
+            margin-top: 22px;
+        }
+        .cd-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .cd-value {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(104, 19, 26, 0.06);
+            border: 1.5px solid var(--gold-accent);
+        }
+        .cd-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--gold-text);
+            text-transform: uppercase;
+            margin-top: 8px;
+            letter-spacing: 1.5px;
+        }
+        .cd-colon {
+            font-size: 26px;
+            color: var(--gold-accent);
+            font-weight: 900;
+            padding-top: 12px;
+            margin: 0 -4px;
+        }
+
+        .btn-reload {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            padding: 13px 26px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1.5px solid var(--gold-accent);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(104, 19, 26, 0.18);
+            width: 100%;
+            margin-top: 26px;
+        }
+        .btn-reload:hover {
+            background-color: var(--crimson-mid);
+            transform: translateY(-2px);
+        }
+
+        .badge-closed {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            border: 1px solid #D4C5B0;
+            padding: 9px 24px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        #pageLoadingIndicator {
+            text-align: center;
+            padding: 90px 20px;
+            font-size: 15px;
+            color: var(--text-muted);
+            flex: 1;
+        }
+
+        /* =========================================
+           RESPONSIVE TABLET & HP
+           ========================================= */
+        @media screen and (max-width: 900px) {
+            body { padding-bottom: 86px; }
+            .container { padding: 14px 14px 28px 14px; }
+            .bottom-nav { display: flex; }
+            .nav-links, .nav-search-btn { display: none; }
+            .navbar { justify-content: space-between; margin-bottom: 16px; }
+            .logo-img { height: 120px; margin: -14px 0; }
+
+            .main-grid { grid-template-columns: 1fr; gap: 22px; }
+            .hero-section { padding: 26px 20px; }
+            .hero-title { font-size: 26px; }
+            .hero-desc { max-width: 100%; font-size: 13.5px; }
+            .data-section { padding: 20px 16px; }
+            .sidebar { padding: 20px 18px; }
+
+            .timer-card { padding: 32px 20px; }
+            .countdown-wrapper { gap: 10px; }
+            .cd-value { font-size: 24px; width: 56px; height: 56px; }
+            .cd-colon { font-size: 24px; }
+        }
+
+        /* TAMPILAN KHUSUS HP UNTUK KARTU SEMESTER & TABEL */
+        @media screen and (max-width: 768px) {
+            .semester-header {
+                padding: 14px 16px;
+                gap: 10px;
+                flex-wrap: nowrap;
+            }
+            .semester-grad-icon,
+            .semester-divider {
+                display: none;
+            }
+            .semester-left {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+                flex: 1;
+                min-width: 0;
+            }
+            .semester-pill {
+                font-size: 13px;
+                padding: 4px 12px;
+            }
+            .prodi-title {
+                font-size: 15px;
+                white-space: nowrap;
+                line-height: 1.25;
+            }
+            .semester-right {
+                gap: 8px;
+                flex-shrink: 0;
+            }
+            .matkul-count-badge {
+                font-size: 12px;
+                padding: 6px 11px;
+            }
+            .semester-icon {
+                font-size: 15px;
+            }
+
+            .semester-body {
+                padding: 4px 14px 10px 14px;
+            }
+            .table-responsive {
+                overflow-x: hidden;
+                width: 100%;
+            }
+            .semester-table {
+                min-width: 0 !important;
+                width: 100% !important;
+                display: block;
+                margin-top: 0;
+                border-top: none;
+            }
+            .semester-table thead {
+                display: none;
+            }
+            .semester-table tbody {
+                display: block;
+                width: 100%;
+            }
+            .semester-table tr {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                padding: 14px 0;
+                border-bottom: 1px solid var(--border-subtle);
+                width: 100%;
+            }
+            .semester-table tr:last-child {
+                border-bottom: none;
+            }
+            .semester-table td {
+                padding: 0;
+                border: none;
+            }
+            .semester-table td.col-matkul {
+                flex: 1;
+                min-width: 0;
+            }
+            .semester-table td.col-prodi-dosen {
+                display: none;
+            }
+            .semester-table td.col-aksi {
+                flex-shrink: 0;
+                width: 114px;
+            }
+
+            .matkul-name {
+                font-size: 14.5px;
+                font-weight: 700;
+                color: var(--text-dark);
+                line-height: 1.35;
+                word-wrap: break-word;
+            }
+            .mobile-meta {
+                display: block;
+                margin-top: 4px;
+            }
+            .mobile-prodi {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--gold-text);
+                line-height: 1.35;
+            }
+            .mobile-dosen {
+                font-size: 12px;
+                font-weight: 400;
+                color: var(--text-muted);
+                line-height: 1.35;
+                margin-top: 1px;
+            }
+
+            .semester-table td.col-aksi .btn-wrapper {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                width: 100%;
+            }
+            .semester-table td.col-aksi .btn-download,
+            .semester-table td.col-aksi .btn-disabled {
+                display: block;
+                width: 100%;
+                padding: 7px 8px;
+                font-size: 11.5px;
+            }
+        }
+            @media print { footer, .footer, .admin-overlay { display: none !important; } }
+        .footer .admin-link { color: inherit; text-decoration: none; cursor: pointer; }
+        .footer .admin-link:hover { color: var(--crimson-dark); text-decoration: underline; }
+
+        /* PANEL ADMIN JADWAL */
+        .admin-overlay {
+            position: fixed; inset: 0; z-index: 10050; direction: ltr;
+            background: rgba(30, 26, 26, .58);
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 24px 14px; overflow-y: auto;
+            font-family: 'Inter', sans-serif;
+        }
+        .admin-card {
+            width: 100%; max-width: 520px; background: #FFF;
+            border-radius: 18px; border: 1px solid var(--border-light, #E2D8C9);
+            box-shadow: 0 24px 60px rgba(15, 10, 10, .25); overflow: hidden;
+        }
+        .admin-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 16px 20px; background: var(--crimson-dark, #68131A); color: #FFF8EC;
+            border-bottom: 4px solid var(--gold-accent, #B8863B);
+        }
+        .admin-head h2 { margin: 0; font-family: 'Playfair Display', serif; font-size: 19px; color: #FFF8EC; }
+        .admin-close {
+            appearance: none; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1);
+            color: #FFF8EC; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; flex: 0 0 auto;
+        }
+        .admin-body { padding: 20px 22px 24px; text-align: left; }
+        .admin-login { max-width: 360px; margin: 6px auto; text-align: center; }
+        .admin-login p { color: #574E4B; font-size: 14px; margin: 0 0 14px; line-height: 1.55; }
+        .admin-login input, .adm-field input {
+            width: 100%; font-family: inherit; font-size: 15px; padding: 10px 12px;
+            border-radius: 10px; border: 1px solid #E2D8C9; background: #FFFDFB;
+            color: #1E1A1A; outline: none; box-sizing: border-box;
+        }
+        .admin-login input:focus, .adm-field input:focus {
+            border-color: #B8863B; box-shadow: 0 0 0 3px rgba(184,134,59,.16);
+        }
+        .admin-login .btn-adm {
+            font-family: inherit; font-size: 14px; font-weight: 700; padding: 11px 24px; margin-top: 10px;
+            border-radius: 999px; border: 0; background: #68131A; color: #FFF8EC; cursor: pointer;
+        }
+        .adm-field { margin-bottom: 14px; }
+        .adm-field label {
+            display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em;
+            text-transform: uppercase; color: #9A6B21; margin-bottom: 5px;
+        }
+        .adm-field .adm-help { font-size: 12px; color: #8A807C; margin-top: 4px; line-height: 1.45; }
+        .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .adm-status {
+            font-size: 13px; background: #F8F4EE; border: 1px solid #E2D8C9; border-radius: 10px;
+            padding: 10px 12px; margin-bottom: 14px; line-height: 1.6; color: #574E4B;
+        }
+        .adm-actions { display: flex; justify-content: center; align-items: center; text-align: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+        .adm-actions .btn-adm-save {
+            border: 0; background: #68131A; color: #FFF8EC; font-family: inherit; font-size: 14px;
+            font-weight: 700; padding: 11px 22px; border-radius: 999px; cursor: pointer;
+        }
+        .adm-alert { display: none; padding: 11px 13px; border-radius: 10px; font-size: 13px; margin-top: 12px; line-height: 1.5; }
+        .adm-alert.show { display: block; }
+        .adm-alert.error { background: #FDECEC; color: #8F1D24; border: 1px solid #F3C2C6; }
+        .adm-alert.success { background: #EAF6EF; color: #155C3C; border: 1px solid #BFE3CF; }
+        .hidden { display: none !important; }
+        @media (max-width: 560px) { .adm-grid { grid-template-columns: 1fr; gap: 0; } .admin-body { padding: 16px 14px 20px; } .admin-head h2 { font-size: 16px; } }
+    </style>
+</head>
+<body>
+
+    <!-- WADAH NOTIFIKASI TOAST -->
+    <div id="toast-container"></div>
+
+    <div class="container">
+        <!-- HEADER NAVBAR WEB -->
+        <div class="navbar">
+            <a href="index.html" class="logo-area">
+                <img src="logo.webp" alt="Logo Dataku" class="logo-img" width="465" height="330" decoding="async">
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Beranda</a>
+                <a href="sertifikat.html">Sertifikat</a>
+                <a href="uts-uas.html" class="active">UTS/UAS</a>
+                <a href="pengumuman.html">Pengumuman</a>
+                <a href="spmb.html">Info SPMB</a>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-search-btn" onclick="document.getElementById('searchInput').focus()">
+                    <i class="fas fa-search"></i> CARI UJIAN
+                </button>
+            </div>
+        </div>
+
+        <!-- Indikator Loading Awal -->
+        <div id="pageLoadingIndicator">
+            <i class="fas fa-circle-notch fa-spin fa-2x" style="color: #68131A; margin-bottom: 15px; display: block;"></i>
+            Memeriksa jadwal akses portal Dataku...
+        </div>
+
+        <!-- SECTION TIMER / LOCK SCREEN -->
+        <div id="timerSection" style="display: none;">
+            <div class="timer-card">
+                <div class="lock-icon-container">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h2 class="timer-title">Jadwal UTS/UAS</h2>
+                
+                <p class="timer-subtitle" id="timerMessage"></p>
+                
+                <div id="countdownContainer"></div>
+            </div>
+        </div>
+
+        <!-- MAIN GRID (Data Ujian) -->
+        <div class="main-grid" id="mainGridArea" style="display: none;">
+            <div class="main-content">
+                <div class="hero-section">
+                    <span class="hero-tag">Layanan Akademik</span>
+                    <h1 class="hero-title">Portal Tautan UTS/UAS</h1>
+                    <hr class="hero-divider">
+                    <p class="hero-desc">Pilih kartu semester dan program studi di bawah ini untuk melihat daftar mata kuliah dan tautan ujian, atau gunakan kolom pencarian untuk mempersempit berdasarkan Mata Kuliah atau Dosen.</p>
+                    
+                    <input type="text" id="searchInput" class="search-box" placeholder="Ketik Mata Kuliah, Dosen, atau Program Studi..." oninput="filterTableClient()">
+                </div>
+
+                <div class="data-section" id="areaTabel">
+                    <h2 class="section-title">Daftar Semester &amp; Program Studi</h2>
+                    <!-- Wadah Kartu per Semester & Program Studi -->
+                    <div id="semesterContainer"></div>
+                    <div id="loading"><i class="fas fa-spinner fa-spin"></i> Memuat jadwal ujian dari database Dataku...</div>
+                    <div id="emptyState">Jadwal ujian saat ini belum tersedia.</div>
+                </div>
+            </div>
+
+            <div class="sidebar-wrapper">
+                <div class="sidebar">
+                    <div class="sidebar-title">Informasi Menarik Lainnya</div>
+                    <div class="sidebar-item"><span>01 / Regulasi</span><h4>Panduan Asimetri Tahapan Penyelesaian Konflik</h4></div>
+                    <div class="sidebar-item"><span>02 / Linguistik</span><h4>Kompilasi Materi dan Hasil Keputusan Munas 2026</h4></div>
+                    <div class="sidebar-item"><span>03 / Akademik</span><h4>Pembaruan Status Akreditasi Unggul Institusi</h4></div>
+                </div>
+                <div class="newsletter-box">
+                    <div><span>Langganan Buletin</span><h4>Info Mingguan Kita</h4></div>
+                    <div class="arrow-btn">→</div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <a href="#" class="admin-link" id="adminLink" title="Panel admin">Abdul Hakim, S.H., M.A.</a>
+        </footer>
+    </div>
+
+    <!-- MENU BAWAH KHUSUS HP -->
+    <nav class="bottom-nav">
+        <a href="sertifikat.html" class="bottom-nav-item">
+            <i class="fas fa-certificate"></i><span>Sertifikat</span>
+        </a>
+        <a href="uts-uas.html" class="bottom-nav-item active">
+            <i class="fas fa-file-alt"></i><span>UTS/UAS</span>
+        </a>
+        <a href="pengumuman.html" class="bottom-nav-item">
+            <i class="fas fa-bullhorn"></i><span>Pengumuman</span>
+        </a>
+        <a href="spmb.html" class="bottom-nav-item">
+            <i class="fas fa-user-graduate"></i><span>Info SPMB</span>
+        </a>
+    </nav>
+
+    <script>
+        // URL API Google Web App Anda
+        const API_URL = "https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec";
+        let globalDataUjian = [];
+        let countdownInterval;
+        let isDataFetched = false;
+
+        // ==========================================
+        // KONSTANTA & FUNGSI CACHE (1 TAHUN & GLOBAL VERSION)
+        // ==========================================
+        const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 Tahun
+        const KEY_TIMER_CACHE = "sijillat_timer_schedule_cache";
+        const KEY_EXAM_CACHE = "sijillat_exam_data_cache";
+        const KEY_GLOBAL_VERSION = "sijillat_global_cache_version";
+        const KEY_SEARCH = "dataku_exam_search_v1";
+        const KEY_OPEN_SEMESTER = "dataku_exam_open_v1";
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(type, message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-item';
+            const iconClass = type === 'success' ? 'fa-check' : 'fa-exclamation-circle';
+            const statusClass = type === 'success' ? 'toast-success' : 'toast-error';
+
+            toast.innerHTML = `
+                <div class="toast-icon ${statusClass}">
+                    <i class="fas ${iconClass}"></i>
+                </div>
+                <div class="toast-text">${escapeHTML(message)}</div>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function getCachedData(key) {
+            const cachedItem = localStorage.getItem(key);
+            if (!cachedItem) return null;
+
+            try {
+                const parsed = JSON.parse(cachedItem);
+                const now = new Date().getTime();
+                if (now - parsed.timestamp > CACHE_DURATION) {
+                    localStorage.removeItem(key);
+                    return null;
+                }
+                return parsed.data;
+            } catch (e) {
+                localStorage.removeItem(key);
+                return null;
+            }
+        }
+
+        function setCachedData(key, data, versionOverride = null) {
+            const cacheObj = {
+                timestamp: new Date().getTime(),
+                data: data
+            };
+            try {
+                localStorage.setItem(key, JSON.stringify(cacheObj));
+                const versionToSave = versionOverride || (data && data.cacheVersion);
+                if (versionToSave) {
+                    localStorage.setItem(KEY_GLOBAL_VERSION, versionToSave.toString());
+                }
+            } catch (e) {
+                console.error("Gagal menyimpan cache:", e);
+            }
+        }
+
+        function hapusSemuaCacheLokal() {
+            localStorage.removeItem(KEY_TIMER_CACHE);
+            localStorage.removeItem(KEY_EXAM_CACHE);
+            localStorage.removeItem(KEY_GLOBAL_VERSION);
+        }
+
+        // ==========================================
+        // FUNGSI TOMBOL PERBARUI DATA DARI SERVER (SEMUA PERANGKAT)
+        // ==========================================
+        async function refreshData() {
+            try {
+                hapusSemuaCacheLokal();
+                isDataFetched = false;
+
+                const timestamp = new Date().getTime();
+                const timerResponse = await fetch(`${API_URL}?action=ambilDataTimer&forceRefresh=true&t=${timestamp}`, {
+                    method: "GET",
+                    redirect: "follow",
+                    cache: "no-store"
+                });
+                const timerResult = await timerResponse.json();
+
+                if (!timerResult || timerResult.status !== "success") {
+                    throw new Error((timerResult && timerResult.message) || 'Gagal memperbarui data.');
+                }
+
+                setCachedData(KEY_TIMER_CACHE, timerResult, timerResult.cacheVersion);
+
+                const examResponse = await fetch(`${API_URL}?action=ambilSemuaDataUjian&t=${timestamp}`, {
+                    method: "GET",
+                    redirect: "follow",
+                    cache: "no-store"
+                });
+                const examResult = await examResponse.json();
+                if (examResult && examResult.status === "success") {
+                    setCachedData(KEY_EXAM_CACHE, examResult, timerResult.cacheVersion);
+                }
+
+                processTimerResult(timerResult);
+                return { message: 'Data ujian berhasil diperbarui untuk semua perangkat.' };
+            } catch (error) {
+                throw new Error('Gagal menghubungi server. Periksa koneksi internet Anda.');
+            }
+        }
+        window.datakuRefreshAll = refreshData;
+
+        // ==========================================
+        // FUNGSI SINKRONISASI VERSI CACHE OTOMATIS ANTARPERANGKAT
+        // ==========================================
+        async function cekSinkronisasiServer() {
+            const localVersion = localStorage.getItem(KEY_GLOBAL_VERSION);
+            if (!localVersion) return;
+
+            try {
+                const res = await fetch(`${API_URL}?action=cek_versi&t=${new Date().getTime()}`, {
+                    method: "GET",
+                    redirect: "follow",
+                    cache: "no-store"
+                });
+                const info = await res.json();
+
+                if (info.status === "success" && info.cacheVersion && info.cacheVersion.toString() !== localVersion.toString()) {
+                    hapusSemuaCacheLokal();
+                    isDataFetched = false;
+
+                    const timestamp = new Date().getTime();
+                    const timerResponse = await fetch(`${API_URL}?action=ambilDataTimer&t=${timestamp}`, {
+                        method: "GET",
+                        redirect: "follow",
+                        cache: "no-store"
+                    });
+                    const timerResult = await timerResponse.json();
+
+                    if (timerResult.status === "success") {
+                        setCachedData(KEY_TIMER_CACHE, timerResult, info.cacheVersion);
+                        processTimerResult(timerResult);
+                        showToast('success', 'Data otomatis diperbarui mengikuti pembaruan terbaru dari server!');
+                    }
+                }
+            } catch (e) {
+                // Abaikan jika perangkat sedang gangguan jaringan
+            }
+        }
+
+        function ambilGrupTerbuka() {
+            try {
+                const raw = localStorage.getItem(KEY_OPEN_SEMESTER);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (e) { return []; }
+        }
+
+        function simpanGrupTerbuka(arr) {
+            try { localStorage.setItem(KEY_OPEN_SEMESTER, JSON.stringify(arr)); } catch (e) { }
+        }
+
+        (function () {
+            const si = document.getElementById("searchInput");
+            if (!si) return;
+            try {
+                const tersimpan = localStorage.getItem(KEY_SEARCH);
+                if (tersimpan) si.value = tersimpan;
+            } catch (e) { }
+            si.addEventListener("input", function () {
+                try { localStorage.setItem(KEY_SEARCH, si.value); } catch (e) { }
+            });
+            window.addEventListener("beforeunload", function () {
+                try { localStorage.setItem(KEY_SEARCH, si.value); } catch (e) { }
+            });
+            window.addEventListener("pagehide", function () {
+                try { localStorage.setItem(KEY_SEARCH, si.value); } catch (e) { }
+            });
+        })();
+
+        window.onload = function() {
+            fetchTimerScheduleWithCache();
+        };
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') {
+                cekSinkronisasiServer();
+            }
+        });
+        setInterval(function() {
+            if (document.visibilityState === 'visible') {
+                cekSinkronisasiServer();
+            }
+        }, 60000);
+
+        // FUNGSI PARSING TANGGAL INDONESIA YANG LEBIH AMAN
+        function parseIndonesianDateTimer(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return new Date(NaN); 
+
+            if (dateStr.includes("/") || dateStr.includes("-")) {
+                let parsed = new Date(dateStr);
+                if (!isNaN(parsed.getTime())) return parsed;
+                
+                if (dateStr.includes("/")) {
+                    let parts = dateStr.split("/");
+                    if(parts.length === 3) {
+                        return new Date(parts[2], parseInt(parts[1]) - 1, parts[0]);
+                    }
+                }
+            }
+            
+            const months = {
+                "Januari": "January", "Februari": "February", "Maret": "March",
+                "April": "April", "Mei": "May", "Juni": "June",
+                "Juli": "July", "Agustus": "August", "September": "September",
+                "Oktober": "October", "November": "November", "Desember": "December"
+            };
+            
+            let engDateStr = dateStr;
+            for (let id in months) {
+                engDateStr = engDateStr.replace(new RegExp(id, 'gi'), months[id]); 
+            }
+            return new Date(engDateStr);
+        }
+
+        // FUNGSI MEMUAT JADWAL DENGAN PENGECEKAN CACHE
+        function fetchTimerScheduleWithCache() {
+            const cachedResult = getCachedData(KEY_TIMER_CACHE);
+
+            if (cachedResult) {
+                processTimerResult(cachedResult);
+                cekSinkronisasiServer();
+            } else {
+                fetch(`${API_URL}?action=ambilDataTimer&t=${new Date().getTime()}`, { method: "GET", redirect: "follow", cache: "no-store" })
+                    .then(response => response.json())
+                    .then(result => {
+                        if(result.status === "success") {
+                            setCachedData(KEY_TIMER_CACHE, result);
+                        }
+                        processTimerResult(result);
+                    })
+                    .catch(error => {
+                        document.getElementById('pageLoadingIndicator').style.display = 'none';
+                        document.getElementById('timerSection').style.display = 'flex';
+                        document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Gagal menghubungi server. Periksa koneksi Anda.</span>`;
+                    });
+            }
+        }
+
+        function processTimerResult(result) {
+            document.getElementById('pageLoadingIndicator').style.display = 'none';
+
+            if(result.status === "success") {
+                if (result.data && result.data.length > 1) {
+                    let bukaStr = result.data[1][0]; 
+                    let tutupStr = result.data[1][1]; 
+                    
+                    let bukaDate = parseIndonesianDateTimer(bukaStr);
+                    let tutupDate = parseIndonesianDateTimer(tutupStr);
+                    
+                    if (isNaN(bukaDate.getTime()) || isNaN(tutupDate.getTime())) {
+                        document.getElementById('timerSection').style.display = 'flex';
+                        document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Format tanggal tidak dikenali.</span>`;
+                        return;
+                    }
+
+                    tutupDate.setHours(23, 59, 59, 999);
+                    checkTimeStatus(bukaDate, tutupDate, bukaStr, tutupStr);
+                } else {
+                    tampilkanPortalUjian();
+                }
+            } else {
+                document.getElementById('timerSection').style.display = 'flex';
+                document.getElementById('timerMessage').innerHTML = `<span style="color:#68131A; font-weight:600;">Error API: Pastikan Script di-Deploy Ulang.</span>`;
+            }
+        }
+
+        // FUNGSI LOGIKA WAKTU DAN HITUNG MUNDUR
+        function checkTimeStatus(bukaDate, tutupDate, bukaStr, tutupStr) {
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            const container = document.getElementById('countdownContainer');
+            const targetTime = bukaDate.getTime();
+            const endTime = tutupDate.getTime();
+            const safeBuka = escapeHTML(bukaStr);
+            const safeTutup = escapeHTML(tutupStr);
+
+            function update() {
+                const now = new Date().getTime();
+                
+                if (now < targetTime) {
+                    document.getElementById('timerSection').style.display = 'flex';
+                    document.getElementById('mainGridArea').style.display = 'none';
+                    
+                    document.getElementById('timerMessage').innerHTML = `Portal ujian belum dibuka.<br>Jadwal akses: <strong>${safeBuka}</strong> s.d. <strong>${safeTutup}</strong>.`;
+                    
+                    const distance = targetTime - now;
+                    
+                    container.innerHTML = `
+                        <div class="countdown-wrapper">
+                            <div class="cd-box"><div class="cd-value" id="cdHari">00</div><div class="cd-label">Hari</div></div>
+                            <div class="cd-colon">:</div>
+                            <div class="cd-box"><div class="cd-value" id="cdJam">00</div><div class="cd-label">Jam</div></div>
+                            <div class="cd-colon">:</div>
+                            <div class="cd-box"><div class="cd-value" id="cdMenit">00</div><div class="cd-label">Menit</div></div>
+                            <div class="cd-colon">:</div>
+                            <div class="cd-box"><div class="cd-value" id="cdDetik">00</div><div class="cd-label">Detik</div></div>
+                        </div>
+                    `;
+
+                    const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const s = Math.floor((distance % (1000 * 60)) / 1000);
+                    
+                    document.getElementById('cdHari').innerText = d.toString().padStart(2, '0');
+                    document.getElementById('cdJam').innerText = h.toString().padStart(2, '0');
+                    document.getElementById('cdMenit').innerText = m.toString().padStart(2, '0');
+                    document.getElementById('cdDetik').innerText = s.toString().padStart(2, '0');
+                } 
+                else if (now >= targetTime && now <= endTime) {
+                    if(countdownInterval) clearInterval(countdownInterval);
+                    
+                    if(document.getElementById('timerSection').style.display !== 'none') {
+                        container.innerHTML = `
+                            <button onclick="location.reload()" class="btn-reload">
+                                <i class="fas fa-sync-alt"></i> Portal Telah Dibuka! Klik Untuk Muat Ulang
+                            </button>
+                        `;
+                    } else {
+                        tampilkanPortalUjian();
+                    }
+                } 
+                else {
+                    if(countdownInterval) clearInterval(countdownInterval);
+                    document.getElementById('timerSection').style.display = 'flex';
+                    document.getElementById('mainGridArea').style.display = 'none';
+                    
+                    document.getElementById('timerMessage').innerHTML = `Mohon maaf, portal telah ditutup.<br>Periode akses: <strong>${safeBuka}</strong> s.d. <strong>${safeTutup}</strong>.`;
+                    
+                    container.innerHTML = `
+                        <div class="badge-closed">
+                            <i class="fas fa-ban"></i> Portal Ujian Telah Ditutup
+                        </div>
+                    `;
+                }
+            }
+
+            update();
+            countdownInterval = setInterval(update, 1000);
+            
+            const currentNow = new Date().getTime();
+            if (currentNow >= targetTime && currentNow <= endTime) {
+                 document.getElementById('timerSection').style.display = 'none';
+                 tampilkanPortalUjian();
+            }
+        }
+
+        // =====================================
+        // FUNGSI MEMUAT DATA TABEL UJIAN DENGAN CACHE
+        // =====================================
+        function tampilkanPortalUjian() {
+            document.getElementById('mainGridArea').style.display = 'grid';
+            
+            if(isDataFetched) return;
+            isDataFetched = true;
+
+            const cachedResult = getCachedData(KEY_EXAM_CACHE);
+
+            if (cachedResult) {
+                handleExamDataResult(cachedResult);
+            } else {
+                document.getElementById("loading").style.display = "block";
+                fetch(`${API_URL}?action=ambilSemuaDataUjian&t=${new Date().getTime()}`, { method: "GET", redirect: "follow", cache: "no-store" })
+                    .then(response => response.json())
+                    .then(result => {
+                        if(result.status === "success" && result.data) {
+                            setCachedData(KEY_EXAM_CACHE, result);
+                        } else if (Array.isArray(result)) {
+                            setCachedData(KEY_EXAM_CACHE, { status: "success", data: result });
+                        }
+                        handleExamDataResult(result);
+                    })
+                    .catch(error => {
+                        document.getElementById("loading").innerHTML = "Terjadi kesalahan jaringan saat mengambil jadwal ujian.";
+                    });
+            }
+        }
+
+        function handleExamDataResult(result) {
+            if(result.status === "success" && result.data) {
+                globalDataUjian = urutkanDataUjian(result.data);
+                susunTabel(globalDataUjian, false); 
+            } else {
+                if (Array.isArray(result)) {
+                    globalDataUjian = urutkanDataUjian(result);
+                    susunTabel(globalDataUjian, false); 
+                } else {
+                    document.getElementById("loading").innerHTML = "Gagal memuat jadwal ujian.";
+                    return;
+                }
+            }
+            const si = document.getElementById("searchInput");
+            if (si && si.value.trim() !== "") filterTableClient();
+        }
+
+        // Urutkan berdasarkan: 1. Nomor Semester -> 2. Nama Program Studi -> 3. Nama Mata Kuliah
+        function urutkanDataUjian(data) {
+            let dataTersaring = data.filter(function(row) {
+                let linkUts = (row[9] || "").toString().trim();
+                let linkUas = (row[10] || "").toString().trim();
+                return (linkUts !== "" && linkUts !== "#N/A") || (linkUas !== "" && linkUas !== "#N/A");
+            });
+
+            return dataTersaring.sort(function(a, b) {
+                let semesterA = (a[4] || "").toString();
+                let semesterB = (b[4] || "").toString();
+                
+                let numA = parseInt((semesterA.match(/\d+/) || ["99"])[0], 10);
+                let numB = parseInt((semesterB.match(/\d+/) || ["99"])[0], 10);
+                
+                if (numA !== numB) {
+                    return numA - numB;
+                }
+
+                let prodiA = (a[7] || "").toString().trim().toLowerCase();
+                let prodiB = (b[7] || "").toString().trim().toLowerCase();
+                if (prodiA < prodiB) return -1;
+                if (prodiA > prodiB) return 1;
+                
+                let matkulA = (a[2] || "").toString().toLowerCase();
+                let matkulB = (b[2] || "").toString().toLowerCase();
+                if (matkulA < matkulB) return -1;
+                if (matkulA > matkulB) return 1;
+                
+                return 0;
+            });
+        }
+
+        function filterTableClient() {
+            let kataKunci = document.getElementById("searchInput").value.toLowerCase().trim();
+            
+            if (kataKunci === "") {
+                susunTabel(globalDataUjian, false);
+                return;
+            }
+
+            let hasilFilter = globalDataUjian.filter(function(row) {
+                let matkul = row[2] ? row[2].toString().toLowerCase() : "";
+                let dosen = row[5] ? row[5].toString().toLowerCase() : "";
+                let prodi = row[7] ? row[7].toString().toLowerCase() : "";
+                return matkul.includes(kataKunci) || dosen.includes(kataKunci) || prodi.includes(kataKunci);
+            });
+
+            susunTabel(hasilFilter, true);
+        }
+
+        function toggleSemester(headerElement) {
+            const card = headerElement.parentElement;
+            card.classList.toggle("active");
+            const key = card.getAttribute("data-grup-key");
+            if (!key) return;
+            const arr = ambilGrupTerbuka();
+            const idx = arr.indexOf(key);
+            if (card.classList.contains("active")) {
+                if (idx < 0) arr.push(key);
+            } else if (idx >= 0) {
+                arr.splice(idx, 1);
+            }
+            simpanGrupTerbuka(arr);
+        }
+
+        function susunTabel(dataArray, isSearch = false) {
+            let container = document.getElementById("semesterContainer");
+            let emptyState = document.getElementById("emptyState");
+            let loadingText = document.getElementById("loading");
+
+            loadingText.style.display = "none";
+            container.innerHTML = ""; 
+
+            if (!dataArray || dataArray.length === 0) {
+                emptyState.style.display = "block";
+                return;
+            }
+
+            emptyState.style.display = "none";
+
+            // Kelompokkan data berdasarkan Semester & Program Studi secara terpisah
+            let grupKartu = {};
+            dataArray.forEach(function(row) {
+                let semRaw = row[4] ? row[4].toString().trim() : "Lainnya";
+                let matchNum = semRaw.match(/\d+/);
+                let labelSemester = matchNum ? `Semester ${matchNum[0]}` : (semRaw.toLowerCase().includes("semester") ? semRaw : `Semester ${semRaw}`);
+                
+                let prodiRaw = row[7] ? row[7].toString().trim() : "Program Studi Umum";
+                let keyGrup = `${labelSemester}___${prodiRaw}`;
+                
+                if (!grupKartu[keyGrup]) {
+                    grupKartu[keyGrup] = {
+                        semester: labelSemester,
+                        prodi: prodiRaw,
+                        items: []
+                    };
+                }
+                grupKartu[keyGrup].items.push(row);
+            });
+
+            let htmlCards = "";
+            const grupTerbuka = ambilGrupTerbuka();
+            Object.keys(grupKartu).forEach(function(keyGrup) {
+                let grup = grupKartu[keyGrup];
+                let daftarMatkul = grup.items;
+                let activeClass = (isSearch || grupTerbuka.indexOf(keyGrup) >= 0) ? "active" : "";
+
+                // Bedakan tema warna antara Ahwal Al-Syakhshiyyah (theme-as) dan Pendidikan Bahasa Arab (theme-pba)
+                let isAhwal = grup.prodi.toLowerCase().includes("ahwal");
+                let themeClass = isAhwal ? "theme-as" : "theme-pba";
+                let prodiColor = isAhwal ? "#734C12" : "#68131A";
+
+                let rowsHTML = "";
+                daftarMatkul.forEach(function(row) {
+                    let matkul = escapeHTML(row[2] ? row[2].toString() : "-");
+                    let dosen = escapeHTML(row[5] ? row[5].toString() : "-");
+                    let prodi = escapeHTML(row[7] ? row[7].toString() : "-");
+                    let linkUTS = row[9] ? row[9].toString().trim() : "";
+                    let linkUAS = row[10] ? row[10].toString().trim() : "";
+
+                    let btnUTS = (linkUTS !== "" && linkUTS !== "#N/A")
+                        ? `<a href="${escapeHTML(linkUTS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UTS</a>`
+                        : `<span class="btn-disabled">UTS Belum Ada</span>`;
+                    let btnUAS = (linkUAS !== "" && linkUAS !== "#N/A")
+                        ? `<a href="${escapeHTML(linkUAS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UAS</a>`
+                        : `<span class="btn-disabled">UAS Belum Ada</span>`;
+
+                    rowsHTML += `
+                        <tr>
+                            <td class="col-matkul">
+                                <div class="matkul-name">${matkul}</div>
+                                <div class="mobile-meta">
+                                    <div class="mobile-prodi">${prodi}</div>
+                                    <div class="mobile-dosen">${dosen}</div>
+                                </div>
+                            </td>
+                            <td class="col-prodi-dosen">
+                                <span style="color:${prodiColor}; font-size:13px; font-weight:700;">${prodi}</span><br>
+                                <span style="font-size:13px; color:#574E4B; display: inline-block; margin-top: 2px;">${dosen}</span>
+                            </td>
+                            <td class="col-aksi">
+                                <div class="btn-wrapper">${btnUTS} ${btnUAS}</div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                htmlCards += `
+                    <div class="semester-card ${themeClass} ${activeClass}" data-grup-key="${escapeHTML(keyGrup)}">
+                        <div class="semester-header" onclick="toggleSemester(this)">
+                            <div class="semester-left">
+                                <div class="semester-grad-icon">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </div>
+                                <span class="semester-pill">${escapeHTML(grup.semester)}</span>
+                                <span class="semester-divider"></span>
+                                <h3 class="prodi-title">${escapeHTML(grup.prodi)}</h3>
+                            </div>
+                            <div class="semester-right">
+                                <span class="matkul-count-badge">${daftarMatkul.length} Mata Kuliah</span>
+                                <i class="fas fa-chevron-down semester-icon"></i>
+                            </div>
+                        </div>
+                        <div class="semester-body">
+                            <div class="table-responsive">
+                                <table class="semester-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Mata Kuliah</th>
+                                            <th>Program Studi &amp; Dosen</th>
+                                            <th>Link Pengerjaan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${rowsHTML}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = htmlCards;
+        }
+    </script>
+<!-- PANEL ADMIN: JADWAL PORTAL UJIAN -->
+<div class="admin-overlay hidden" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="admin-card">
+        <div class="admin-head">
+            <h2 id="adminTitle">Panel Admin — Jadwal UTS/UAS</h2>
+            <button class="admin-close" id="adminClose" type="button" aria-label="Tutup panel admin">&times;</button>
+        </div>
+        <div class="admin-body">
+            <div id="adminLogin" class="admin-login">
+                <p>Masukkan sandi admin untuk mengatur jadwal buka/tutup UTS/UAS.</p>
+                <input id="adminSandiInput" type="password" autocomplete="off" placeholder="Sandi admin">
+                <div class="adm-alert error" id="adminLoginAlert"></div>
+                <button class="btn-adm" id="adminLoginBtn" type="button">Buka</button>
+            </div>
+
+            <form id="adminForm" class="hidden" autocomplete="off">
+                <div class="adm-status" id="adminStatusInfo">Memuat jadwal…</div>
+
+                <div class="adm-grid">
+                    <div class="adm-field">
+                        <label for="admBuka">Tanggal Buka</label>
+                        <input id="admBuka" type="date">
+                    </div>
+                    <div class="adm-field">
+                        <label for="admTutup">Tanggal Tutup</label>
+                        <input id="admTutup" type="date">
+                    </div>
+                </div>
+                <div class="adm-field">
+                    <div class="adm-help">Portal terbuka mulai tanggal buka (00.00 WIB) hingga tanggal tutup pukul 23.59 WIB. Contoh: buka 14 Januari 2027, tutup 16 Januari 2027.</div>
+                </div>
+
+                <div class="adm-alert" id="adminFormAlert"></div>
+
+                <div class="adm-actions">
+                    <button class="btn-adm-save" id="adminSave" type="submit">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    var API = 'https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec';
+    var $ = function (id) { return document.getElementById(id); };
+    var adm = {
+        overlay: $('adminOverlay'), link: $('adminLink'), close: $('adminClose'),
+        login: $('adminLogin'), sandiInput: $('adminSandiInput'), loginBtn: $('adminLoginBtn'), loginAlert: $('adminLoginAlert'),
+        form: $('adminForm'), statusInfo: $('adminStatusInfo'), buka: $('admBuka'), tutup: $('admTutup'),
+        formAlert: $('adminFormAlert')
+    };
+    var adminSandi = '';
+    var menyimpan = false;
+    var adaPerubahan = false;
+
+    function admPost(action, extra) {
+        var payload = Object.assign({ action: action, sandi: adminSandi }, extra || {});
+        return fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow', cache: 'no-store'
+        }).then(function (r) { return r.json(); });
+    }
+    function admAlert(box, pesan, jenis) {
+        box.className = 'adm-alert ' + (jenis || 'error') + ' show';
+        box.textContent = pesan;
+    }
+    function admClear(box) { box.className = 'adm-alert ' + (box.id === 'adminLoginAlert' ? 'error' : ''); box.textContent = ''; }
+
+    function bukaAdmin() {
+        adm.overlay.classList.remove('hidden');
+        admClear(adm.loginAlert); admClear(adm.formAlert);
+        if (adminSandi) { admPost('adminInfo').then(isiAtauLogin).catch(function () { admAlert(adm.formAlert, 'Gagal terhubung ke server.'); }); return; }
+        adm.login.classList.remove('hidden'); adm.form.classList.add('hidden');
+        setTimeout(function () { adm.sandiInput.focus(); }, 60);
+    }
+    function tutupAdmin() {
+        adm.overlay.classList.add('hidden');
+        if (adaPerubahan) { adaPerubahan = false; window.location.reload(); }
+    }
+    function isiAtauLogin(res) {
+        if (res && res.status === 'success') {
+            adminSandi = adminSandi || '';
+            admClear(adm.loginAlert);
+            adm.login.classList.add('hidden'); adm.form.classList.remove('hidden');
+            isiForm(res);
+        } else if (res && res.code === 'AKSES') {
+            adminSandi = '';
+            adm.form.classList.add('hidden'); adm.login.classList.remove('hidden');
+            admAlert(adm.loginAlert, 'Sandi admin tidak valid. Silakan masukkan lagi.');
+        } else {
+            admAlert(adm.formAlert, (res && res.message) || 'Gagal memuat jadwal.');
+        }
+    }
+    function loginAdmin() {
+        var sandi = adm.sandiInput.value;
+        if (!sandi) { admAlert(adm.loginAlert, 'Masukkan sandi admin.'); return; }
+        adm.loginBtn.disabled = true; adminSandi = sandi;
+        admPost('adminInfo').then(function (res) {
+            adm.loginBtn.disabled = false;
+            if (res && res.status === 'success') { adm.sandiInput.value = ''; }
+            isiAtauLogin(res);
+            if (!(res && res.status === 'success') && !(res && res.code === 'AKSES')) adminSandi = '';
+        }).catch(function () {
+            adm.loginBtn.disabled = false; adminSandi = '';
+            admAlert(adm.loginAlert, 'Gagal terhubung ke server.');
+        });
+    }
+    function isiForm(res) {
+        var d = res.data || {};
+        adm.buka.value = d.buka || '';
+        adm.tutup.value = d.tutup || '';
+        adm.statusInfo.textContent = 'Jadwal aktif sekarang: ' + (d.bukaTeks || d.buka || '-') + ' s.d. ' + (d.tutupTeks || d.tutup || '-') + '.';
+    }
+    function simpanAdmin(ev) {
+        if (ev) ev.preventDefault();
+        if (menyimpan) return;
+        admClear(adm.formAlert);
+        if (!adm.buka.value || !adm.tutup.value) { admAlert(adm.formAlert, 'Tanggal buka dan tutup wajib diisi.'); return; }
+        menyimpan = true;
+        admPost('adminUpdate', { buka: adm.buka.value, tutup: adm.tutup.value }).then(function (res) {
+            menyimpan = false;
+            if (res && res.status === 'success') {
+                adaPerubahan = true;
+                isiForm(res);
+                admAlert(adm.formAlert, 'Jadwal berhasil disimpan.', 'success');
+                return;
+            }
+            if (res && res.code === 'AKSES') {
+                adminSandi = '';
+                adm.form.classList.add('hidden'); adm.login.classList.remove('hidden');
+                admAlert(adm.loginAlert, 'Sesi admin berakhir, masukkan sandi lagi.');
+                return;
+            }
+            admAlert(adm.formAlert, (res && res.message) || 'Gagal menyimpan jadwal.');
+        }).catch(function () {
+            menyimpan = false;
+            admAlert(adm.formAlert, 'Gagal terhubung ke server. Periksa koneksi internet.');
+        });
+    }
+
+    adm.link.addEventListener('click', function (ev) { ev.preventDefault(); bukaAdmin(); });
+    adm.close.addEventListener('click', tutupAdmin);
+    adm.overlay.addEventListener('click', function (ev) { if (ev.target === adm.overlay) tutupAdmin(); });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !adm.overlay.classList.contains('hidden')) tutupAdmin();
+    });
+    adm.loginBtn.addEventListener('click', loginAdmin);
+    adm.sandiInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); loginAdmin(); } });
+    adm.form.addEventListener('submit', simpanAdmin);
+})();
+</script>
+
+        <script src="/menu.js" defer></script>
+    <script src="/pengunjung.js" defer></script>
+</body>
+</html>

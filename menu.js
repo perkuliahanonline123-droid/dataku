@@ -15,6 +15,7 @@
         { file: 'spmb.html',        label: 'Info SPMB',   icon: 'fa-solid fa-user-graduate' },
         { file: 'ikhtibar.html',    label: 'Ikhtibar',    icon: 'fa-solid fa-file-alt' },
         { file: 'insya.html',       label: "Insya'",      icon: 'fa-solid fa-feather-pointed' },
+        { file: 'esai.html',        label: 'Esai',        icon: 'fa-solid fa-pen-nib' },
         { file: 'uts-uas.html',     label: 'UTS/UAS',     icon: 'fa-solid fa-clipboard-list' },
         { file: 'inputnilai.html',  label: 'Input Nilai', icon: 'fa-solid fa-pen-to-square' },
         { file: 'scanktp.html',     label: 'Scan KTP',    icon: 'fa-solid fa-id-card' }

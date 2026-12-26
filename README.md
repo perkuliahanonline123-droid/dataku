@@ -18,6 +18,7 @@ Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, 
 | `inputnilai.html` | Input nilai per mata kuliah |
 | `scanktp.html` | Scan & arsip KTP (OCR) |
 | `insya.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |
+| `esai.html` | Tugas esai bahasa Arab (soal dikelola admin, tanpa minimal kata, word count, anti copy-paste & proteksi layar) |
 | `404.html` | Halaman error kustom |
 | `manifest.json` | Metadata PWA (nama, ikon, warna) |
 | `robots.txt` | Aturan crawler |
@@ -38,7 +39,7 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 | `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
 | `hasillomba.html` | `AKfycbwx…` (kode di `gas/lomba/Code.gs`) | `ambilHasilLomba`, `cek_versi` |
 | `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
-| `insya.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`, `submit`, `adminInfo`, `adminUpdate`, `adminDaftar`, `adminDetail`, `cek_versi` |
+| `insya.html`, `esai.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`/`getInfoEsai`, `submit`/`submitEsai`, `adminInfo`/`adminInfoEsai`, `adminUpdate`/`adminUpdateEsai`, `adminDaftar`/`adminDaftarEsai`, `adminDetail`/`adminDetailEsai`, `cek_versi` |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 
@@ -95,9 +96,18 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - `hasillomba.html` memakai `cek_versi` + `forceRefresh=true` dari backendnya sendiri (`gas/lomba/Code.gs`): cache 1 tahun, versi global berubah otomatis saat Spreadsheet lomba diedit, dan tombol refresh berlaku untuk semua perangkat. Halaman tetap mengecek data terbaru diam-diam saat dibuka/tab aktif (maks. tiap 5 menit).
 - `insya.html` memakai cache info berversi + `cek_versi` dari `gas/insya/Code.gs`; tombol refresh mengirim `forceRefresh=true` (versi global diperbarui + cache server dibersihkan). Draf tulisan tetap aman dan tidak ikut terhapus.
 
+## Aplikasi Esai (`esai.html`)
+
+- Halaman: `esai.html` — mirip `insya.html` tetapi untuk soal esai: identitas NIM (opsional), Nama, Semester, kotak **Soal Esai** yang dilindungi, dan kotak jawaban Arab (RTL).
+- **Tanpa minimal jumlah kata**, tetapi jumlah kata yang sudah ditulis selalu ditampilkan (`Jumlah kata: N`).
+- **Anti copy-paste & proteksi**: teks soal tidak bisa diseleksi/disalin, jawaban tidak bisa di-paste/copy/cut/drag/klik kanan, shortcut salin/tempel & cetak diblokir di area pengerjaan, cetak halaman peserta dikosongkan, dan layar menampilkan penutup saat jendela/tab tidak aktif. Catatan: browser tidak dapat 100% mencegah screenshot dari sistem operasi/HP; ini perlindungan maksimal yang bisa dilakukan di sisi web.
+- Draf jawaban tersimpan otomatis di `localStorage` (`dataku_esai_draft_v1`) dan info soal di-cache 1 tahun (`dataku_esai_info_v1`) dengan cek versi global.
+- Panel admin 2 tab (sandi `hakim.92`): **Pengaturan Esai** (Status, Mulai, Selesai, Judul, **Teks Soal Esai** yang bisa dimasukkan/diedit, tombol Simpan Perubahan di tengah) dan **Riwayat Jawaban** (daftar, filter, detail + metrik deteksi, Cetak PDF).
+- Backend: endpoint yang sama dengan Insya (`AKfycbw5…`, `gas/insya/Code.gs`); sheet baru `Pengaturan Esai` & `Jawaban Esai` dibuat otomatis. Aksi: `getInfoEsai`, `submitEsai`, `adminInfoEsai`, `adminUpdateEsai`, `adminDaftarEsai`, `adminDetailEsai`.
+
 ## Menu pintasan (`menu.js`)
 
-- `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Hasil Lomba, Sertifikat, Pengumuman, Info SPMB, Ikhtibar, Insya', UTS/UAS, Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
+- `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Hasil Lomba, Sertifikat, Pengumuman, Info SPMB, Ikhtibar, Insya', Esai, UTS/UAS, Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
 - Tombol aksi halaman di navbar (CETAK PDF, CARI SERTIFIKAT, REFRESH DATA, dll.) dikelompokkan bersama tombol ☰ di sisi kanan navbar (`.dataku-nav-right`), tidak lagi berada di sebelah logo.
 - Menu drawar dari kanan tersembunyi secara default dan hanya muncul saat tombol diklik; menutup lewat tombol × di panel, klik backdrop, Esc, atau memilih tautan. Kelas `active` ditandai otomatis sesuai halaman aktif. `menu.js` membuat tombol, panel, backdrop, gaya, dan ikon Font Awesome otomatis; `.nav-links` inline lama & `.bottom-nav` disembunyikan.
 

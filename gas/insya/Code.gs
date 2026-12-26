@@ -16,6 +16,11 @@
  *    POST {action:"adminDaftar", token}
  *    POST {action:"adminDetail", token, nim}
  *
+ *  Esai (esai.html, endpoint yang sama):
+ *    GET  ?action=getInfoEsai
+ *    POST {action:"submitEsai", nama, nim, kelas, teks, meta}
+ *    POST {action:"adminInfoEsai" | "adminUpdateEsai" | "adminDaftarEsai" | "adminDetailEsai", sandi/token, ...}
+ *
  *  Catatan: deteksi AI / Google Translate di sini bersifat HEURISTIK
  *  (sinyal untuk ditinjau admin), bukan penentu otomatis.
  * ============================================================
@@ -24,10 +29,26 @@
 const SPREADSHEET_ID    = '1SV_Ym53q-2gAGZyKYTDxjSOX5PKUle9QkJS-3M8yUVw';
 const SHEET_PENGATURAN  = 'Pengaturan';
 const SHEET_JAWABAN     = 'Jawaban';
+const SHEET_PENGATURAN_ESAI = 'Pengaturan Esai';
+const SHEET_JAWABAN_ESAI    = 'Jawaban Esai';
 const TZ                = 'Asia/Jakarta';
 const TOKEN_PROP        = 'ADMIN_TOKEN';
-const SANDI_ADMIN       = 'hakim.92'; // dipakai panel admin di insya.html
+const SANDI_ADMIN       = 'hakim.92'; // dipakai panel admin di insya.html & esai.html
 const MAKS_KARAKTER     = 40000;
+
+const PENGATURAN_ESAI_AWAL = [
+  ['Judul',   'Esai', 'Judul halaman tugas esai'],
+  ['Soal',    '',     'Teks soal esai yang ditampilkan ke peserta (bisa diedit admin)'],
+  ['Status',  'BUKA', 'BUKA atau TUTUP'],
+  ['Mulai',   '',     'Jadwal buka otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
+  ['Selesai', '',     'Batas akhir / jadwal tutup otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
+];
+
+const HEADER_JAWABAN_ESAI = [
+  'Waktu Kirim', 'NIM', 'Nama', 'Semester', 'Judul', 'Soal', 'Jumlah Kata',
+  'Durasi Total (detik)', 'Durasi Aktif (detik)', 'Jumlah Ketukan', 'Jumlah Paste',
+  'Skor Kecurigaan', 'Catatan Deteksi', 'Status Tinjau', 'Info Perangkat', 'Teks Jawaban'
+];
 
 const PENGATURAN_AWAL = [
   ['Judul',       "Menulis Insya' Bahasa Arab", 'Judul tugas yang tampil di halaman peserta'],
@@ -46,7 +67,7 @@ const HEADER_JAWABAN = [
 /* ============================ CACHE GLOBAL & VERSI ============================ */
 
 const CACHE_SCHEMA = '2';
-const CACHE_DATA_KEYS = ['CACHE_PENGATURAN_V1', 'CACHE_PENGATURAN_V2'];
+const CACHE_DATA_KEYS = ['CACHE_PENGATURAN_V1', 'CACHE_PENGATURAN_V2', 'CACHE_PENGATURAN_ESAI_V1'];
 
 function versiBaru_() {
   return String(new Date().getTime()) + '_' + Math.floor(Math.random() * 10000);
@@ -119,11 +140,16 @@ function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) || 'getInfo';
     const forceRefresh = !!(e && e.parameter && e.parameter.forceRefresh === 'true');
-    const cekSheet = (action === 'getInfo' || action === 'cek_versi');
+    const cekSheet = (action === 'getInfo' || action === 'getInfoEsai' || action === 'cek_versi');
     const versi = versiCacheGlobal_(forceRefresh, cekSheet);
     if (action === 'cek_versi') return json_({ status: 'success', cacheVersion: versi });
     if (action === 'getInfo') {
       const info = infoPublik_();
+      if (info && info.status === 'success') info.cacheVersion = versi;
+      return json_(info);
+    }
+    if (action === 'getInfoEsai') {
+      const info = infoPublikEsai_();
       if (info && info.status === 'success') info.cacheVersion = versi;
       return json_(info);
     }
@@ -141,13 +167,21 @@ function doPost(e) {
 
     const action = String(body.action || '');
     // Aksi baca admin tidak perlu menyentuh cache/versi agar tidak mengganggu peserta
-    const aksiBacaAdmin = (action === 'adminInfo' || action === 'adminDaftar' || action === 'adminDetail');
+    const aksiBacaAdmin = (
+      action === 'adminInfo' || action === 'adminDaftar' || action === 'adminDetail' ||
+      action === 'adminInfoEsai' || action === 'adminDaftarEsai' || action === 'adminDetailEsai'
+    );
     if (!aksiBacaAdmin) versiCacheGlobal_(false, true);
-    if (action === 'submit')      return json_(prosesKirim_(body));
-    if (action === 'adminUpdate') return json_(adminUpdate_(body));
-    if (action === 'adminInfo')   return json_(adminInfo_(body));
-    if (action === 'adminDaftar') return json_(adminDaftar_(body));
-    if (action === 'adminDetail') return json_(adminDetail_(body));
+    if (action === 'submit')          return json_(prosesKirim_(body));
+    if (action === 'submitEsai')      return json_(prosesKirimEsai_(body));
+    if (action === 'adminUpdate')     return json_(adminUpdate_(body));
+    if (action === 'adminInfo')       return json_(adminInfo_(body));
+    if (action === 'adminDaftar')     return json_(adminDaftar_(body));
+    if (action === 'adminDetail')     return json_(adminDetail_(body));
+    if (action === 'adminUpdateEsai') return json_(adminUpdateEsai_(body));
+    if (action === 'adminInfoEsai')   return json_(adminInfoEsai_(body));
+    if (action === 'adminDaftarEsai') return json_(adminDaftarEsai_(body));
+    if (action === 'adminDetailEsai') return json_(adminDetailEsai_(body));
     return json_({ status: 'error', message: 'Aksi tidak dikenal: ' + action });
   } catch (err) {
     return json_({ status: 'error', message: String(err) });
@@ -574,6 +608,273 @@ function adminDetail_(body) {
     jumlahKata: r[5], durasiDetik: r[6], durasiAktifDetik: r[7], jumlahKetukan: r[8],
     jumlahPaste: r[9], skor: r[10], catatan: r[11], statusTinjau: r[12],
     perangkat: r[13], teks: r[14],
+  } };
+}
+
+/* ============================ ESAI (esai.html) ============================ */
+
+function pastikanPengaturanEsai_(shP) {
+  const last = shP.getLastRow();
+  const ada = {};
+  if (last > 1) {
+    shP.getRange(2, 1, last - 1, 1).getValues().forEach(function (r) {
+      if (r[0]) ada[String(r[0]).trim()] = true;
+    });
+  }
+  PENGATURAN_ESAI_AWAL.forEach(function (row) {
+    if (!ada[row[0]]) shP.appendRow(row);
+  });
+}
+
+function pastikanStrukturEsai_() {
+  const ss = ss_();
+  let shP = ss.getSheetByName(SHEET_PENGATURAN_ESAI);
+  if (!shP) {
+    shP = ss.insertSheet(SHEET_PENGATURAN_ESAI);
+    shP.getRange(1, 1, 1, 3).setValues([['Kunci', 'Nilai', 'Keterangan']]).setFontWeight('bold');
+    shP.getRange(2, 1, PENGATURAN_ESAI_AWAL.length, 3).setValues(PENGATURAN_ESAI_AWAL);
+    shP.setColumnWidth(1, 150); shP.setColumnWidth(2, 420); shP.setColumnWidth(3, 420);
+    shP.setFrozenRows(1);
+  } else {
+    pastikanPengaturanEsai_(shP);
+  }
+  let shJ = ss.getSheetByName(SHEET_JAWABAN_ESAI);
+  if (!shJ) {
+    shJ = ss.insertSheet(SHEET_JAWABAN_ESAI);
+    shJ.getRange(1, 1, 1, HEADER_JAWABAN_ESAI.length).setValues([HEADER_JAWABAN_ESAI]).setFontWeight('bold');
+    shJ.setFrozenRows(1);
+    shJ.setColumnWidth(16, 600);
+  }
+  return { shP: shP, shJ: shJ };
+}
+
+function bacaPengaturanEsaiMentah_(force) {
+  if (!force) {
+    try {
+      const cached = CacheService.getScriptCache().get('CACHE_PENGATURAN_ESAI_V1');
+      if (cached) return JSON.parse(cached);
+    } catch (e) { /* baca ulang dari sheet */ }
+  }
+  const { shP } = pastikanStrukturEsai_();
+  const nilai = shP.getRange(2, 1, Math.max(shP.getLastRow() - 1, 0), 2).getValues();
+  const peta = {};
+  nilai.forEach(function (r) { if (r[0]) peta[String(r[0]).trim()] = r[1]; });
+  const mentah = {
+    judul: String(peta['Judul'] || 'Esai').trim() || 'Esai',
+    soal: String(peta['Soal'] === undefined || peta['Soal'] === null ? '' : peta['Soal']).trim(),
+    statusSheet: String(peta['Status'] || 'BUKA').trim().toUpperCase(),
+    mulaiTeks: normalWaktuMentah_(peta['Mulai']),
+    selesaiTeks: normalWaktuMentah_(peta['Selesai'])
+  };
+  try { CacheService.getScriptCache().put('CACHE_PENGATURAN_ESAI_V1', JSON.stringify(mentah), 21600); } catch (e) { /* abaikan */ }
+  return mentah;
+}
+
+function bacaPengaturanEsai_(force) {
+  const m = bacaPengaturanEsaiMentah_(force);
+  const mulai = parseWaktu_(m.mulaiTeks);
+  const selesai = parseWaktu_(m.selesaiTeks);
+  const sekarang = new Date();
+  let bolehKirim = true, alasan = '';
+  if (m.statusSheet === 'TUTUP') {
+    bolehKirim = false; alasan = 'Tugas sudah ditutup oleh admin.';
+  } else if (!m.soal) {
+    bolehKirim = false; alasan = 'Soal belum tersedia.';
+  } else if (mulai && sekarang.getTime() < mulai.getTime()) {
+    bolehKirim = false; alasan = 'Waktu pengerjaan belum dimulai.';
+  } else if (selesai && sekarang.getTime() > selesai.getTime()) {
+    bolehKirim = false; alasan = 'Waktu pengerjaan sudah berakhir.';
+  }
+  return {
+    judul: m.judul,
+    soal: m.soal,
+    status: m.statusSheet,
+    mulai: mulai,
+    selesai: selesai,
+    deadline: selesai,
+    deadlineTeks: selesai ? formatTanggalIndo_(selesai) + ' WIB' : '',
+    bolehKirim: bolehKirim,
+    alasan: alasan
+  };
+}
+
+function infoPublikEsai_(force) {
+  const c = bacaPengaturanEsai_(force);
+  return {
+    status: 'success',
+    judul: c.judul,
+    soal: c.soal,
+    statusTugas: c.status,
+    mulai: c.mulai ? c.mulai.toISOString() : '',
+    mulaiTeks: c.mulai ? formatTanggalIndo_(c.mulai) + ' WIB' : '',
+    selesai: c.selesai ? c.selesai.toISOString() : '',
+    selesaiTeks: c.deadlineTeks,
+    deadline: c.selesai ? c.selesai.toISOString() : '',
+    deadlineTeks: c.deadlineTeks,
+    bolehKirim: c.bolehKirim,
+    alasan: c.alasan,
+    waktuServer: new Date().toISOString()
+  };
+}
+
+function prosesKirimEsai_(body) {
+  const cfg = bacaPengaturanEsai_();
+  if (!cfg.bolehKirim) return { status: 'error', code: 'TUTUP', message: cfg.alasan || 'Pengiriman sedang ditutup.' };
+
+  const nama = bersihkan_(body.nama, 120);
+  const nim = bersihkan_(body.nim, 40);
+  const semester = bersihkan_(body.semester !== undefined ? body.semester : body.kelas, 60);
+  const teks = normalTeks_(body.teks);
+
+  if (nama === '') return { status: 'error', code: 'VALIDASI', message: 'Nama wajib diisi.' };
+  if (semester === '') return { status: 'error', code: 'VALIDASI', message: 'Semester wajib diisi.' };
+  if (teks === '') return { status: 'error', code: 'VALIDASI', message: 'Jawaban esai wajib diisi.' };
+  if (teks.length > MAKS_KARAKTER) return { status: 'error', code: 'VALIDASI', message: 'Teks terlalu panjang.' };
+
+  const jumlahKata = hitungKata_(teks);
+  const { shJ } = pastikanStrukturEsai_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (nim !== '' && shJ.getLastRow() > 1) {
+      const daftarNim = shJ.getRange(2, 2, shJ.getLastRow() - 1, 1).getValues();
+      for (let i = 0; i < daftarNim.length; i++) {
+        if (String(daftarNim[i][0]).trim().toLowerCase() === nim.toLowerCase()) {
+          return { status: 'error', code: 'SUDAH_ADA',
+            message: 'NIM ' + nim + ' sudah pernah mengirim jawaban. Hubungi admin bila perlu mengirim ulang.' };
+        }
+      }
+    }
+    const analisis = analisisKecurigaan_(teks, body.meta, jumlahKata);
+    const baris = [
+      Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss') + ' WIB',
+      nim || '-', nama, semester, cfg.judul, cfg.soal, jumlahKata,
+      Math.round(Number(body.meta && body.meta.durasiDetik) || 0),
+      Math.round(Number(body.meta && body.meta.durasiAktifDetik) || 0),
+      Math.max(0, Math.round(Number(body.meta && body.meta.jumlahKetukan) || 0)),
+      Math.max(0, Math.round(Number(body.meta && body.meta.jumlahPaste) || 0)),
+      analisis.skor, analisis.catatan, analisis.statusTinjau,
+      bersihkan_(body.meta && body.meta.perangkat, 200) || '-',
+      teks
+    ];
+    shJ.appendRow(baris);
+    tandaiSheetTerbaru_();
+    return { status: 'success', message: 'Esai berhasil dikirim.', jumlahKata: jumlahKata, skor: analisis.skor };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminInfoEsai_(body) {
+  if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
+  const mentah = bacaPengaturanEsaiMentah_(true);
+  const info = infoPublikEsai_(true);
+  const keInput = function (teks) {
+    const d = parseWaktu_(teks);
+    return d ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd HH:mm') : '';
+  };
+  return {
+    status: 'success',
+    data: {
+      statusManual: mentah.statusSheet === 'TUTUP' ? 'TUTUP' : 'BUKA',
+      judul: mentah.judul || 'Esai',
+      soal: mentah.soal || '',
+      mulai: keInput(mentah.mulaiTeks),
+      selesai: keInput(mentah.selesaiTeks)
+    },
+    efektif: {
+      bolehKirim: info.bolehKirim,
+      alasan: info.alasan,
+      statusTugas: info.statusTugas,
+      mulaiTeks: info.mulaiTeks || '',
+      selesaiTeks: info.selesaiTeks || ''
+    }
+  };
+}
+
+function adminUpdateEsai_(body) {
+  if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
+  const { shP } = pastikanStrukturEsai_();
+  const data = shP.getRange(2, 1, Math.max(shP.getLastRow() - 1, 0), 2).getValues();
+  function set(kunci, nilai) {
+    for (let i = 0; i < data.length; i++) {
+      if (String(data[i][0]).trim() === kunci) { shP.getRange(i + 2, 2).setValue(nilai); return true; }
+    }
+    shP.appendRow([kunci, nilai, '']);
+    return true;
+  }
+  if (body.judul !== undefined) set('Judul', String(body.judul).trim() || 'Esai');
+  if (body.soal !== undefined) set('Soal', normalTeks_(body.soal).slice(0, 20000));
+  if (body.status !== undefined) set('Status', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
+  if (body.mulai !== undefined) {
+    const teksWaktu = String(body.mulai).trim();
+    if (teksWaktu === '') set('Mulai', '');
+    else {
+      const dt = parseWaktu_(teksWaktu);
+      if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format mulai harus YYYY-MM-DD HH:mm (WIB).' };
+      set('Mulai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+    }
+  }
+  if (body.selesai !== undefined) {
+    const teksWaktu = String(body.selesai).trim();
+    if (teksWaktu === '') set('Selesai', '');
+    else {
+      const dt = parseWaktu_(teksWaktu);
+      if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format selesai harus YYYY-MM-DD HH:mm (WIB).' };
+      set('Selesai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+    }
+  }
+  resetCacheGlobal_();
+  return infoPublikEsai_(true);
+}
+
+function adminDaftarEsai_(body) {
+  if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
+  const shJ = ss_().getSheetByName(SHEET_JAWABAN_ESAI);
+  if (!shJ || shJ.getLastRow() <= 1) return { status: 'success', data: [] };
+  const nilai = shJ.getRange(2, 1, shJ.getLastRow() - 1, 15).getValues();
+  const data = nilai.map(function (r, i) {
+    return {
+      baris: i + 2,
+      waktu: formatWaktu_(r[0]),
+      nim: String(r[1] || ''), nama: String(r[2] || ''), semester: String(r[3] || ''), kelas: String(r[3] || ''),
+      judul: String(r[4] || ''), jumlahKata: Number(r[6]) || 0,
+      durasiDetik: Number(r[7]) || 0, durasiAktifDetik: Number(r[8]) || 0,
+      jumlahKetukan: Number(r[9]) || 0, jumlahPaste: Number(r[10]) || 0,
+      skor: Number(r[11]) || 0, catatan: String(r[12] || ''), statusTinjau: String(r[13] || ''),
+      perangkat: String(r[14] || '')
+    };
+  });
+  return { status: 'success', data: data };
+}
+
+function adminDetailEsai_(body) {
+  if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
+  const shJ = ss_().getSheetByName(SHEET_JAWABAN_ESAI);
+  if (!shJ || shJ.getLastRow() <= 1) return { status: 'error', message: 'Belum ada jawaban.' };
+  const terakhir = shJ.getLastRow();
+  let baris = Number(body && body.baris);
+  if (!(baris >= 2 && baris <= terakhir)) {
+    baris = 0;
+    const cari = String((body && body.nim) || '').trim().toLowerCase();
+    if (cari !== '') {
+      const nilai = shJ.getRange(2, 2, terakhir - 1, 1).getValues();
+      for (let i = 0; i < nilai.length; i++) {
+        if (String(nilai[i][0]).trim().toLowerCase() === cari) { baris = i + 2; break; }
+      }
+    }
+    if (!baris) return { status: 'error', message: 'Data tidak ditemukan.' };
+  }
+  const r = shJ.getRange(baris, 1, 1, 16).getValues()[0];
+  return { status: 'success', data: {
+    baris: baris,
+    waktu: formatWaktu_(r[0]),
+    nim: String(r[1] || ''), nama: String(r[2] || ''), semester: String(r[3] || ''), kelas: String(r[3] || ''),
+    judul: String(r[4] || ''), soal: String(r[5] || ''), jumlahKata: Number(r[6]) || 0,
+    durasiDetik: Number(r[7]) || 0, durasiAktifDetik: Number(r[8]) || 0,
+    jumlahKetukan: Number(r[9]) || 0, jumlahPaste: Number(r[10]) || 0,
+    skor: Number(r[11]) || 0, catatan: String(r[12] || ''), statusTinjau: String(r[13] || ''),
+    perangkat: String(r[14] || ''), teks: String(r[15] || '')
   } };
 }
 

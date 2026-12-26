@@ -490,9 +490,35 @@
             button.primary { justify-content: center; width: 100%; }
         }
             @media print { footer, .footer { display: none !important; } }
-    </style>
+
+        /* ====== PROTEKSI KONTEN: ANTI COPY-PASTE, SELEKSI, CETAK & LAYAR ====== */
+        body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        input, textarea, select, #adminOverlay, #adminOverlay * {
+            -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; -webkit-touch-callout: default;
+        }
+        .privacy-shield {
+            position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center;
+            padding: 24px; background: #FAF8F5; text-align: center; direction: ltr;
+        }
+        .privacy-shield.show { display: flex !important; }
+        .privacy-box { max-width: 420px; background: #FFF; border: 1px solid var(--border-light); border-top: 4px solid var(--crimson-dark); border-radius: 18px; padding: 24px 22px; box-shadow: 0 18px 50px rgba(30,26,26,.14); }
+        .privacy-box i { font-size: 34px; color: var(--crimson-dark); margin-bottom: 10px; }
+        .privacy-box h3 { margin: 0 0 8px; font-family: 'Playfair Display', serif; color: var(--crimson-dark); font-size: 21px; }
+        .privacy-box p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.65; }
+        @media print {
+            body:not(.mode-cetak-admin) { display: none !important; }
+            .privacy-shield { display: none !important; }
+        }
+</style>
 </head>
 <body>
+<div id="privacyShield" class="privacy-shield" aria-hidden="true">
+    <div class="privacy-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h3>Konten disembunyikan</h3>
+        <p>Layar ini dilindungi. Kembali ke halaman untuk melanjutkan.</p>
+    </div>
+</div>
 <div class="wrap">
     <header class="navbar">
         <a href="index.html" class="brand" aria-label="Beranda Dataku">
@@ -884,6 +910,76 @@
         inp.addEventListener('input', function () { perbaruiTombol(); jadwalSimpanDraft(); });
     });
 
+    // ====== PROTEKSI: ANTI COPY-PASTE, SELEKSI, CETAK & TANGKAPAN LAYAR ======
+    const privacyShield = document.getElementById('privacyShield');
+    let timerPrivasi = null;
+
+    function tampilkanLayarPrivasi(tampil) {
+        if (!privacyShield) return;
+        privacyShield.classList.toggle('show', !!tampil);
+        privacyShield.setAttribute('aria-hidden', tampil ? 'false' : 'true');
+        if (timerPrivasi) { clearTimeout(timerPrivasi); timerPrivasi = null; }
+        if (tampil) {
+            timerPrivasi = setTimeout(function () {
+                if (document.hasFocus && document.hasFocus()) privacyShield.classList.remove('show');
+            }, 4000);
+        }
+    }
+
+    function diDalamAdminProteksi(ev) {
+        return !!(ev && ev.target && ev.target.closest && ev.target.closest('#adminOverlay'));
+    }
+
+    ['copy', 'cut', 'dragstart'].forEach(function (namaEvent) {
+        document.addEventListener(namaEvent, function (ev) {
+            if (diDalamAdminProteksi(ev)) return;
+            ev.preventDefault();
+        }, true);
+    });
+    document.addEventListener('contextmenu', function (ev) {
+        if (diDalamAdminProteksi(ev)) return;
+        ev.preventDefault();
+    }, true);
+    document.addEventListener('selectstart', function (ev) {
+        if (diDalamAdminProteksi(ev)) return;
+        if (ev.target && ev.target.matches && ev.target.matches('input, textarea, select')) return;
+        ev.preventDefault();
+    }, true);
+    document.addEventListener('keydown', function (ev) {
+        if (diDalamAdminProteksi(ev)) return;
+        const mod = ev.ctrlKey || ev.metaKey;
+        const k = String(ev.key || '').toLowerCase();
+        if (mod && ['c', 'x', 'v', 'a', 's', 'p', 'u'].indexOf(k) >= 0) {
+            ev.preventDefault();
+            return;
+        }
+        if (k === 'f12' || (mod && ev.shiftKey && ['i', 'j', 'c'].indexOf(k) >= 0)) {
+            ev.preventDefault();
+            return;
+        }
+        if (ev.key === 'PrintScreen' || k === 'printscreen') {
+            ev.preventDefault();
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('');
+            } catch (e) { /* abaikan */ }
+            tampilkanLayarPrivasi(true);
+            setTimeout(function () { tampilkanLayarPrivasi(false); }, 1500);
+        }
+    }, true);
+    document.addEventListener('keyup', function (ev) {
+        if (diDalamAdminProteksi(ev)) return;
+        if (ev.key === 'PrintScreen' || String(ev.key || '').toLowerCase() === 'printscreen') {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('');
+            } catch (e) { /* abaikan */ }
+            tampilkanLayarPrivasi(true);
+            setTimeout(function () { tampilkanLayarPrivasi(false); }, 1500);
+        }
+    }, true);
+    window.addEventListener('blur', function () { tampilkanLayarPrivasi(true); });
+    window.addEventListener('focus', function () { tampilkanLayarPrivasi(false); });
+    if (privacyShield) privacyShield.addEventListener('click', function () { tampilkanLayarPrivasi(false); });
+
     // ====== DRAF OTOMATIS (localStorage) ======
     function ambilDraft() {
         try {
@@ -1020,9 +1116,13 @@
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'hidden') {
             simpanDraft();
-        } else if (!dikirim) {
-            const cache = bacaCacheInfoInsya();
-            if (cache) cekVersiInsya(cache.version || '');
+            tampilkanLayarPrivasi(true);
+        } else {
+            tampilkanLayarPrivasi(false);
+            if (!dikirim) {
+                const cache = bacaCacheInfoInsya();
+                if (cache) cekVersiInsya(cache.version || '');
+            }
         }
     });
     window.addEventListener('online', function () {

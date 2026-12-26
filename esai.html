@@ -506,6 +506,8 @@
         }
         .soal-box, .soal-box * { -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-touch-callout: none; }
         #teksInsya { -webkit-user-select: text; user-select: text; }
+        #teksInsya[dir="rtl"] { direction: rtl; text-align: right; }
+        #teksInsya[dir="ltr"] { direction: ltr; text-align: left; font-family: 'Inter', sans-serif; }
         .privacy-shield {
             position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center;
             padding: 24px; background: #FAF8F5; text-align: center; direction: ltr;
@@ -598,7 +600,7 @@
                 </div>
 
                 <div class="editor-head">
-                    <span class="editor-label">Jawaban Esai (Bahasa Arab)</span>
+                    <span class="editor-label">Jawaban Esai</span>
                     <span class="word-status" id="wordStatus"><i class="fa-solid fa-pen"></i> <span id="wordStatusText">Jumlah kata: 0</span></span>
                 </div>
 
@@ -833,9 +835,24 @@
         return el.inpNama.value.trim() !== '' && el.inpSemester.value.trim() !== '';
     }
 
+    function perbaruiArahTeks(teks) {
+        const isi = String(teks || '');
+        const adaArab = /[\u0600-\u06FF]/.test(isi);
+        const adaLatin = /[A-Za-z]/.test(isi);
+        let arah = 'rtl';
+        if (adaArab) arah = 'rtl';
+        else if (adaLatin) arah = 'ltr';
+        else if (isi.trim() !== '' && el.teks.getAttribute('dir') === 'ltr') arah = 'ltr';
+        el.teks.setAttribute('dir', arah);
+        el.teks.setAttribute('lang', arah === 'rtl' ? 'ar' : 'id');
+        el.teks.style.direction = arah;
+        el.teks.style.textAlign = arah === 'rtl' ? 'right' : 'left';
+    }
+
     function perbaruiKata() {
         const teks = el.teks.value || '';
         jumlahKata = hitungKata(teks);
+        perbaruiArahTeks(teks);
 
         el.wordCount.textContent = jumlahKata;
         el.wordCount.classList.toggle('ok', jumlahKata > 0);

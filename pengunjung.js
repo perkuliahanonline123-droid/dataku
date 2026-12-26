@@ -29,7 +29,36 @@
     }
 
     function formatAngka(n) {
-        try { return Number(n).toLocaleString('id-ID'); } catch (e) { return String(n); }
+        var num = Number(n);
+        if (!isFinite(num)) return String(n);
+        var abs = Math.abs(num);
+        if (abs < 1000) {
+            try { return num.toLocaleString('id-ID'); } catch (e) { return String(num); }
+        }
+        var satuan = [
+            { nilai: 1e12, akhiran: 'T' },
+            { nilai: 1e9,  akhiran: 'B' },
+            { nilai: 1e6,  akhiran: 'M' },
+            { nilai: 1e3,  akhiran: 'K' }
+        ];
+        function angkaRingkas(v) {
+            var bulat = Math.round(v * 10) / 10;
+            try {
+                return bulat.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+            } catch (e) { return String(bulat).replace('.', ','); }
+        }
+        for (var i = 0; i < satuan.length; i++) {
+            if (abs >= satuan[i].nilai) {
+                var nilai = num / satuan[i].nilai;
+                var dibulatkan = Math.round(nilai * 10) / 10;
+                // Jika hasil pembulatan mencapai 1000 (mis. 999.999), naikkan ke satuan berikutnya
+                if (Math.abs(dibulatkan) >= 1000 && i > 0) {
+                    return angkaRingkas(num / satuan[i - 1].nilai) + satuan[i - 1].akhiran;
+                }
+                return angkaRingkas(nilai) + satuan[i].akhiran;
+            }
+        }
+        return String(num);
     }
 
     function pastikanStyleCetak() {

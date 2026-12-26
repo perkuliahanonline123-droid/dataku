@@ -4,9 +4,11 @@
  *  Google Apps Script (standalone, di-deploy sebagai Web App)
  *
  *  Spreadsheet : https://docs.google.com/spreadsheets/d/1SV_Ym53q-2gAGZyKYTDxjSOX5PKUle9QkJS-3M8yUVw/edit
- *  Sheet dibuat otomatis saat pertama kali dijalankan:
+ *  Sheet (spreadsheet yang sama untuk Insya & Esai):
  *    - "Pengaturan" : Judul, Status (BUKA/TUTUP), Mulai, Selesai, MinimalKata
- *    - "Jawaban"    : hasil kiriman peserta + data deteksi
+ *                     + EsaiJudul, EsaiSoal, EsaiStatus, EsaiMulai, EsaiSelesai
+ *    - "Insya"      : hasil kiriman Insya (fallback nama lama: "Jawaban")
+ *    - "Esai"       : hasil kiriman Esai (fallback nama lama: "Jawaban Esai")
  *
  *  Endpoint (JSON):
  *    GET  ?action=getInfo
@@ -28,20 +30,22 @@
 
 const SPREADSHEET_ID    = '1SV_Ym53q-2gAGZyKYTDxjSOX5PKUle9QkJS-3M8yUVw';
 const SHEET_PENGATURAN  = 'Pengaturan';
-const SHEET_JAWABAN     = 'Jawaban';
-const SHEET_PENGATURAN_ESAI = 'Pengaturan Esai';
-const SHEET_JAWABAN_ESAI    = 'Jawaban Esai';
+const SHEET_JAWABAN     = 'Insya';          // utama; fallback otomatis ke "Jawaban" bila ada
+const SHEET_JAWABAN_LAMA = 'Jawaban';
+const SHEET_JAWABAN_ESAI = 'Esai';          // utama; fallback otomatis ke "Jawaban Esai" bila ada
+const SHEET_JAWABAN_ESAI_LAMA = 'Jawaban Esai';
 const TZ                = 'Asia/Jakarta';
 const TOKEN_PROP        = 'ADMIN_TOKEN';
 const SANDI_ADMIN       = 'hakim.92'; // dipakai panel admin di insya.html & esai.html
 const MAKS_KARAKTER     = 40000;
 
+// Pengaturan Esai disimpan di sheet "Pengaturan" yang sama dengan Insya (kunci diberi awalan Esai)
 const PENGATURAN_ESAI_AWAL = [
-  ['Judul',   'Esai', 'Judul halaman tugas esai'],
-  ['Soal',    '',     'Teks soal esai yang ditampilkan ke peserta (bisa diedit admin)'],
-  ['Status',  'BUKA', 'BUKA atau TUTUP'],
-  ['Mulai',   '',     'Jadwal buka otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
-  ['Selesai', '',     'Batas akhir / jadwal tutup otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
+  ['EsaiJudul',   'Esai', 'Judul halaman tugas esai'],
+  ['EsaiSoal',    '',     'Teks soal esai yang ditampilkan ke peserta (bisa diedit admin)'],
+  ['EsaiStatus',  'BUKA', 'BUKA atau TUTUP untuk Esai'],
+  ['EsaiMulai',   '',     'Jadwal buka Esai otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
+  ['EsaiSelesai', '',     'Batas akhir / jadwal tutup Esai otomatis — format YYYY-MM-DD HH:mm (WIB). Kosongkan bila tidak dipakai'],
 ];
 
 const HEADER_JAWABAN_ESAI = [
@@ -192,9 +196,38 @@ function doPost(e) {
 
 function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
 
+/** Pastikan sheet punya cukup kolom agar getRange tidak error "columns out of bounds". */
+function pastikanKolom_(sh, minimal) {
+  if (!sh) return;
+  const ada = sh.getMaxColumns();
+  if (ada < minimal) sh.insertColumnsAfter(ada, minimal - ada);
+}
+
+/** Cari sheet utama; bila tidak ada pakai nama lama (fallback). */
+function pilihSheet_(utama, lama) {
+  const ss = ss_();
+  return ss.getSheetByName(utama) || (lama ? ss.getSheetByName(lama) : null);
+}
+
+/** Pastikan baris header ada (menulis/menyisipkan bila belum ada) dan lebar kolom teks diatur. */
+function pastikanHeader_(sh, header, lebarKolom) {
+  if (!sh) return;
+  pastikanKolom_(sh, Math.max(header.length, lebarKolom || 0));
+  const baris1 = String(sh.getRange(1, 1).getDisplayValue()).trim();
+  if (sh.getLastRow() === 0 || baris1 === '') {
+    if (sh.getLastRow() > 0 && baris1 !== '') sh.insertRowBefore(1);
+    sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  if (lebarKolom) {
+    try { if (sh.getColumnWidth(lebarKolom) !== 600) sh.setColumnWidth(lebarKolom, 600); } catch (e) { /* abaikan */ }
+  }
+}
+
 function pastikanStruktur_() {
   const ss = ss_();
   let shP = ss.getSheetByName(SHEET_PENGATURAN);
+  if (shP) pastikanKolom_(shP, 3);
   if (!shP) {
     shP = ss.insertSheet(SHEET_PENGATURAN);
     shP.getRange(1, 1, 1, 3).setValues([['Kunci', 'Nilai', 'Keterangan']]).setFontWeight('bold');
@@ -220,13 +253,13 @@ function pastikanStruktur_() {
       shP.appendRow(['Selesai', '', 'Batas akhir / jadwal tutup otomatis — format YYYY-MM-DD HH:mm (WIB)']);
     }
   }
-  let shJ = ss.getSheetByName(SHEET_JAWABAN);
-  if (!shJ) {
-    shJ = ss.insertSheet(SHEET_JAWABAN);
-    shJ.getRange(1, 1, 1, HEADER_JAWABAN.length).setValues([HEADER_JAWABAN]).setFontWeight('bold');
-    shJ.setFrozenRows(1);
-    shJ.setColumnWidth(15, 600);
-  } else if (String(shJ.getRange(1, 4).getValue()).trim() === 'Kelas/Prodi') {
+  pastikanKolom_(shP, 3);
+  pastikanPengaturanEsai_(shP);
+
+  let shJ = pilihSheet_(SHEET_JAWABAN, SHEET_JAWABAN_LAMA);
+  if (!shJ) shJ = ss.insertSheet(SHEET_JAWABAN);
+  pastikanHeader_(shJ, HEADER_JAWABAN, 15);
+  if (String(shJ.getRange(1, 4).getValue()).trim() === 'Kelas/Prodi') {
     shJ.getRange(1, 4).setValue('Semester');
   }
   return { shP: shP, shJ: shJ };
@@ -627,24 +660,13 @@ function pastikanPengaturanEsai_(shP) {
 }
 
 function pastikanStrukturEsai_() {
+  const base = pastikanStruktur_();
+  const shP = base.shP;
+  pastikanPengaturanEsai_(shP);
   const ss = ss_();
-  let shP = ss.getSheetByName(SHEET_PENGATURAN_ESAI);
-  if (!shP) {
-    shP = ss.insertSheet(SHEET_PENGATURAN_ESAI);
-    shP.getRange(1, 1, 1, 3).setValues([['Kunci', 'Nilai', 'Keterangan']]).setFontWeight('bold');
-    shP.getRange(2, 1, PENGATURAN_ESAI_AWAL.length, 3).setValues(PENGATURAN_ESAI_AWAL);
-    shP.setColumnWidth(1, 150); shP.setColumnWidth(2, 420); shP.setColumnWidth(3, 420);
-    shP.setFrozenRows(1);
-  } else {
-    pastikanPengaturanEsai_(shP);
-  }
-  let shJ = ss.getSheetByName(SHEET_JAWABAN_ESAI);
-  if (!shJ) {
-    shJ = ss.insertSheet(SHEET_JAWABAN_ESAI);
-    shJ.getRange(1, 1, 1, HEADER_JAWABAN_ESAI.length).setValues([HEADER_JAWABAN_ESAI]).setFontWeight('bold');
-    shJ.setFrozenRows(1);
-    shJ.setColumnWidth(16, 600);
-  }
+  let shJ = pilihSheet_(SHEET_JAWABAN_ESAI, SHEET_JAWABAN_ESAI_LAMA);
+  if (!shJ) shJ = ss.insertSheet(SHEET_JAWABAN_ESAI);
+  pastikanHeader_(shJ, HEADER_JAWABAN_ESAI, 16);
   return { shP: shP, shJ: shJ };
 }
 
@@ -660,11 +682,11 @@ function bacaPengaturanEsaiMentah_(force) {
   const peta = {};
   nilai.forEach(function (r) { if (r[0]) peta[String(r[0]).trim()] = r[1]; });
   const mentah = {
-    judul: String(peta['Judul'] || 'Esai').trim() || 'Esai',
-    soal: String(peta['Soal'] === undefined || peta['Soal'] === null ? '' : peta['Soal']).trim(),
-    statusSheet: String(peta['Status'] || 'BUKA').trim().toUpperCase(),
-    mulaiTeks: normalWaktuMentah_(peta['Mulai']),
-    selesaiTeks: normalWaktuMentah_(peta['Selesai'])
+    judul: String(peta['EsaiJudul'] || 'Esai').trim() || 'Esai',
+    soal: String(peta['EsaiSoal'] === undefined || peta['EsaiSoal'] === null ? '' : peta['EsaiSoal']).trim(),
+    statusSheet: String(peta['EsaiStatus'] || 'BUKA').trim().toUpperCase(),
+    mulaiTeks: normalWaktuMentah_(peta['EsaiMulai']),
+    selesaiTeks: normalWaktuMentah_(peta['EsaiSelesai'])
   };
   try { CacheService.getScriptCache().put('CACHE_PENGATURAN_ESAI_V1', JSON.stringify(mentah), 21600); } catch (e) { /* abaikan */ }
   return mentah;
@@ -803,25 +825,25 @@ function adminUpdateEsai_(body) {
     shP.appendRow([kunci, nilai, '']);
     return true;
   }
-  if (body.judul !== undefined) set('Judul', String(body.judul).trim() || 'Esai');
-  if (body.soal !== undefined) set('Soal', normalTeks_(body.soal).slice(0, 20000));
-  if (body.status !== undefined) set('Status', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
+  if (body.judul !== undefined) set('EsaiJudul', String(body.judul).trim() || 'Esai');
+  if (body.soal !== undefined) set('EsaiSoal', normalTeks_(body.soal).slice(0, 20000));
+  if (body.status !== undefined) set('EsaiStatus', String(body.status).trim().toUpperCase() === 'TUTUP' ? 'TUTUP' : 'BUKA');
   if (body.mulai !== undefined) {
     const teksWaktu = String(body.mulai).trim();
-    if (teksWaktu === '') set('Mulai', '');
+    if (teksWaktu === '') set('EsaiMulai', '');
     else {
       const dt = parseWaktu_(teksWaktu);
       if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format mulai harus YYYY-MM-DD HH:mm (WIB).' };
-      set('Mulai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+      set('EsaiMulai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
     }
   }
   if (body.selesai !== undefined) {
     const teksWaktu = String(body.selesai).trim();
-    if (teksWaktu === '') set('Selesai', '');
+    if (teksWaktu === '') set('EsaiSelesai', '');
     else {
       const dt = parseWaktu_(teksWaktu);
       if (!dt) return { status: 'error', code: 'VALIDASI', message: 'Format selesai harus YYYY-MM-DD HH:mm (WIB).' };
-      set('Selesai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
+      set('EsaiSelesai', Utilities.formatDate(dt, TZ, 'yyyy-MM-dd HH:mm'));
     }
   }
   resetCacheGlobal_();
@@ -830,7 +852,7 @@ function adminUpdateEsai_(body) {
 
 function adminDaftarEsai_(body) {
   if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
-  const shJ = ss_().getSheetByName(SHEET_JAWABAN_ESAI);
+  const shJ = pilihSheet_(SHEET_JAWABAN_ESAI, SHEET_JAWABAN_ESAI_LAMA);
   if (!shJ || shJ.getLastRow() <= 1) return { status: 'success', data: [] };
   const nilai = shJ.getRange(2, 1, shJ.getLastRow() - 1, 15).getValues();
   const data = nilai.map(function (r, i) {
@@ -850,7 +872,7 @@ function adminDaftarEsai_(body) {
 
 function adminDetailEsai_(body) {
   if (!aksesAdminValid_(body)) return { status: 'error', code: 'AKSES', message: 'Sandi admin salah.' };
-  const shJ = ss_().getSheetByName(SHEET_JAWABAN_ESAI);
+  const shJ = pilihSheet_(SHEET_JAWABAN_ESAI, SHEET_JAWABAN_ESAI_LAMA);
   if (!shJ || shJ.getLastRow() <= 1) return { status: 'error', message: 'Belum ada jawaban.' };
   const terakhir = shJ.getLastRow();
   let baris = Number(body && body.baris);

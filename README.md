@@ -103,7 +103,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - **Anti copy-paste & proteksi**: teks soal tidak bisa diseleksi/disalin, jawaban tidak bisa di-paste/copy/cut/drag/klik kanan, shortcut salin/tempel & cetak diblokir di area pengerjaan, cetak halaman peserta dikosongkan, dan layar menampilkan penutup saat jendela/tab tidak aktif. Catatan: browser tidak dapat 100% mencegah screenshot dari sistem operasi/HP; ini perlindungan maksimal yang bisa dilakukan di sisi web.
 - Draf jawaban tersimpan otomatis di `localStorage` (`dataku_esai_draft_v1`) dan info soal di-cache 1 tahun (`dataku_esai_info_v1`) dengan cek versi global.
 - Panel admin 2 tab (sandi `hakim.92`): **Pengaturan Esai** (Status, Mulai, Selesai, Judul, **Teks Soal Esai** yang bisa dimasukkan/diedit, tombol Simpan Perubahan di tengah) dan **Riwayat Jawaban** (daftar, filter, detail + metrik deteksi, Cetak PDF).
-- Backend: endpoint yang sama dengan Insya (`AKfycbw5…`, `gas/insya/Code.gs`); sheet baru `Pengaturan Esai` & `Jawaban Esai` dibuat otomatis. Aksi: `getInfoEsai`, `submitEsai`, `adminInfoEsai`, `adminUpdateEsai`, `adminDaftarEsai`, `adminDetailEsai`.
+- Backend: endpoint & **spreadsheet yang sama dengan Insya** (`AKfycbw5…`, `gas/insya/Code.gs`): tab `Pengaturan` dipakai bersama (pengaturan Esai memakai kunci `EsaiJudul`, `EsaiSoal`, `EsaiStatus`, `EsaiMulai`, `EsaiSelesai`), jawaban Insya di tab `Insya` (fallback nama lama `Jawaban`), jawaban Esai di tab `Esai` (fallback nama lama `Jawaban Esai`). Header & kolom dibuat/dirapikan otomatis. Aksi: `getInfoEsai`, `submitEsai`, `adminInfoEsai`, `adminUpdateEsai`, `adminDaftarEsai`, `adminDetailEsai`.
 
 ## Menu pintasan (`menu.js`)
 

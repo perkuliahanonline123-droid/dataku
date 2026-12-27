@@ -113,9 +113,8 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 
 ## Penghitung pengunjung
 
-- `pengunjung.js` dipasang di semua halaman (`<script src="/pengunjung.js" defer></script>`) dan menampilkan "👁 N pengunjung" di tengah, pada baris tersendiri di bagian paling bawah footer (halaman tanpa footer: blok kecil di tengah, di akhir konten). Jumlah ≥ 1.000 ditampilkan ringkas: `1K`, `1,2K`, `1M`, `1B`, dst. Disembunyikan otomatis saat dicetak / disimpan PDF lewat `@media print`.
-- Sumber angka: [Abacus](https://abacus.jasoncameron.dev) — namespace `dataku.vercel.app`, key `pengunjung` (pengunjung unik: `hit` hanya saat browser baru, selain itu `get`) dan `kunjungan` (total halaman dibuka, `hit` setiap muat halaman).
-- Pengunjung unik dikenali dari penanda di `localStorage` browser (`dataku_pengunjung_v1`).
+- `pengunjung.js` dipasang di semua halaman (`<script src="/pengunjung.js" defer></script>`) dan menampilkan "👁 N pengunjung" di footer (halaman tanpa footer: blok kecil di akhir konten). Disembunyikan otomatis saat dicetak / disimpan PDF lewat `@media print`.
+- Penghitung **mengikuti STAIIS**: sumber [Abacus](https://abacus.jasoncameron.dev) `hit/staiis/pengunjung` (dihitung setiap halaman dibuka), cache lokal `staiis_visitor_count_v1` di `localStorage` untuk tampilan instan, dan format ringkas Indonesia lewat `Intl.NumberFormat('id-ID', { notation: 'compact' })`: `1 rb`, `1,1 rb`, `1 jt`, `1 M`, `1 T`. Bila gagal memuat dan belum ada cache, tampil `— pengunjung`.
 - Tidak ada server sendiri yang dibutuhkan; tidak ada kode Apps Script untuk penghitung.
 
 ## Aplikasi Ikhtibar (`ikhtibar.html`)

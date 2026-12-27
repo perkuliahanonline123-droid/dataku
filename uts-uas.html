@@ -1176,6 +1176,84 @@
         const KEY_SEARCH = "dataku_exam_search_v1";
         const KEY_OPEN_SEMESTER = "dataku_exam_open_v1";
 
+        // ==========================================
+        // GERBANG KRS UNTUK SOAL UAS
+        // Hanya berlaku saat periode UAS Ganjil/Genap (dengan toleransi wajar);
+        // Soal UTS tidak pernah digating.
+        // ==========================================
+        const KEY_KRS_UAS = "dataku_krs_selesai_v1";
+        const KRS_URL = "https://staiis.web.id/krs.html";
+        const UAS_SELF_URL = "https://dataku.vercel.app/uts-uas.html";
+
+        function getTanggalWIB() {
+            try {
+                const parts = {};
+                new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+                }).formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+                return { y: parseInt(parts.year, 10), m: parseInt(parts.month, 10), d: parseInt(parts.day, 10) };
+            } catch (e) {
+                const now = new Date();
+                return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+            }
+        }
+
+        // UAS Ganjil: umumnya Desember–Januari (toleransi 14 hari: 17 Nov – 14 Feb)
+        // UAS Genap : umumnya Juni–Juli      (toleransi 14 hari: 18 Mei – 14 Agu)
+        function getUasPeriode() {
+            const t = getTanggalWIB();
+            if ((t.m === 11 && t.d >= 17) || t.m === 12 || t.m === 1 || (t.m === 2 && t.d <= 14)) {
+                const th = (t.m >= 11) ? t.y : (t.y - 1);
+                return { tipe: 'ganjil', label: 'Ganjil', tahunAjaran: th + '/' + (th + 1), kunci: th + '-ganjil' };
+            }
+            if ((t.m === 5 && t.d >= 18) || t.m === 6 || t.m === 7 || (t.m === 8 && t.d <= 14)) {
+                return { tipe: 'genap', label: 'Genap', tahunAjaran: (t.y - 1) + '/' + t.y, kunci: (t.y - 1) + '-genap' };
+            }
+            return null;
+        }
+
+        function bacaKrsSelesai() {
+            try {
+                const raw = localStorage.getItem(KEY_KRS_UAS);
+                if (!raw) return null;
+                const d = JSON.parse(raw);
+                return (d && typeof d === 'object') ? d : null;
+            } catch (e) { return null; }
+        }
+
+        function krsUasSudahSelesai() {
+            const uas = getUasPeriode();
+            if (!uas) return true; // di luar periode UAS tidak wajib KRS
+            const d = bacaKrsSelesai();
+            return !!(d && d.kunci === uas.kunci);
+        }
+
+        function urlKrsGateUas() {
+            const uas = getUasPeriode();
+            const tipe = uas ? uas.tipe : '';
+            return KRS_URL + '?dari=uts-uas' + (tipe ? '&uas=' + encodeURIComponent(tipe) : '');
+        }
+
+        (function prosesKembaliDariKrs() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('krs') !== 'selesai') return;
+                const tipeParam = String(params.get('uas') || '').toLowerCase();
+                const uas = getUasPeriode();
+                if (uas && (tipeParam === '' || tipeParam === uas.tipe)) {
+                    localStorage.setItem(KEY_KRS_UAS, JSON.stringify({
+                        kunci: uas.kunci, tipe: uas.tipe, tahunAjaran: uas.tahunAjaran, waktu: Date.now()
+                    }));
+                }
+                params.delete('krs');
+                params.delete('uas');
+                const sisa = params.toString();
+                try {
+                    history.replaceState(null, '', location.pathname + (sisa ? '?' + sisa : '') + location.hash);
+                } catch (e) { /* abaikan */ }
+            } catch (e) { /* abaikan */ }
+        })();
+
         function escapeHTML(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -1684,6 +1762,8 @@
 
             let htmlCards = "";
             const grupTerbuka = ambilGrupTerbuka();
+            const uasPerluKrs = !krsUasSudahSelesai();
+            const krsGateUrl = uasPerluKrs ? urlKrsGateUas() : "";
             Object.keys(grupKartu).forEach(function(keyGrup) {
                 let grup = grupKartu[keyGrup];
                 let daftarMatkul = grup.items;
@@ -1705,9 +1785,17 @@
                     let btnUTS = (linkUTS !== "" && linkUTS !== "#N/A")
                         ? `<a href="${escapeHTML(linkUTS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UTS</a>`
                         : `<span class="btn-disabled">UTS Belum Ada</span>`;
-                    let btnUAS = (linkUAS !== "" && linkUAS !== "#N/A")
-                        ? `<a href="${escapeHTML(linkUAS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UAS</a>`
-                        : `<span class="btn-disabled">UAS Belum Ada</span>`;
+                    let btnUAS;
+                    if (linkUAS !== "" && linkUAS !== "#N/A") {
+                        if (uasPerluKrs) {
+                            // Wajib mengisi KRS dulu: arahkan ke halaman KRS, lalu kembali ke sini setelah selesai
+                            btnUAS = `<a href="${escapeHTML(krsGateUrl)}" class="btn-download btn-krs-required" title="Wajib mengisi KRS terlebih dahulu sebelum membuka Soal UAS">Soal UAS</a>`;
+                        } else {
+                            btnUAS = `<a href="${escapeHTML(linkUAS)}" class="btn-download" target="_blank" rel="noopener noreferrer">Soal UAS</a>`;
+                        }
+                    } else {
+                        btnUAS = `<span class="btn-disabled">UAS Belum Ada</span>`;
+                    }
 
                     rowsHTML += `
                         <tr>

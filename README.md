@@ -142,6 +142,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 
 ## Portal UTS/UAS (`uts-uas.html`)
 
+- **Gerbang KRS untuk Soal UAS**: tombol **Soal UAS** hanya bisa dibuka setelah mahasiswa mengisi KRS di `https://staiis.web.id/krs.html`; tombol **Soal UTS tidak digating**. Gate aktif hanya pada periode UAS Ganjil (sekitar Des–Jan, toleransi ±14 hari: 17 Nov–14 Feb) dan UAS Genap (sekitar Jun–Jul, toleransi ±14 hari: 18 Mei–14 Agu). Jika belum KRS, klik Soal UAS diarahkan ke `krs.html?dari=uts-uas&uas=ganjil|genap`; setelah KRS disimpan lewat tombol **Lanjut ke UTS/UAS**, mahasiswa dikembalikan ke `uts-uas.html?krs=selesai&uas=...`, penanda KRS per periode disimpan di `localStorage` (`dataku_krs_selesai_v1`), lalu Soal UAS bisa dibuka.
 - Sumber Apps Script (endpoint bersama `AKfycbzX…`, juga dipakai pengumuman/sertifikat/spmb): `gas/portal/Code.gs` — kode asli + tambahan `doPost` untuk admin.
 - Panel admin di halaman: klik nama **Abdul Hakim, S.H., M.A.** di footer → sandi `hakim.92` → atur **Tanggal Buka** & **Tanggal Tutup** portal ujian (sheet `Admin Aplikasi` di spreadsheet `1850L0U9iiZoXXnVPM_-07uLc-q1rZfBnMBnXTl5E8T0`, sel A2:B2, disimpan sebagai teks tanggal Indonesia mis. `14 Januari 2027`).
 - Aksi POST: `adminInfo` (baca jadwal) & `adminUpdate` (simpan; memvalidasi tanggal, tutup ≥ buka, lalu mereset `GLOBAL_CACHE_VERSION` + menghapus cache agar semua perangkat langsung memakai jadwal baru). Respons sukses berisi `data.buka/tutup` (yyyy-mm-dd) & `bukaTeks/tutupTeks`.

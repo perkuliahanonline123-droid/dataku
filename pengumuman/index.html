@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <base href="/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#68131A">
+    <title>Dataku | Portal Pengumuman &amp; Jurnal</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --gold-text: #855A18;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* KONTAINER UTAMA FULL LAYAR */
+        .container {
+            max-width: 100%;
+            width: 100%;
+            padding: 18px 3.5% 44px 3.5%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* HEADER & NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
+        }
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .logo-img {
+            height: 165px;
+            width: auto;
+            max-width: 560px;
+            object-fit: contain;
+            display: block;
+            margin: -18px 0;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #6E6460;
+            transition: color 0.25s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--crimson-dark); }
+        
+        .nav-search-btn {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1.5px solid var(--gold-accent);
+            padding: 9px 20px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .nav-search-btn:hover { background-color: var(--crimson-mid); }
+        .nav-search-btn:active { transform: scale(0.96); }
+
+        /* GRID UTAMA */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 28px;
+            flex: 1;
+            align-items: start;
+        }
+
+        /* HERO BANNER ROYAL CRIMSON & ANTIQUE GOLD */
+        .hero-section {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border-bottom: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 36px 40px;
+            color: #ffffff;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.08);
+        }
+        .hero-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #E8C788;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.22;
+            margin: 0 0 12px 0;
+            color: #ffffff;
+        }
+        .hero-divider {
+            border: none;
+            border-top: 1px solid rgba(232, 199, 136, 0.32);
+            margin: 0 0 14px 0;
+        }
+        .hero-desc {
+            font-size: 14.5px;
+            color: #FAF5EE;
+            margin: 0 0 24px 0;
+            line-height: 1.65;
+            max-width: 92%;
+        }
+        
+        /* SEARCH ROW & TOMBOL REFRESH */
+        .search-row {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            align-items: stretch;
+        }
+        .filter-box, .search-box {
+            padding: 13px 16px;
+            border: 1.5px solid rgba(232, 199, 136, 0.55);
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .filter-box {
+            width: 25%;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .search-box {
+            width: 53%;
+        }
+        .filter-box:focus, .search-box:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(184, 134, 59, 0.28);
+        }
+        
+        .refresh-btn {
+            width: 22%;
+            background-color: #4A0C11;
+            color: #E8C788;
+            border: 1.5px solid var(--gold-accent);
+            border-radius: 8px;
+            padding: 13px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            white-space: nowrap;
+        }
+        .refresh-btn:hover {
+            background-color: var(--gold-accent);
+            color: #ffffff;
+        }
+        .refresh-btn:active { transform: scale(0.98); }
+        .refresh-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        /* STATUS SINKRONISASI BAR */
+        .sync-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            padding: 0 4px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .sync-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            border: 1px solid #D8CBB8;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 11.5px;
+        }
+        .sync-badge i {
+            color: var(--gold-text);
+        }
+
+        /* WIDGET STATISTIK */
+        .stats-container {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .stat-box {
+            background-color: #ffffff;
+            padding: 18px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            border-top: 3px solid var(--crimson-dark);
+            box-shadow: 0 6px 20px rgba(104, 19, 26, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .stat-icon.crimson {
+            background-color: #F6E6E7;
+            color: var(--crimson-dark);
+            border: 1px solid #E8B8BC;
+        }
+        .stat-icon.gold {
+            background-color: var(--ivory-header);
+            color: var(--gold-text);
+            border: 1px solid #D4C5B0;
+        }
+        .stat-icon.amber {
+            background-color: #FDF2E9;
+            color: #9E490E;
+            border: 1px solid #F3D1B6;
+        }
+        .stat-text { text-align: left; }
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0 0 4px 0;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            color: var(--gold-text);
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            margin: 0;
+        }
+
+        /* DATA TABEL */
+        .data-section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 28px 32px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.06);
+            border: 1px solid var(--border-light);
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0 0 16px 0;
+            padding-left: 12px;
+            border-left: 4.5px solid var(--gold-accent);
+            line-height: 1.25;
+        }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+        .table-responsive::-webkit-scrollbar { height: 6px; }
+        .table-responsive::-webkit-scrollbar-thumb { background: #D4C5B0; border-radius: 10px; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-top: 1.8px solid var(--crimson-dark);
+            font-size: 14px;
+            display: none;
+            min-width: 600px;
+        }
+        thead th {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.7px;
+            text-align: left;
+            padding: 11px 14px;
+            border-bottom: 1.2px solid #D8CBB8;
+        }
+        tbody tr {
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background-color 0.18s ease;
+        }
+        tbody tr:hover { background-color: var(--ivory-tint); }
+        tbody td {
+            padding: 16px 14px;
+            text-align: left;
+            vertical-align: middle;
+            color: var(--text-dark);
+        }
+        
+        .badge-semester {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border: 1px solid var(--border-light);
+            display: inline-block;
+        }
+        .badge-ganjil {
+            background-color: #F6E6E7;
+            color: var(--crimson-dark);
+            border-color: #E8B8BC;
+        }
+        .badge-genap {
+            background-color: var(--ivory-header);
+            color: var(--gold-text);
+            border-color: #D4C5B0;
+        }
+        .badge-default {
+            background-color: var(--ivory-tint);
+            color: var(--text-muted);
+            border-color: var(--border-light);
+        }
+        
+        .kelas-info {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .info-tag {
+            background-color: var(--ivory-tint);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-subtle);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+        }
+        .info-tag i {
+            color: var(--gold-text);
+        }
+        .info-tag.dosen-tag {
+            background-color: #F6E6E7;
+            border-color: #E8B8BC;
+            color: var(--crimson-dark);
+            font-weight: 600;
+        }
+        .info-tag.dosen-tag i {
+            color: var(--crimson-dark);
+        }
+        .count-circle {
+            font-family: 'Playfair Display', serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            background-color: var(--ivory-header);
+            border: 1.5px solid var(--gold-accent);
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0 auto;
+        }
+
+        #loading {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 22px 12px;
+            font-size: 14px;
+        }
+        #emptyState {
+            text-align: center;
+            color: var(--text-muted);
+            background-color: var(--ivory-tint);
+            border: 1px dashed #D4C5B0;
+            border-radius: 8px;
+            padding: 20px 16px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* SIDEBAR INFORMASI */
+        .sidebar {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-top: 3px solid var(--crimson-dark);
+            border-radius: 12px;
+            padding: 26px 24px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.05);
+        }
+        .sidebar-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--crimson-dark);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 12px;
+        }
+        .sidebar-item {
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .sidebar-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .sidebar-item span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--gold-text);
+            display: block;
+            margin-bottom: 5px;
+        }
+        .sidebar-item h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            color: var(--text-dark);
+            margin: 0;
+            line-height: 1.42;
+            font-weight: 700;
+        }
+        
+        .newsletter-box {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border: 1.5px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 22px 24px;
+            color: #ffffff;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(104, 19, 26, 0.12);
+        }
+        .newsletter-box div span {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: #E8C788;
+            display: block;
+        }
+        .newsletter-box div h4 {
+            margin: 5px 0 0 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .arrow-btn {
+            width: 34px;
+            height: 34px;
+            border: 1.5px solid var(--gold-accent);
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #E8C788;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 24px 0 8px 0;
+            margin-top: 32px;
+            font-size: 12.5px;
+            color: #786F6B;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* MENU BAWAH KHUSUS HP */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -4px 20px rgba(104, 19, 26, 0.08);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+            z-index: 9999;
+            padding: 10px 5px 18px 5px;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #7D736F;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            flex: 1;
+            padding: 8px 0;
+            transition: all 0.25s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bottom-nav-item i {
+            font-size: 19px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.25s;
+        }
+        .bottom-nav-item.active, .bottom-nav-item:hover, .bottom-nav-item:active {
+            color: var(--crimson-dark);
+        }
+        .bottom-nav-item.active i, .bottom-nav-item:hover i, .bottom-nav-item:active i {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+        }
+
+        /* RESPONSIVE LAYAR HP & TABLET */
+        @media screen and (max-width: 900px) {
+            body { padding-bottom: 86px; }
+            .container { padding: 14px 14px 28px 14px; }
+            .bottom-nav { display: flex; }
+            .nav-links, .nav-search-btn { display: none; }
+            .navbar { justify-content: center; margin-bottom: 16px; }
+            .logo-img { height: 120px; margin: -14px 0; }
+
+            .main-grid { grid-template-columns: 1fr; gap: 22px; }
+            .hero-section { padding: 26px 20px; }
+            .hero-title { font-size: 26px; }
+            .hero-desc { max-width: 100%; font-size: 13.5px; }
+            
+            .search-row { flex-direction: column; gap: 10px; }
+            .search-row .filter-box, .search-row .search-box, .search-row .refresh-btn { width: 100%; }
+            .stats-container { grid-template-columns: 1fr; gap: 12px; }
+            
+            .data-section { padding: 20px 16px; }
+            .sidebar { padding: 20px 18px; }
+        }
+            @media print { footer, .footer { display: none !important; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HEADER NAVBAR WEB -->
+        <div class="navbar">
+            <a href="/" class="logo-area">
+                <img src="logo.webp" alt="Logo Dataku" class="logo-img" width="465" height="330" decoding="async">
+            </a>
+            <div class="nav-links">
+                <a href="/">Beranda</a>
+                <a href="/sertifikat/">Sertifikat</a>
+                <a href="/uts-uas/">UTS/UAS</a>
+                <a href="/pengumuman/" class="active">Pengumuman</a>
+                <a href="/spmb/">Info SPMB</a>
+            </div>
+            <button class="nav-search-btn" onclick="document.getElementById('searchInput').focus()">
+                <i class="fas fa-search"></i> CARI JURNAL
+            </button>
+        </div>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-grid">
+            <div class="main-content">
+                <!-- HERO SECTION -->
+                <div class="hero-section">
+                    <span class="hero-tag">Jurnal Perkuliahan</span>
+                    <h1 class="hero-title">Portal Pengumuman</h1>
+                    <hr class="hero-divider">
+                    <p class="hero-desc">Pantau rekapitulasi jumlah pertemuan tatap muka seluruh mata kuliah secara transparan berdasarkan rekaman pangkalan data terintegrasi.</p>
+                    
+                    <div class="search-row">
+                        <select id="filterSemester" class="filter-box" onchange="filterTableClient()">
+                            <option value="Semua">Semua Semester</option>
+                            <option value="Ganjil">Semester Ganjil</option>
+                            <option value="Genap">Semester Genap</option>
+                        </select>
+                        <input type="text" id="searchInput" class="search-box" placeholder="Cari Mata Kuliah, Dosen Pengampu, atau Prodi..." oninput="filterTableClient()">
+                    </div>
+                </div>
+
+                <!-- WIDGET STATISTIK -->
+                <div class="stats-container" id="globalStats">
+                    <div class="stat-box">
+                        <div class="stat-icon crimson"><i class="fas fa-book"></i></div>
+                        <div class="stat-text">
+                            <p class="stat-number" id="statTotalMatkul">0</p>
+                            <p class="stat-label">Mata Kuliah</p>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-icon gold"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-text">
+                            <p class="stat-number" id="statTotalSesi">0</p>
+                            <p class="stat-label">Total Pertemuan</p>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-icon amber"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <div class="stat-text">
+                            <p class="stat-number" id="statTotalProgram">0</p>
+                            <p class="stat-label">Program Studi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATA TABEL -->
+                <div class="data-section" id="areaTabel">
+                    <h2 class="section-title">Rekapitulasi Pertemuan Perkuliahan</h2>
+                    <div class="table-responsive">
+                        <table id="dataTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 72%;">Informasi Kelas &amp; Klasifikasi</th>
+                                    <th style="text-align: center;">Total Sesi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="loading"><i class="fas fa-spinner fa-spin"></i> Menyinkronkan data jurnal perkuliahan dengan database Dataku...</div>
+                    <div id="emptyState">Data tidak ditemukan. Coba sesuaikan kata kunci pencarian.</div>
+                </div>
+            </div>
+
+            <!-- SIDEBAR -->
+            <div class="sidebar-wrapper">
+                <div class="sidebar">
+                    <div class="sidebar-title">Informasi Menarik Lainnya</div>
+                    <div class="sidebar-item"><span>01 / Regulasi</span><h4>Panduan Asimetri Tahapan Penyelesaian Konflik</h4></div>
+                    <div class="sidebar-item"><span>02 / Linguistik</span><h4>Kompilasi Materi dan Hasil Keputusan Munas 2026</h4></div>
+                    <div class="sidebar-item"><span>03 / Akademik</span><h4>Pembaruan Status Akreditasi Unggul Institusi</h4></div>
+                </div>
+                <div class="newsletter-box">
+                    <div><span>Langganan Buletin</span><h4>Info Mingguan Kita</h4></div>
+                    <div class="arrow-btn">→</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            Abdul Hakim, S.H., M.A.
+        </footer>
+    </div>
+
+    <!-- MENU BAWAH KHUSUS HP -->
+    <nav class="bottom-nav">
+        <a href="/sertifikat/" class="bottom-nav-item">
+            <i class="fas fa-certificate"></i><span>Sertifikat</span>
+        </a>
+        <a href="/uts-uas/" class="bottom-nav-item">
+            <i class="fas fa-file-alt"></i><span>UTS/UAS</span>
+        </a>
+        <a href="/pengumuman/" class="bottom-nav-item active">
+            <i class="fas fa-bullhorn"></i><span>Pengumuman</span>
+        </a>
+        <a href="/spmb/" class="bottom-nav-item">
+            <i class="fas fa-user-graduate"></i><span>Info SPMB</span>
+        </a>
+    </nav>
+
+    <!-- SCRIPT FETCH API, CACHE 1 TAHUN & AUTO-SYNC SPREADSHEET -->
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzX-omkJmVOYz5anNk0UJ6rhh4Kv5eJ8KCfpMsT0DNN5C6lzT5m1qVM5lazwKa7u84dcQ/exec";
+        const CACHE_DATA_KEY = "sijillat_pengumuman_data_v1";
+        const CACHE_TIME_KEY = "sijillat_pengumuman_time_v1";
+        const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 Tahun (365 Hari)
+        const CACHE_VERSION_KEY = "dataku_pengumuman_version_v1";
+        const FILTER_KEY = "dataku_pengumuman_filter_v1";
+
+        let dataRekapKeseluruhan = [];
+
+        function simpanFilterPengumuman() {
+            try {
+                localStorage.setItem(FILTER_KEY, JSON.stringify({
+                    semester: document.getElementById("filterSemester").value,
+                    cari: document.getElementById("searchInput").value
+                }));
+            } catch (e) { }
+        }
+
+        function pulihkanFilterPengumuman() {
+            try {
+                const raw = localStorage.getItem(FILTER_KEY);
+                if (!raw) return;
+                const f = JSON.parse(raw);
+                if (f && (f.semester === "Ganjil" || f.semester === "Genap" || f.semester === "Semua")) {
+                    document.getElementById("filterSemester").value = f.semester;
+                }
+                if (f && typeof f.cari === "string") {
+                    document.getElementById("searchInput").value = f.cari;
+                }
+            } catch (e) { }
+        }
+
+        window.onload = function() {
+            pulihkanFilterPengumuman();
+            inisialisasiData();
+        };
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return "";
+            return str.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function inisialisasiData() {
+            const sekarang = Date.now();
+            const cachedDataStr = localStorage.getItem(CACHE_DATA_KEY);
+            const cachedTimeStr = localStorage.getItem(CACHE_TIME_KEY);
+            const isCacheValid = cachedDataStr && cachedTimeStr && (sekarang - parseInt(cachedTimeStr, 10) < CACHE_DURATION);
+
+            if (isCacheValid) {
+                try {
+                    const parsedCache = JSON.parse(cachedDataStr);
+                    prosesDataJurnal(parsedCache);
+                    perbaruiStatusSinkronisasi("Memuat instan dari cache (Memeriksa pembaruan Spreadsheet...)", parseInt(cachedTimeStr, 10));
+                    // Hanya cek versi ringan; data lengkap diambil bila Spreadsheet berubah
+                    cekVersiPengumuman();
+                    return;
+                } catch (e) {
+                    console.warn("Cache rusak, mengambil ulang dari server...", e);
+                    localStorage.removeItem(CACHE_DATA_KEY);
+                    localStorage.removeItem(CACHE_TIME_KEY);
+                }
+            }
+
+            // Jika belum ada cache atau sudah lewat 1 tahun
+            ambilDataServer(false, false);
+        }
+
+        function cekVersiPengumuman() {
+            const versiLokal = localStorage.getItem(CACHE_VERSION_KEY) || "";
+            return fetch(`${API_URL}?action=cek_versi&t=${Date.now()}`, {
+                method: "GET", redirect: "follow", cache: "no-store"
+            }).then(response => response.json()).then(res => {
+                if (!res || res.status !== "success" || !res.cacheVersion) return null;
+                const versiServer = String(res.cacheVersion);
+                const adaData = !!localStorage.getItem(CACHE_DATA_KEY);
+                if (!adaData || versiLokal !== versiServer) {
+                    return ambilDataServer(false, true);
+                }
+                return null;
+            }).catch(() => null);
+        }
+
+        function ambilDataServer(forceRefreshServer, diam) {
+            const loadingEl = document.getElementById("loading");
+            const emptyStateEl = document.getElementById("emptyState");
+
+            if (forceRefreshServer) {
+                perbaruiStatusSinkronisasi("Memperbarui cache server & mengambil data terbaru Spreadsheet...", null);
+            }
+            if (!diam) {
+                loadingEl.style.display = "block";
+                emptyStateEl.style.display = "none";
+            }
+
+            const paramRefresh = forceRefreshServer ? "&forceRefresh=true" : "";
+            const urlFetch = `${API_URL}?action=ambilSemuaDataPengumuman${paramRefresh}&t=${Date.now()}`;
+
+            return fetch(urlFetch, {
+                method: "GET",
+                redirect: "follow",
+                cache: "no-store"
+            })
+            .then(response => response.json())
+            .then(result => {
+                let dataTerbaru = null;
+                if (result && result.status === "success" && result.data) {
+                    dataTerbaru = result.data;
+                } else if (Array.isArray(result)) {
+                    dataTerbaru = result;
+                } else {
+                    throw new Error("Format data tidak valid.");
+                }
+
+                const dataBaruStr = JSON.stringify(dataTerbaru);
+                const dataLamaStr = localStorage.getItem(CACHE_DATA_KEY);
+                const waktuSekarang = Date.now();
+
+                localStorage.setItem(CACHE_DATA_KEY, dataBaruStr);
+                localStorage.setItem(CACHE_TIME_KEY, waktuSekarang.toString());
+                if (result && result.cacheVersion) {
+                    localStorage.setItem(CACHE_VERSION_KEY, String(result.cacheVersion));
+                }
+                prosesDataJurnal(dataTerbaru);
+
+                if (dataLamaStr && dataBaruStr !== dataLamaStr) {
+                    perbaruiStatusSinkronisasi("Pembaruan Spreadsheet terdeteksi — Tabel diperbarui otomatis", waktuSekarang);
+                } else if (forceRefreshServer) {
+                    perbaruiStatusSinkronisasi("Data server & perangkat berhasil diperbarui", waktuSekarang);
+                } else {
+                    perbaruiStatusSinkronisasi("Data tersinkronisasi (Tersimpan di cache 1 tahun)", waktuSekarang);
+                }
+                return result;
+            })
+            .catch(error => {
+                if (dataRekapKeseluruhan.length === 0) {
+                    if (!diam) tampilkanError(error);
+                } else {
+                    console.warn("Gagal memuat data terbaru, tetap menggunakan data cache:", error);
+                    const cachedTime = parseInt(localStorage.getItem(CACHE_TIME_KEY) || Date.now(), 10);
+                    perbaruiStatusSinkronisasi("Mode Offline / Cache Aktif", cachedTime);
+                }
+                if (forceRefreshServer) throw error;
+                return null;
+            });
+        }
+
+        function refreshDataServer() {
+            return ambilDataServer(true, false).then(() => ({
+                message: 'Data pengumuman berhasil diperbarui untuk semua perangkat.'
+            })).catch(() => {
+                throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');
+            });
+        }
+        window.datakuRefreshAll = refreshDataServer;
+
+        setInterval(function () {
+            if (document.visibilityState === "visible") cekVersiPengumuman();
+        }, 60000);
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible") cekVersiPengumuman();
+        });
+
+        function perbaruiStatusSinkronisasi(pesan, timestamp) {
+            const statusText = document.getElementById("syncStatusText");
+            const lastUpdatedText = document.getElementById("lastUpdatedText");
+            if (statusText) statusText.innerText = pesan;
+
+            if (timestamp && lastUpdatedText) {
+                const tgl = new Date(timestamp);
+                const opsi = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+                lastUpdatedText.innerText = `Sinkronisasi terakhir: ${tgl.toLocaleDateString('id-ID', opsi)}`;
+            }
+        }
+
+        function tampilkanError(error) {
+            console.error("Gagal memuat data:", error);
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("emptyState").style.display = "block";
+            document.getElementById("emptyState").innerHTML = "Gagal mengambil data dari server. Silakan tekan tombol refresh di kanan atas atau muat ulang halaman.";
+            perbaruiStatusSinkronisasi("Gagal terhubung ke server", null);
+        }
+
+        function prosesDataJurnal(dataMentah) {
+            dataRekapKeseluruhan = [];
+            let rekap = {};
+            
+            // Indeks Kolom sesuai Spreadsheet aktual:
+            // 0 (A) = Tanggal Perkuliahan | 1 (B) = Metode   | 2 (C) = Program Studi
+            // 3 (D) = Mata Kuliah         | 4 (E) = Semester | 9 (J) = Nama Dosen
+            const indexMatkul   = [3]; // Indeks Kolom D
+            const indexSemester = [4]; // Indeks Kolom E
+            const indexDosen    = [9]; // Indeks Kolom J
+
+            dataMentah.forEach((row) => {
+                if (!Array.isArray(row)) return;
+
+                // Kolom Tanggal Perkuliahan (Indeks 0)
+                let tanggalStr = row[0] ? row[0].toString().trim() : "";
+                let isGanjil = false;
+                let isGenap = false;
+                
+                if (tanggalStr !== "") {
+                    let sep = tanggalStr.includes("/") ? "/" : (tanggalStr.includes("-") ? "-" : "");
+                    if (sep !== "") {
+                        let parts = tanggalStr.split(sep); 
+                        if (parts.length >= 2) {
+                            let bulan = parseInt(parts[1], 10); 
+                            if (bulan >= 8 || bulan === 1) isGanjil = true;
+                            else if (bulan >= 2 && bulan <= 7) isGenap = true;
+                        }
+                    }
+                }
+
+                // Kolom Tanggal (Indeks 0) untuk Sorting Data Terbaru
+                let waktuInput = 0;
+                if (tanggalStr !== "") {
+                    waktuInput = new Date(tanggalStr).getTime() || 0;
+                }
+
+                // Kolom Program Studi (Indeks 2)
+                let program = row[2] ? row[2].toString().trim() : "Umum";
+                let kelas = "-";
+                
+                for (let i = 0; i < indexSemester.length; i++) {
+                    let idx = indexSemester[i];
+                    if (row[idx] !== undefined && row[idx] !== null && row[idx].toString().trim() !== "") {
+                        kelas = row[idx].toString().trim();
+                        break;
+                    }
+                }
+
+                let matkul = "";
+                for (let i = 0; i < indexMatkul.length; i++) {
+                    let idx = indexMatkul[i];
+                    if (row[idx] !== undefined && row[idx] !== null && row[idx].toString().trim() !== "") {
+                        matkul = row[idx].toString().trim();
+                        break;
+                    }
+                }
+
+                let dosen = "";
+                for (let i = 0; i < indexDosen.length; i++) {
+                    let idx = indexDosen[i];
+                    if (row[idx] !== undefined && row[idx] !== null && row[idx].toString().trim() !== "") {
+                        dosen = row[idx].toString().trim();
+                        break;
+                    }
+                }
+                
+                if (matkul !== "") {
+                    let kunci = `${matkul}|${program}`;
+                    
+                    if (!rekap[kunci]) {
+                        rekap[kunci] = { 
+                            matkul: matkul, 
+                            program: program, 
+                            kelas: kelas,
+                            dosenSet: new Set(),
+                            jumlah: 0,
+                            countGanjil: 0,
+                            countGenap: 0,
+                            timestampTerbaru: waktuInput
+                        };
+                    } else {
+                        if (kelas.length > rekap[kunci].kelas.length && kelas !== "-") {
+                            rekap[kunci].kelas = kelas;
+                        }
+                        if (waktuInput > rekap[kunci].timestampTerbaru) {
+                            rekap[kunci].timestampTerbaru = waktuInput;
+                        }
+                    }
+
+                    if (dosen !== "" && dosen !== "-") {
+                        rekap[kunci].dosenSet.add(dosen);
+                    }
+                    
+                    rekap[kunci].jumlah += 1;
+                    if (isGanjil) rekap[kunci].countGanjil += 1;
+                    if (isGenap) rekap[kunci].countGenap += 1;
+                }
+            });
+
+            for (let kunci in rekap) {
+                let data = rekap[kunci];
+                data.tipeSemester = (data.countGanjil >= data.countGenap) ? "Ganjil" : "Genap";
+                let daftarDosen = Array.from(data.dosenSet);
+                data.dosen = daftarDosen.length > 0 ? daftarDosen.join(" & ") : "Belum ditentukan";
+                dataRekapKeseluruhan.push(data);
+            }
+
+            dataRekapKeseluruhan.sort((a, b) => b.timestampTerbaru - a.timestampTerbaru);
+            
+            filterTableClient();
+        }
+
+        document.getElementById("filterSemester").addEventListener("change", simpanFilterPengumuman);
+        document.getElementById("searchInput").addEventListener("input", simpanFilterPengumuman);
+        window.addEventListener("beforeunload", simpanFilterPengumuman);
+        window.addEventListener("pagehide", simpanFilterPengumuman);
+
+        function filterTableClient() {
+            let kataKunci = document.getElementById("searchInput").value.toLowerCase().trim();
+            let filterSemester = document.getElementById("filterSemester").value;
+            
+            let hasilTapisan = dataRekapKeseluruhan.filter((item) => {
+                let matchTeks = item.matkul.toLowerCase().includes(kataKunci) || 
+                                item.program.toLowerCase().includes(kataKunci) || 
+                                item.dosen.toLowerCase().includes(kataKunci);
+                let matchSemester = (filterSemester === "Semua" || item.tipeSemester === filterSemester);
+                return matchTeks && matchSemester;
+            });
+
+            susunTabel(hasilTapisan);
+        }
+
+        function susunTabel(dataArray) {
+            let table = document.getElementById("dataTable");
+            let emptyState = document.getElementById("emptyState");
+            let loadingText = document.getElementById("loading");
+            let tbody = document.getElementById("tableBody");
+            let statsArea = document.getElementById("globalStats");
+
+            loadingText.style.display = "none";
+            tbody.innerHTML = ""; 
+
+            if (!dataArray || dataArray.length === 0) {
+                emptyState.style.display = "block";
+                table.style.display = "none";
+                if (dataRekapKeseluruhan.length === 0) statsArea.style.display = "none";
+                return;
+            }
+
+            let htmlString = "";
+            let setProgram = new Set();
+            let totalSesiKumulatif = 0;
+
+            dataArray.forEach((item) => {
+                if (document.getElementById("searchInput").value === "" && document.getElementById("filterSemester").value === "Semua") {
+                    setProgram.add(item.program);
+                    totalSesiKumulatif += item.jumlah;
+                }
+
+                let badgeClass = item.tipeSemester === 'Ganjil' ? 'badge-ganjil' : item.tipeSemester === 'Genap' ? 'badge-genap' : 'badge-default';
+
+                htmlString += `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px; flex-wrap: wrap;">
+                                <strong style="font-size: 15px; color: #1E1A1A;">${escapeHTML(item.matkul)}</strong>
+                                <span class="badge-semester ${badgeClass}">${escapeHTML(item.tipeSemester)}</span>
+                            </div>
+                            
+                            <div class="kelas-info">
+                                <span class="info-tag dosen-tag"><i class="fas fa-user-tie"></i> ${escapeHTML(item.dosen)}</span>
+                                <span class="info-tag"><i class="fas fa-layer-group"></i> ${escapeHTML(item.program)}</span>
+                                <span class="info-tag"><i class="fas fa-chalkboard"></i> Kelas ${escapeHTML(item.kelas)}</span>
+                            </div>
+                        </td>
+                        <td style="text-align: center; vertical-align: middle;">
+                            <div class="count-circle">${item.jumlah}</div>
+                            <div style="font-size: 9.5px; color: #855A18; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px; margin-top: 5px;">Pertemuan</div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = htmlString;
+            table.style.display = "table";
+            emptyState.style.display = "none";
+            
+            if (document.getElementById("searchInput").value === "" && document.getElementById("filterSemester").value === "Semua") {
+                document.getElementById("statTotalMatkul").innerText = dataArray.length;
+                document.getElementById("statTotalProgram").innerText = setProgram.size;
+                document.getElementById("statTotalSesi").innerText = totalSesiKumulatif;
+                statsArea.style.display = "grid";
+            } else {
+                statsArea.style.display = "none";
+            }
+        }
+    </script>
+        <script src="/menu.js" defer></script>
+    <script src="/pengunjung.js" defer></script>
+</body>
+</html>

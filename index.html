@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <base href="/">
+    <script>if(/\/index\.html$/i.test(location.pathname))history.replaceState({}, "", "/" + location.search + location.hash);</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#68131A">
@@ -817,14 +819,14 @@
     <div class="container">
         <!-- HEADER NAVBAR WEB -->
         <div class="navbar">
-            <a href="index.html" class="logo-area">
+            <a href="/" class="logo-area">
                 <img src="logo.webp" alt="Logo Dataku" class="logo-img" width="465" height="330" decoding="async">
             </a>
             <div class="nav-links">
-                <a href="sertifikat.html">Sertifikat</a>
-                <a href="uts-uas.html">UTS/UAS</a>
-                <a href="pengumuman.html">Pengumuman</a>
-                <a href="spmb.html">Info SPMB</a>
+                <a href="/sertifikat/">Sertifikat</a>
+                <a href="/uts-uas/">UTS/UAS</a>
+                <a href="/pengumuman/">Pengumuman</a>
+                <a href="/spmb/">Info SPMB</a>
             </div>
             <button class="nav-search-btn" onclick="window.print()">
                 <i class="fas fa-file-pdf"></i> CETAK PDF
@@ -1019,16 +1021,16 @@
    
     <!-- MENU BAWAH KHUSUS HP -->
     <nav class="bottom-nav">
-        <a href="sertifikat.html" class="bottom-nav-item">
+        <a href="/sertifikat/" class="bottom-nav-item">
             <i class="fas fa-certificate"></i><span>Sertifikat</span>
         </a>
-        <a href="uts-uas.html" class="bottom-nav-item">
+        <a href="/uts-uas/" class="bottom-nav-item">
             <i class="fas fa-file-alt"></i><span>UTS/UAS</span>
         </a>
-        <a href="pengumuman.html" class="bottom-nav-item">
+        <a href="/pengumuman/" class="bottom-nav-item">
             <i class="fas fa-bullhorn"></i><span>Pengumuman</span>
         </a>
-        <a href="spmb.html" class="bottom-nav-item">
+        <a href="/spmb/" class="bottom-nav-item">
             <i class="fas fa-user-graduate"></i><span>Info SPMB</span>
         </a>
     </nav>

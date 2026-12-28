@@ -3,25 +3,26 @@
  * - Desktop (>1100px): deretan tautan .nav-links di navbar.
  * - HP (<=1100px): tombol garis tiga (hamburger) di pojok kiri atas; menu
  *   tersembunyi dan hanya tampil saat tombol diklik (drawer dari kiri).
- * Daftar halaman: 9 pintasan, tanpa Beranda (logo tetap ke index.html).
+ * Daftar halaman: pintasan memakai URL folder tanpa .html; logo tetap ke /.
  */
 (function () {
     'use strict';
 
     var MENU = [
-        { file: 'hasillomba.html',  label: 'Hasil Lomba', icon: 'fa-solid fa-trophy' },
-        { file: 'sertifikat.html',  label: 'Sertifikat',  icon: 'fa-solid fa-certificate' },
-        { file: 'pengumuman.html',  label: 'Pengumuman',  icon: 'fa-solid fa-bullhorn' },
-        { file: 'spmb.html',        label: 'Info SPMB',   icon: 'fa-solid fa-user-graduate' },
-        { file: 'ikhtibar.html',    label: 'Ikhtibar',    icon: 'fa-solid fa-file-alt' },
-        { file: 'insya.html',       label: "Insya'",      icon: 'fa-solid fa-feather-pointed' },
-        { file: 'esai.html',        label: 'Esai',        icon: 'fa-solid fa-pen-nib' },
-        { file: 'uts-uas.html',     label: 'UTS/UAS',     icon: 'fa-solid fa-clipboard-list' },
-        { file: 'inputnilai.html',  label: 'Input Nilai', icon: 'fa-solid fa-pen-to-square' },
-        { file: 'scanktp.html',     label: 'Scan KTP',    icon: 'fa-solid fa-id-card' }
+        { file: '/hasillomba/',  label: 'Hasil Lomba', icon: 'fa-solid fa-trophy' },
+        { file: '/sertifikat/',  label: 'Sertifikat',  icon: 'fa-solid fa-certificate' },
+        { file: '/pengumuman/',  label: 'Pengumuman',  icon: 'fa-solid fa-bullhorn' },
+        { file: '/spmb/',        label: 'Info SPMB',   icon: 'fa-solid fa-user-graduate' },
+        { file: '/ikhtibar/',    label: 'Ikhtibar',    icon: 'fa-solid fa-file-alt' },
+        { file: '/insya/',       label: "Insya'",      icon: 'fa-solid fa-feather-pointed' },
+        { file: '/esai/',        label: 'Esai',        icon: 'fa-solid fa-pen-nib' },
+        { file: '/uts-uas/',     label: 'UTS/UAS',     icon: 'fa-solid fa-clipboard-list' },
+        { file: '/inputnilai/',  label: 'Input Nilai', icon: 'fa-solid fa-pen-to-square' },
+        { file: '/scanktp/',     label: 'Scan KTP',    icon: 'fa-solid fa-id-card' }
     ];
 
-    var halaman = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    var halaman = location.pathname.replace(/\/index\.html$/i, '/').toLowerCase();
+    if (halaman.charAt(halaman.length - 1) !== '/') halaman += '/';
 
     function pastikanFontAwesome() {
         if (document.querySelector('link[href*="font-awesome"]')) return;
@@ -186,7 +187,7 @@
         panel.setAttribute('aria-label', 'Menu pintasan');
         panel.innerHTML =
             '<div class="dataku-menu-head">' +
-                '<a class="dataku-menu-brand" href="index.html" aria-label="Dataku — Beranda">' +
+                '<a class="dataku-menu-brand" href="/" aria-label="Dataku — Beranda">' +
                     '<img src="/logo.webp" alt="Logo Dataku">' +
                     '<span class="dataku-menu-brand-text"><strong>Dataku</strong><small>Pusat Informasi</small></span>' +
                 '</a>' +

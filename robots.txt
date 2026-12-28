@@ -2,14 +2,11 @@ User-agent: *
 Allow: /
 
 # Portal internal: jangan diindeks mesin pencari
-Disallow: /inputnilai.html
-Disallow: /scanktp.html
-Disallow: /insya.html
-Disallow: /esai.html
-Disallow: /ikhtibar.html
-Disallow: /uts-uas.html
-Disallow: /ujian.html
-Disallow: /imtihan.html
-Disallow: /exam.html
+Disallow: /inputnilai/
+Disallow: /scanktp/
+Disallow: /insya/
+Disallow: /esai/
+Disallow: /ikhtibar/
+Disallow: /uts-uas/
 
 Sitemap: https://dataku.vercel.app/sitemap.xml

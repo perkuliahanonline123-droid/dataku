@@ -6,23 +6,25 @@ Tidak ada proses build. Semua halaman adalah HTML mandiri dengan CSS/JS inline, 
 
 ## Struktur
 
-| File | Isi |
-|---|---|
-| `index.html` | Profil / CV |
-| `pengumuman.html` | Pengumuman & jurnal |
-| `spmb.html` | Cek kelulusan SPMB berdasarkan ID pendaftar |
-| `sertifikat.html` | Daftar sertifikat |
-| `hasillomba.html` | Pengumuman hasil lomba |
-| `ikhtibar.html` | Ujian pilihan ganda bahasa Arab (Nama + Semester; tanpa insya'; semua jawaban direkam) |
-| `uts-uas.html` | Portal UTS/UAS (tautan soal UTS/UAS + timer jadwal — endpoint `AKfycbzX…`); `ujian.html`, `imtihan.html`, & `exam.html` hanya pengalih ke halaman ini |
-| `inputnilai.html` | Input nilai per mata kuliah |
-| `scanktp.html` | Scan & arsip KTP (OCR) |
-| `insya.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |
-| `esai.html` | Tugas esai bahasa Arab (soal dikelola admin, tanpa minimal kata, word count, anti copy-paste & proteksi layar) |
-| `404.html` | Halaman error kustom |
-| `manifest.json` | Metadata PWA (nama, ikon, warna) |
-| `robots.txt` | Aturan crawler |
-| `sitemap.xml` | Daftar URL untuk mesin pencari |
+Semua halaman memakai **URL bersih tanpa `.html`** dalam bentuk folder (`/esai/`, `/uts-uas/`, dst.) di Vercel. `vercel.json` mengaktifkan `trailingSlash: true`; setiap halaman diberi `<base href="/">` agar aset & tautan relatif tetap mengarah ke root. Alamat `.html` lama tetap tersedia sebagai pengalih (meta refresh + `location.replace`) ke URL folder barunya, termasuk `ujian.html`, `imtihan.html`, dan `exam.html` ke `/uts-uas/`.
+
+| URL | File | Isi |
+|---|---|---|
+| `/` | `index.html` | Profil / CV |
+| `/pengumuman/` | `pengumuman/index.html` | Pengumuman & jurnal |
+| `/spmb/` | `spmb/index.html` | Cek kelulusan SPMB berdasarkan ID pendaftar |
+| `/sertifikat/` | `sertifikat/index.html` | Daftar sertifikat |
+| `/hasillomba/` | `hasillomba/index.html` | Pengumuman hasil lomba |
+| `/ikhtibar/` | `ikhtibar/index.html` | Ujian pilihan ganda bahasa Arab (Nama + Semester; tanpa insya'; semua jawaban direkam) |
+| `/uts-uas/` | `uts-uas/index.html` | Portal UTS/UAS (tautan soal UTS/UAS + timer jadwal — endpoint `AKfycbzX…`); `ujian.html`, `imtihan.html`, & `exam.html` hanya pengalih ke halaman ini |
+| `/inputnilai/` | `inputnilai/index.html` | Input nilai per mata kuliah |
+| `/scanktp/` | `scanktp/index.html` | Scan & arsip KTP (OCR) |
+| `/insya/` | `insya/index.html` | Tugas menulis insya' bahasa Arab (min. 700 kata, tanpa copy-paste, deteksi heuristik) |
+| `/esai/` | `esai/index.html` | Tugas esai bahasa Arab (soal dikelola admin, tanpa minimal kata, word count, anti copy-paste & proteksi layar) |
+| `404` | `404.html` | Halaman error kustom |
+| — | `manifest.json` | Metadata PWA (nama, ikon, warna) |
+| — | `robots.txt` | Aturan crawler (memakai path folder) |
+| — | `sitemap.xml` | Daftar URL untuk mesin pencari (memakai path folder) |
 
 Aset gambar: `logo.webp`, `fotoprofil.webp`, `favicon.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.
 
@@ -32,14 +34,14 @@ Data tidak disimpan di repo. Semua konten diambil saat halaman dibuka dari Googl
 
 | Halaman | Endpoint (Apps Script) | Action |
 |---|---|---|
-| `spmb.html` | `AKfycbzX…` | `ambilDataSPMB` |
-| `ikhtibar.html` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate`, `adminInfo`, `adminDaftar`, `adminDetail`, `cek_versi` |
-| `pengumuman.html` | `AKfycbzX…` | `ambilSemuaDataPengumuman` |
-| `sertifikat.html` | `AKfycbzX…` | `ambilDataSertifikat` |
-| `inputnilai.html` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
-| `hasillomba.html` | `AKfycbwx…` (kode di `gas/lomba/Code.gs`) | `ambilHasilLomba`, `cek_versi` |
-| `scanktp.html` | `AKfycbwj…` | `scan_and_save` |
-| `insya.html`, `esai.html` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`/`getInfoEsai`, `submit`/`submitEsai`, `adminInfo`/`adminInfoEsai`, `adminUpdate`/`adminUpdateEsai`, `adminDaftar`/`adminDaftarEsai`, `adminDetail`/`adminDetailEsai`, `cek_versi` |
+| `/spmb/` | `AKfycbzX…` | `ambilDataSPMB` |
+| `/ikhtibar/` | `AKfycbwPmv…` (kode di `gas/soal/Code.gs`) | `getInfo`, `ambilSoal`, `cariPeserta`, `bukaSoal`, `kirimPg`, `adminUpdate`, `adminInfo`, `adminDaftar`, `adminDetail`, `cek_versi` |
+| `/pengumuman/` | `AKfycbzX…` | `ambilSemuaDataPengumuman` |
+| `/sertifikat/` | `AKfycbzX…` | `ambilDataSertifikat` |
+| `/inputnilai/` | `AKfycbzT…` | `refresh`, `version`, `history`, POST simpan nilai |
+| `/hasillomba/` | `AKfycbwx…` (kode di `gas/lomba/Code.gs`) | `ambilHasilLomba`, `cek_versi` |
+| `/scanktp/` | `AKfycbwj…` | `scan_and_save` |
+| `/insya/`, `/esai/` | `AKfycbw5…` (kode di `gas/insya/Code.gs`) | `getInfo`/`getInfoEsai`, `submit`/`submitEsai`, `adminInfo`/`adminInfoEsai`, `adminUpdate`/`adminUpdateEsai`, `adminDaftar`/`adminDaftarEsai`, `adminDetail`/`adminDetailEsai`, `cek_versi` |
 
 URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `API_URL` / `SCRIPT_URL` / `GAS_URL`).
 
@@ -53,6 +55,7 @@ URL lengkap endpoint ada di blok `<script>` masing-masing halaman (konstanta `AP
 
 - Hosting: **Vercel**, terhubung ke repo ini. Setiap push ke `main` otomatis ter-deploy ke produksi; branch lain menghasilkan preview URL.
 - Domain produksi: <https://dataku.vercel.app>
+- URL bersih tanpa `.html`: semua halaman memakai path folder (`/esai/`, `/uts-uas/`, dst.); alamat `.html` lama otomatis dialihkan ke URL barunya.
 - Rollback: buka dashboard Vercel → Deployments → pilih deploy sebelumnya → *Promote to Production*, atau `git revert` lalu push.
 
 ## Preview lokal
@@ -66,14 +69,14 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 
 ## Aplikasi Insya'
 
-- Halaman: `insya.html` — form NIM (opsional), Nama, Semester + kotak tulis Arab (RTL).
+- Halaman: `/insya/` — form NIM (opsional), Nama, Semester + kotak tulis Arab (RTL).
 - Draf tersimpan otomatis di `localStorage` perangkat (teks, identitas, dan metrik ketikan) sehingga pengerjaan bisa dicicil meski HP mati atau internet putus; draf dihapus setelah berhasil dikirim.
 - Minimal kata dihitung di browser (penunjuk kekurangan kata) **dan** dihitung ulang di server saat submit.
 - Copy-paste, drag-lepas, klik kanan diblokir di kotak tulis; setiap percobaan dicatat dan dikirim sebagai `meta.jumlahPaste`.
 - Deteksi AI/Google Translate bersifat heuristik (skor kecurigaan + catatan) untuk ditinjau admin, bukan penolakan otomatis.
 - Sumber Apps Script ada di `gas/insya/Code.gs`. Sheet `Pengaturan` dan `Jawaban` dibuat otomatis.
 - Admin mengubah `Judul`, `Status` (BUKA/TUTUP), `Mulai`, `Selesai`, `MinimalKata` langsung di sheet `Pengaturan`, atau lewat endpoint `adminUpdate` dengan token/sandi admin (`hakim.92`). `Mulai`/`Selesai` format `YYYY-MM-DD HH:mm` WIB — di luar rentang itu peserta melihat layar tertutup (`Tugas belum dimulai` / `Waktu pengerjaan berakhir`); baris `Deadline` lama otomatis diubah menjadi `Selesai`.
-- **Panel admin 2 tab**: tautan kecil "Admin" di footer `insya.html` → sandi admin `hakim.92` → dua tab:
+- **Panel admin 2 tab**: tautan kecil "Admin" di footer `/insya/` → sandi admin `hakim.92` → dua tab:
   - **Pengaturan Tugas**: form `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `Judul`, dan `MinimalKata`, plus info status efektif (memakai `adminInfo` & `adminUpdate`; `adminUpdate` mereset versi cache global).
   - **Riwayat Kiriman**: daftar kiriman (nama, NIM, semester, jumlah kata, skor kecurigaan, status tinjau), filter status & pencarian, serta tombol "Lihat Teks" untuk membaca insya lengkap + metrik deteksi dan Cetak PDF. Aksi baca (`adminInfo`, `adminDaftar`, `adminDetail`) tidak mengubah cache/versi.
   - Sandi dicek di server (konstanta `SANDI_ADMIN` di `Code.gs`); sandi tidak ditulis di HTML.
@@ -82,23 +85,23 @@ Halaman akan memanggil Apps Script sungguhan, jadi butuh koneksi internet.
 
 Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomatis di perangkat agar tidak hilang saat internet putus, refresh, atau tab tertutup. Draf dihapus setelah data berhasil dikirim/disimpan.
 
-- `ikhtibar.html` — menyimpan `الاسم الكامل`, `الفصل الدراسي`, daftar soal yang sudah terbuka, semua jawaban, `tiket` sesi, dan waktu mulai (`dataku_ujian_draft_v1`). Saat refresh, soal dan pilihan jawaban dipulihkan tanpa mengulang dari awal. Bila server tidak terjangkau, ujian tetap terbuka dari draf (mode offline) dan otomatis disegarkan saat koneksi kembali. Bila tiket kedaluwarsa saat mengirim, tiket baru diminta otomatis tanpa menghapus jawaban.
-- `inputnilai.html` — menyimpan isian nilai per mata kuliah beserta pilihan dosen & MK (`dataku_inputnilai_draft_v1`); dapat kembali ke MK lain tanpa kehilangan isian. Refresh data portal di latar belakang tidak lagi menimpa layar input yang sedang aktif.
-- `insya.html` — draf teks, identitas, dan metrik ketikan + info tugas terakhir untuk lanjut-offline (`dataku_insya_info_v1`).
-- `spmb.html`, `sertifikat.html`, `pengumuman.html`, `hasillomba.html`, `uts-uas.html` — menyimpan cache data yang sudah dimuat serta isian pencarian/filter/pilihan sehingga refresh atau internet putus tetap menampilkan data terakhir.
+- `/ikhtibar/` — menyimpan `الاسم الكامل`, `الفصل الدراسي`, daftar soal yang sudah terbuka, semua jawaban, `tiket` sesi, dan waktu mulai (`dataku_ujian_draft_v1`). Saat refresh, soal dan pilihan jawaban dipulihkan tanpa mengulang dari awal. Bila server tidak terjangkau, ujian tetap terbuka dari draf (mode offline) dan otomatis disegarkan saat koneksi kembali. Bila tiket kedaluwarsa saat mengirim, tiket baru diminta otomatis tanpa menghapus jawaban.
+- `/inputnilai/` — menyimpan isian nilai per mata kuliah beserta pilihan dosen & MK (`dataku_inputnilai_draft_v1`); dapat kembali ke MK lain tanpa kehilangan isian. Refresh data portal di latar belakang tidak lagi menimpa layar input yang sedang aktif.
+- `/insya/` — draf teks, identitas, dan metrik ketikan + info tugas terakhir untuk lanjut-offline (`dataku_insya_info_v1`).
+- `/spmb/`, `/sertifikat/`, `/pengumuman/`, `/hasillomba/`, `/uts-uas/` — menyimpan cache data yang sudah dimuat serta isian pencarian/filter/pilihan sehingga refresh atau internet putus tetap menampilkan data terakhir.
 
 ## Cache global (1 tahun) & tombol refresh semua perangkat
 
-- Semua halaman data (`ikhtibar.html`, `uts-uas.html`, `pengumuman.html`, `sertifikat.html`, `spmb.html`, `inputnilai.html`, `hasillomba.html`, `insya.html`) menyimpan cache data di `localStorage` selama **1 tahun** dan menampilkannya instan saat halaman dibuka — tidak ada loading spinner berulang setiap buka.
+- Semua halaman data (`/ikhtibar/`, `/uts-uas/`, `/pengumuman/`, `/sertifikat/`, `/spmb/`, `/inputnilai/`, `/hasillomba/`, `/insya/`) menyimpan cache data di `localStorage` selama **1 tahun** dan menampilkannya instan saat halaman dibuka — tidak ada loading spinner berulang setiap buka.
 - Sinkronisasi memakai **versi cache global** dari Apps Script (`cek_versi`): versi disimpan bersama cache di perangkat; halaman hanya mengecek versi ringan di latar belakang (saat buka, tab aktif kembali, dan berkala tiap 60 detik). Data lengkap hanya diambil ulang bila versi berubah.
 - **Perubahan Spreadsheet terdeteksi otomatis** (timestamp file Spreadsheet di `gas/portal/Code.gs` & `gas/soal/Code.gs`): saat ada data baru/diedit di Spreadsheet, versi global berubah dan semua perangkat yang membuka halaman otomatis memuat data terbaru. `adminUpdate` juga mereset versi & cache.
 - **Tombol refresh** ada di kiri tombol ☰ (hamburger) di navbar — bentuk & warnanya sama dengan tombol menu (42×42, sudut 12px). Tombol ini memanggil `forceRefresh=true` di server: memperbarui versi global + membersihkan cache server, sehingga perangkat lain ikut memuat data baru saat cek versi berikutnya. Toast singkat muncul di bawah layar.
-- `hasillomba.html` memakai `cek_versi` + `forceRefresh=true` dari backendnya sendiri (`gas/lomba/Code.gs`): cache 1 tahun, versi global berubah otomatis saat Spreadsheet lomba diedit, dan tombol refresh berlaku untuk semua perangkat. Halaman tetap mengecek data terbaru diam-diam saat dibuka/tab aktif (maks. tiap 5 menit).
-- `insya.html` memakai cache info berversi + `cek_versi` dari `gas/insya/Code.gs`; tombol refresh mengirim `forceRefresh=true` (versi global diperbarui + cache server dibersihkan). Draf tulisan tetap aman dan tidak ikut terhapus.
+- `/hasillomba/` memakai `cek_versi` + `forceRefresh=true` dari backendnya sendiri (`gas/lomba/Code.gs`): cache 1 tahun, versi global berubah otomatis saat Spreadsheet lomba diedit, dan tombol refresh berlaku untuk semua perangkat. Halaman tetap mengecek data terbaru diam-diam saat dibuka/tab aktif (maks. tiap 5 menit).
+- `/insya/` memakai cache info berversi + `cek_versi` dari `gas/insya/Code.gs`; tombol refresh mengirim `forceRefresh=true` (versi global diperbarui + cache server dibersihkan). Draf tulisan tetap aman dan tidak ikut terhapus.
 
-## Aplikasi Esai (`esai.html`)
+## Aplikasi Esai (`/esai/`)
 
-- Halaman: `esai.html` — mirip `insya.html` tetapi untuk soal esai: identitas NIM (opsional), Nama, Semester, kotak **Soal Esai** yang dilindungi, dan kotak jawaban Arab (RTL).
+- Halaman: `/esai/` — mirip `/insya/` tetapi untuk soal esai: identitas NIM (opsional), Nama, Semester, kotak **Soal Esai** yang dilindungi, dan kotak jawaban Arab (RTL).
 - **Tanpa minimal jumlah kata**, tetapi jumlah kata yang sudah ditulis selalu ditampilkan (`Jumlah kata: N`).
 - **Anti copy-paste & proteksi**: teks soal tidak bisa diseleksi/disalin, jawaban tidak bisa di-paste/copy/cut/drag/klik kanan, shortcut salin/tempel & cetak diblokir di area pengerjaan, cetak halaman peserta dikosongkan, dan layar menampilkan penutup saat jendela/tab tidak aktif. Catatan: browser tidak dapat 100% mencegah screenshot dari sistem operasi/HP; ini perlindungan maksimal yang bisa dilakukan di sisi web.
 - Draf jawaban tersimpan otomatis di `localStorage` (`dataku_esai_draft_v1`) dan info soal di-cache 1 tahun (`dataku_esai_info_v1`) dengan cek versi global.
@@ -107,7 +110,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 
 ## Menu pintasan (`menu.js`)
 
-- `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Hasil Lomba, Sertifikat, Pengumuman, Info SPMB, Ikhtibar, Insya', Esai, UTS/UAS, Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `index.html`).
+- `menu.js` dipasang di semua halaman (`<script src="/menu.js" defer></script>`). Menu berupa tombol **garis tiga (hamburger)** di kanan dalam navbar (sejajar dengan logo; halaman tanpa navbar → pojok kanan atas layar) — berlaku di **PC maupun HP**. Daftar halaman: Hasil Lomba, Sertifikat, Pengumuman, Info SPMB, Ikhtibar, Insya', Esai, UTS/UAS, Input Nilai, Scan KTP — tanpa pintasan Beranda (logo tetap menuju `/`).
 - Tombol aksi halaman di navbar (CETAK PDF, CARI SERTIFIKAT, REFRESH DATA, dll.) dikelompokkan bersama tombol ☰ di sisi kanan navbar (`.dataku-nav-right`), tidak lagi berada di sebelah logo.
 - Menu drawar dari kanan tersembunyi secara default dan hanya muncul saat tombol diklik; menutup lewat tombol × di panel, klik backdrop, Esc, atau memilih tautan. Kelas `active` ditandai otomatis sesuai halaman aktif. `menu.js` membuat tombol, panel, backdrop, gaya, dan ikon Font Awesome otomatis; `.nav-links` inline lama & `.bottom-nav` disembunyikan.
 
@@ -117,7 +120,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - Penghitung **mengikuti STAIIS**: sumber [Abacus](https://abacus.jasoncameron.dev) `hit/staiis/pengunjung` (dihitung setiap halaman dibuka), cache lokal `staiis_visitor_count_v1` di `localStorage` untuk tampilan instan, dan format ringkas Indonesia lewat `Intl.NumberFormat('id-ID', { notation: 'compact' })`: `1 rb`, `1,1 rb`, `1 jt`, `1 M`, `1 T`. Bila gagal memuat dan belum ada cache, tampil `— pengunjung`.
 - Tidak ada server sendiri yang dibutuhkan; tidak ada kode Apps Script untuk penghitung.
 
-## Aplikasi Ikhtibar (`ikhtibar.html`)
+## Aplikasi Ikhtibar (`/ikhtibar/`)
 
 - Ujian pilihan ganda bahasa Arab; Spreadsheet ID `1wb5oQ81Q_353n2vXGVEpvMlJPGUCAwuRb4rBXzDipLc`.
 - Identitas peserta di halaman hanya **الاسم الكامل** (dengan saran nama dari `Peserta Tes`) dan **الفصل الدراسي / المستوى** (Semester, diisi peserta). No. Pendaftaran & NIM sudah dihapus dari form dan sheet.
@@ -135,14 +138,14 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - Layar tertutup menampilkan satu baris keterangan jadwal berbahasa Arab di bawah judul (tanpa bingkai kartu), mis. `يبدأ الاختبار: الثلاثاء، 22 ديسمبر 2026، الساعة 20:00 — وينتهي: الساعة 22:00`; tanggal tidak diulang bila mulai & selesai di hari yang sama.
 - Hero menampilkan badge **Batas: …… WIB** (dari `Selesai`) dan **Sisa …** yang diperbarui tiap detik (dari `selesaiISO`/`selesaiTeks` di `getInfo`, versi singkat `selesaiSingkat` dipakai di HP); di HP keempat badge ditumpuk penuh satu kolom; saat habis langsung tertutup.
 - Semua instruksi dan pesan peserta berbahasa Arab; logo di kiri & footer mengikuti halaman lain.
-- **Panel admin di halaman**: tautan kecil "Admin" di footer `ikhtibar.html` → masukkan sandi admin `hakim.92` → dua tab:
+- **Panel admin di halaman**: tautan kecil "Admin" di footer `/ikhtibar/` → masukkan sandi admin `hakim.92` → dua tab:
   - **Pengaturan Ujian**: form `Status` (BUKA/TUTUP), `Mulai`, `Selesai` (WIB), `NamaUjian`, `KeteranganAtas`, `LabelJumlahSoal`, `LabelNilaiMaksimal`, plus info status efektif. Menyimpan memakai `adminUpdate`; membaca pengaturan memakai `adminInfo`.
   - **Riwayat & Nilai**: daftar peserta yang sudah mengirim (nama, semester, waktu, durasi, nilai, jumlah benar), ringkasan total/rata-rata/tertinggi/terendah, pencarian & filter nilai, serta tombol **Lihat Jawaban** untuk detail per soal (pertanyaan, jawaban peserta, kunci, benar/salah, poin). Memakai `adminDaftar` & `adminDetail` yang hanya membaca sheet `Jawaban` (read-only, tanpa mengubah cache/versi sehingga tidak mengganggu peserta yang sedang mengerjakan).
 - Sumber Apps Script: `gas/soal/Code.gs` (deployment `AKfycbwPmv…`).
 
-## Portal UTS/UAS (`uts-uas.html`)
+## Portal UTS/UAS (`/uts-uas/`)
 
-- **Gerbang KRS untuk Soal UAS**: tombol **Soal UAS** hanya bisa dibuka setelah mahasiswa mengisi KRS di `https://staiis.web.id/krs.html`; tombol **Soal UTS tidak digating**. Gate aktif hanya pada periode UAS Ganjil (sekitar Des–Jan, toleransi ±14 hari: 17 Nov–14 Feb) dan UAS Genap (sekitar Jun–Jul, toleransi ±14 hari: 18 Mei–14 Agu). Jika belum KRS, klik Soal UAS diarahkan ke `krs.html?dari=uts-uas&uas=ganjil|genap`; setelah KRS disimpan lewat tombol **Lanjut ke UTS/UAS**, mahasiswa dikembalikan ke `uts-uas.html?krs=selesai&uas=...`, penanda KRS per periode disimpan di `localStorage` (`dataku_krs_selesai_v1`), lalu Soal UAS bisa dibuka.
+- **Gerbang KRS untuk Soal UAS**: tombol **Soal UAS** hanya bisa dibuka setelah mahasiswa mengisi KRS di `https://staiis.web.id/krs/`; tombol **Soal UTS tidak digating**. Gate aktif hanya pada periode UAS Ganjil (sekitar Des–Jan, toleransi ±14 hari: 17 Nov–14 Feb) dan UAS Genap (sekitar Jun–Jul, toleransi ±14 hari: 18 Mei–14 Agu). Jika belum KRS, klik Soal UAS diarahkan ke `https://staiis.web.id/krs/?dari=uts-uas&uas=ganjil|genap`; setelah KRS disimpan lewat tombol **Lanjut ke UTS/UAS**, mahasiswa dikembalikan ke `https://dataku.vercel.app/uts-uas/?krs=selesai&uas=...`, penanda KRS per periode disimpan di `localStorage` (`dataku_krs_selesai_v1`), lalu Soal UAS bisa dibuka.
 - Sumber Apps Script (endpoint bersama `AKfycbzX…`, juga dipakai pengumuman/sertifikat/spmb): `gas/portal/Code.gs` — kode asli + tambahan `doPost` untuk admin.
 - Panel admin di halaman: klik nama **Abdul Hakim, S.H., M.A.** di footer → sandi `hakim.92` → atur **Tanggal Buka** & **Tanggal Tutup** portal ujian (sheet `Admin Aplikasi` di spreadsheet `1850L0U9iiZoXXnVPM_-07uLc-q1rZfBnMBnXTl5E8T0`, sel A2:B2, disimpan sebagai teks tanggal Indonesia mis. `14 Januari 2027`).
 - Aksi POST: `adminInfo` (baca jadwal) & `adminUpdate` (simpan; memvalidasi tanggal, tutup ≥ buka, lalu mereset `GLOBAL_CACHE_VERSION` + menghapus cache agar semua perangkat langsung memakai jadwal baru). Respons sukses berisi `data.buka/tutup` (yyyy-mm-dd) & `bukaTeks/tutupTeks`.
@@ -150,7 +153,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - `gas/soal/Code.gs` (ikhtibar), `gas/insya/Code.gs` (insya), dan `gas/lomba/Code.gs` (Hasil Lomba) memiliki mekanisme serupa: cache data di server 6 jam + `cek_versi`, `forceRefresh=true` untuk tombol refresh, serta deteksi timestamp Spreadsheet.
 - Setelah memperbarui file `.gs` di repo, **paste ulang ke editor Apps Script masing-masing endpoint lalu Deploy → Manage deployments → Edit → Version: New version → Deploy** (URL tetap sama; izinkan akses Drive bila diminta): `gas/portal/Code.gs`, `gas/soal/Code.gs`, `gas/insya/Code.gs`, dan `gas/lomba/Code.gs`.
 
-## Scan KTP (`scanktp.html`)
+## Scan KTP (`/scanktp/`)
 
 - Sumber Apps Script: `gas/scanktp/Code.gs` (deployment `AKfycbwjw…`). Spreadsheet data `1-PbY2CYRBgNWxWppqKXv4R2kBjotc_1c6MfDymn97mI`, folder Drive `1kkwUNiFIUu9tj1QeD-iYFwOToeuzp_S0`.
 - Panel admin di halaman (tautan **Admin** di footer, sandi `hakim.92`):
@@ -170,5 +173,5 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 ## Catatan keamanan
 
 - Endpoint Apps Script dapat dipanggil siapa pun yang tahu URL-nya. Endpoint yang menulis data (simpan nilai, `scan_and_save`) **belum memiliki autentikasi** dan perlu ditambahkan token sebelum dipakai lebih luas.
-- `inputnilai.html` dan `scanktp.html` sengaja diblokir dari mesin pencari lewat `robots.txt`, tetapi itu bukan pengamanan akses.
+- `/inputnilai/` dan `/scanktp/` sengaja diblokir dari mesin pencari lewat `robots.txt`, tetapi itu bukan pengamanan akses.
 - Data pribadi di halaman profil (nomor telepon, alamat, NUPTK) memang ditampilkan atas permintaan pemilik situs; repo ini bersifat publik.

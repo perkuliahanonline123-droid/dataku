@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <base href="/">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#68131A">
+    <title>Dataku | Pengumuman Hasil Lomba</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --crimson-dark: #68131A;
+            --crimson-mid: #821B24;
+            --ivory-tint: #F8F4EE;
+            --ivory-header: #F3ECE2;
+            --gold-accent: #B8863B;
+            --gold-solid: #9A6B21;
+            --gold-text: #855A18;
+            --border-light: #E2D8C9;
+            --border-subtle: #E8DFD3;
+            --text-dark: #1E1A1A;
+            --text-muted: #574E4B;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F5;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* KONTAINER UTAMA FULL LAYAR */
+        .container {
+            max-width: 100%;
+            width: 100%;
+            padding: 18px 3.5% 44px 3.5%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER & NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
+        }
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .logo-img {
+            height: 165px;
+            width: auto;
+            max-width: 560px;
+            object-fit: contain;
+            display: block;
+            margin: -18px 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #6E6460;
+            transition: color 0.25s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--crimson-dark); }
+
+        /* TOMBOL CETAK PDF */
+        .nav-search-btn {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1.5px solid var(--gold-accent);
+            padding: 9px 20px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .nav-search-btn:hover { background-color: var(--crimson-mid); }
+        .nav-search-btn:active { transform: scale(0.96); }
+
+        /* WADAH DOKUMEN UTAMA */
+        .cv-sheet {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 36px 42px;
+            box-shadow: 0 8px 28px rgba(104, 19, 26, 0.06);
+            width: 100%;
+        }
+
+        /* --- 1. HERO BANNER ROYAL CRIMSON & ANTIQUE GOLD --- */
+        .hero-header {
+            background: linear-gradient(135deg, #5C1016 0%, #75171F 100%);
+            border-bottom: 4px solid var(--gold-accent);
+            padding: 34px 40px;
+            color: #ffffff;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 28px;
+            text-align: left;
+        }
+
+        .hero-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #E8C788;
+            margin: 0 0 8px 0;
+            display: block;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            font-weight: 700;
+            line-height: 1.22;
+            margin: 0 0 12px 0;
+            color: #ffffff;
+        }
+
+        .hero-divider {
+            border: none;
+            border-top: 1px solid rgba(232, 199, 136, 0.32);
+            margin: 0 0 12px 0;
+        }
+
+        .hero-desc {
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: #FAF5EE;
+            margin: 0;
+        }
+
+        /* --- 2. JUDUL BAGIAN --- */
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .cv-section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            margin: 0;
+            padding-left: 12px;
+            border-left: 4.5px solid var(--gold-accent);
+            line-height: 1.25;
+        }
+
+        /* --- 3. BAR KONTROL PENCARIAN & RINGKASAN --- */
+        .controls-bar {
+            background-color: var(--ivory-header);
+            border-top: 1.8px solid var(--crimson-dark);
+            border-bottom: 1.2px solid #D8CBB8;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+            max-width: 380px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 16px 9px 38px;
+            border: 1px solid #D4C5B0;
+            border-radius: 20px;
+            background-color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-input::placeholder {
+            color: #8A7F7B;
+        }
+
+        .search-input:focus {
+            border-color: var(--crimson-dark);
+            box-shadow: 0 0 0 3px rgba(104, 19, 26, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold-text);
+            font-size: 13px;
+        }
+
+        .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .count-pill {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #ffffff;
+            background-color: var(--crimson-dark);
+            border: 1px solid var(--crimson-dark);
+            padding: 6px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            line-height: 1.35;
+        }
+
+        .btn-print-inline {
+            display: none;
+            background-color: #ffffff;
+            color: var(--crimson-dark);
+            border: 1.5px solid var(--gold-accent);
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* --- 4. TABEL HASIL LOMBA --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background-color: var(--ivory-tint);
+            color: var(--crimson-dark);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            text-align: left;
+            padding: 11px 14px;
+            border-bottom: 1.5px solid #D8CBB8;
+            white-space: nowrap;
+        }
+
+        thead th:first-child {
+            color: var(--gold-text);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background-color 0.18s ease;
+        }
+
+        tbody tr:hover {
+            background-color: var(--ivory-tint);
+        }
+
+        tbody td {
+            padding: 13px 14px;
+            vertical-align: middle;
+            font-size: 13.8px;
+            line-height: 1.45;
+            color: var(--text-dark);
+        }
+
+        td:first-child {
+            white-space: nowrap;
+        }
+
+        /* BADGE PERINGKAT SELARA DATAKU */
+        .badge-peringkat {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 5px 12px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+        .juara-1 {
+            background: linear-gradient(135deg, #B8863B 0%, #8A601E 100%);
+            color: #ffffff;
+            border: 1px solid #8A601E;
+        }
+        .juara-2 {
+            background: linear-gradient(135deg, #7A736E 0%, #56504C 100%);
+            color: #ffffff;
+            border: 1px solid #56504C;
+        }
+        .juara-3 {
+            background: linear-gradient(135deg, #9E5629 0%, #733B18 100%);
+            color: #ffffff;
+            border: 1px solid #733B18;
+        }
+        .terbaik {
+            background-color: var(--crimson-dark);
+            color: #ffffff;
+            border: 1px solid var(--crimson-dark);
+        }
+        .biasa {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+            border: 1px solid #D4C5B0;
+        }
+
+        /* TEKS SKOR & PREDIKAT */
+        .skor-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--crimson-dark);
+            white-space: nowrap;
+        }
+
+        .predikat-text {
+            font-weight: 600;
+            color: var(--gold-text);
+        }
+
+        /* BADGE TERLAMBAT */
+        .telat {
+            color: #8E1922;
+            font-weight: 700;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            background-color: #FBE9EA;
+            border: 1px solid #E8B8BC;
+            padding: 2px 8px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        /* LOADER */
+        .loading-container {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-muted);
+        }
+        .spinner {
+            border: 3px solid var(--ivory-header);
+            border-top: 3px solid var(--crimson-dark);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { font-size: 14px; color: var(--text-muted); }
+
+        /* PESAN TIDAK DITEMUKAN */
+        .no-data-msg {
+            text-align: center;
+            padding: 24px 16px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--crimson-dark);
+            background-color: var(--ivory-tint);
+            border-bottom: 1px solid var(--border-subtle);
+            display: none;
+        }
+
+        /* FOOTER & BOTTOM NAV */
+        .footer {
+            text-align: center;
+            padding: 24px 0 8px 0;
+            margin-top: 28px;
+            font-size: 12.5px;
+            color: #786F6B;
+        }
+
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-subtle);
+            box-shadow: 0 -4px 20px rgba(104, 19, 26, 0.08);
+            border-top-left-radius: 22px;
+            border-top-right-radius: 22px;
+            z-index: 9999;
+            padding: 10px 5px 18px 5px;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #7D736F;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            flex: 1;
+            padding: 8px 0;
+        }
+        .bottom-nav-item i {
+            font-size: 19px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .bottom-nav-item:hover, .bottom-nav-item:active { color: var(--crimson-dark); }
+        .bottom-nav-item:hover i, .bottom-nav-item:active i {
+            background-color: var(--ivory-header);
+            color: var(--crimson-dark);
+        }
+
+        /* RESPONSIVE LAYAR HP & TABLET */
+        @media screen and (max-width: 820px) {
+            body { padding-bottom: 86px; }
+            .container { padding: 14px 14px 28px 14px; }
+            .bottom-nav { display: flex; }
+            .nav-links, .nav-search-btn { display: none; }
+            .navbar { justify-content: center; margin-bottom: 16px; }
+            .logo-img { height: 120px; margin: -14px 0; }
+
+            .cv-sheet { padding: 20px 16px; }
+            .hero-header {
+                text-align: center;
+                padding: 24px 18px;
+                margin-bottom: 20px;
+            }
+            .hero-title { font-size: 24px; }
+            .hero-desc { font-size: 13.5px; }
+
+            .controls-bar { padding: 10px 12px; }
+            .search-container { max-width: none; width: 100%; }
+            .btn-print-inline { display: inline-flex; }
+
+            thead th, tbody td { padding: 10px 10px; font-size: 12.8px; }
+            .skor-text { font-size: 16px; }
+        }
+
+        /* --- PENGATURAN CETAK PDF A4 --- */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 12mm 14mm 14mm 14mm;
+                @bottom-left {
+                    content: "2026 — Dataku · Pengumuman Hasil Lomba";
+                    font-family: 'Inter', sans-serif;
+                    font-size: 8.5pt;
+                    color: #6E6460;
+                }
+                @bottom-right {
+                    content: "Halaman " counter(page) " dari " counter(pages);
+                    font-family: 'Inter', sans-serif;
+                    font-size: 8.5pt;
+                    color: #6E6460;
+                }
+            }
+
+            html, body {
+                background-color: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            .navbar, .bottom-nav, .footer, .controls-bar, .loading-container {
+                display: none !important;
+            }
+
+            .container {
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                min-height: auto !important;
+                display: block !important;
+            }
+
+            .cv-sheet {
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .hero-header {
+                background: #68131A !important;
+                background-color: #68131A !important;
+                border-bottom: 3.5px solid #B8863B !important;
+                padding: 18px 24px !important;
+                border-radius: 6px 6px 0 0 !important;
+                margin-bottom: 16px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            .hero-tag {
+                font-size: 8.5pt !important;
+                color: #E8C788 !important;
+                margin-bottom: 4px !important;
+            }
+
+            .hero-title {
+                font-size: 20pt !important;
+                margin-bottom: 8px !important;
+            }
+
+            .hero-divider {
+                border-top: 1px solid rgba(232, 199, 136, 0.35) !important;
+                margin-bottom: 8px !important;
+            }
+
+            .hero-desc {
+                font-size: 9pt !important;
+                color: #FAF5EE !important;
+            }
+
+            .cv-section-title {
+                font-size: 13pt !important;
+                color: #68131A !important;
+                border-left: 3.5px solid #B8863B !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            .table-responsive {
+                overflow-x: visible !important;
+            }
+
+            table {
+                border-top: 1.5px solid #68131A !important;
+            }
+
+            thead {
+                display: table-header-group !important;
+            }
+
+            thead th {
+                background-color: #F3ECE2 !important;
+                color: #68131A !important;
+                font-size: 8pt !important;
+                padding: 7px 10px !important;
+                border-bottom: 1px solid #D8CBB8 !important;
+            }
+
+            thead th:first-child {
+                color: #855A18 !important;
+            }
+
+            tbody tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            tbody td {
+                padding: 7px 10px !important;
+                font-size: 9pt !important;
+                border-bottom: 1px solid #E8DFD3 !important;
+            }
+
+            .badge-peringkat {
+                font-size: 8pt !important;
+                padding: 3px 8px !important;
+            }
+
+            .skor-text {
+                font-size: 11pt !important;
+                color: #68131A !important;
+            }
+        }
+            @media print { footer, .footer { display: none !important; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HEADER NAVBAR WEB -->
+        <div class="navbar">
+            <a href="/" class="logo-area">
+                <img src="logo.webp" alt="Logo Dataku" class="logo-img" width="465" height="330" decoding="async">
+            </a>
+            <div class="nav-links">
+                <a href="/sertifikat/">Sertifikat</a>
+                <a href="/uts-uas/">UTS/UAS</a>
+                <a href="/pengumuman/">Pengumuman</a>
+                <a href="/spmb/">Info SPMB</a>
+            </div>
+            <button class="nav-search-btn" onclick="window.print()">
+                <i class="fas fa-file-pdf"></i> CETAK PDF
+            </button>
+        </div>
+
+        <!-- LEMBAR UTAMA -->
+        <main class="cv-sheet">
+
+            <!-- 1. HERO BANNER -->
+            <header class="hero-header">
+                <span class="hero-tag">Pengumuman Resmi</span>
+                <h1 id="judulLomba" class="hero-title">PENGUMUMAN HASIL LOMBA</h1>
+                <hr class="hero-divider">
+                <p class="hero-desc">
+                    Daftar urutan juara berdasarkan skor tertinggi dan waktu penyelesaian tercepat.
+                </p>
+            </header>
+
+            <!-- 2. DAFTAR PERINGKAT & HASIL -->
+            <section>
+                <div class="section-header-row">
+                    <h2 class="cv-section-title">Daftar Peringkat Peserta</h2>
+                </div>
+
+                <div id="loading" class="loading-container">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Menyinkronkan data peringkat dengan database Dataku...</div>
+                </div>
+
+                <!-- WRAPPER KONTEN UTAMA -->
+                <div id="mainContent" style="display: none;">
+
+                    <!-- BAR KONTROL PENCARIAN & RINGKASAN -->
+                    <div class="controls-bar">
+                        <div class="search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="searchInput" class="search-input" placeholder="Cari nama peserta..." onkeyup="cariNama()">
+                        </div>
+                        <div class="controls-right">
+                            <span id="totalPesertaBadge" class="count-pill">Total: 0 Peserta</span>
+                            <button class="btn-print-inline" onclick="window.print()">
+                                <i class="fas fa-file-pdf"></i> Cetak PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="noDataMsg" class="no-data-msg">Nama peserta tidak ditemukan.</div>
+
+                    <div class="table-responsive">
+                        <table id="tabelLomba">
+                            <thead>
+                                <tr>
+                                    <th>Peringkat</th>
+                                    <th>Nama Lengkap</th>
+                                    <th>Asal Kota/Lembaga</th>
+                                    <th>Skor</th>
+                                    <th>Predikat</th>
+                                    <th>Waktu Submit</th>
+                                    <th>Durasi Pengerjaan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelBody">
+                                <!-- Data dimasukkan via Javascript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="footer">
+            Abdul Hakim, S.H., M.A.
+        </footer>
+    </div>
+
+    <!-- MENU BAWAH KHUSUS HP -->
+    <nav class="bottom-nav">
+        <a href="/sertifikat/" class="bottom-nav-item">
+            <i class="fas fa-certificate"></i><span>Sertifikat</span>
+        </a>
+        <a href="/uts-uas/" class="bottom-nav-item">
+            <i class="fas fa-file-alt"></i><span>UTS/UAS</span>
+        </a>
+        <a href="/pengumuman/" class="bottom-nav-item">
+            <i class="fas fa-bullhorn"></i><span>Pengumuman</span>
+        </a>
+        <a href="/spmb/" class="bottom-nav-item">
+            <i class="fas fa-user-graduate"></i><span>Info SPMB</span>
+        </a>
+    </nav>
+
+    <script>
+        // URL WEB APP DARI GOOGLE APPS SCRIPT
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwxvPBwhsDyf6mTpK3pXa_NBqOwO1YlwHLXVkamwPHLN5xSiEL1cyQtaEGj8V66LmzNmw/exec';
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        const HASIL_CACHE_KEY = "dataku_hasillomba_cache_v1";
+        const HASIL_FILTER_KEY = "dataku_hasillomba_filter_v1";
+        const HASIL_VERSION_KEY = "dataku_hasillomba_version_v1";
+        const CACHE_DURATION = 365 * 24 * 60 * 60 * 1000; // 1 tahun
+        let terakhirCekLomba = 0;
+
+        function terapkanHasilLomba(result) {
+            const judulEl = document.getElementById("judulLomba");
+            if (result.nama_lomba) {
+                judulEl.innerText = result.nama_lomba;
+                document.title = `Dataku | ${result.nama_lomba}`;
+            } else {
+                judulEl.innerText = "Peringkat & Hasil Lomba";
+            }
+
+            const data = result.data || [];
+            const tbody = document.getElementById("tabelBody");
+            let html = "";
+
+            data.forEach(p => {
+                const badgeTelat = p.status === "Terlambat" ? `<br><span class="telat">Terlambat</span>` : "";
+                const namaKapital = escapeHTML(p.nama_lengkap ? p.nama_lengkap.toUpperCase() : "-");
+                const asalKapital = escapeHTML(p.asal ? p.asal.toUpperCase() : "-");
+                const skorSafe = escapeHTML(p.skor ?? "-");
+                const predikatSafe = escapeHTML(p.predikat ?? "-");
+                const waktuSafe = escapeHTML(p.waktu_submit ?? "-");
+                const durasiSafe = escapeHTML(p.durasi_pengerjaan ?? "-");
+
+                const peringkat = parseInt(p.peringkat);
+                let teksPeringkat = "";
+                let kelasPeringkat = "biasa";
+
+                if (peringkat === 1) {
+                    teksPeringkat = "🏆 JUARA 1";
+                    kelasPeringkat = "juara-1";
+                } else if (peringkat === 2) {
+                    teksPeringkat = "🥈 JUARA 2";
+                    kelasPeringkat = "juara-2";
+                } else if (peringkat === 3) {
+                    teksPeringkat = "🥉 JUARA 3";
+                    kelasPeringkat = "juara-3";
+                } else if (peringkat >= 4 && peringkat <= 10) {
+                    teksPeringkat = "⭐ TERBAIK " + peringkat;
+                    kelasPeringkat = "terbaik";
+                } else {
+                    teksPeringkat = "PERINGKAT " + (isNaN(peringkat) ? "-" : peringkat);
+                }
+
+                html += `
+                    <tr class="data-row">
+                        <td><span class="badge-peringkat ${kelasPeringkat}">${teksPeringkat}</span></td>
+                        <td class="nama-kolom"><strong>${namaKapital}</strong></td>
+                        <td>${asalKapital}</td>
+                        <td class="skor-text">${skorSafe}</td>
+                        <td class="predikat-text">${predikatSafe}</td>
+                        <td>${waktuSafe}</td>
+                        <td>${durasiSafe} ${badgeTelat}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            document.getElementById("totalPesertaBadge").innerText = `Total: ${data.length} Peserta`;
+
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("mainContent").style.display = "block";
+        }
+
+        function bacaCacheLomba() {
+            try {
+                const rawCache = localStorage.getItem(HASIL_CACHE_KEY);
+                if (!rawCache) return null;
+                const cached = JSON.parse(rawCache);
+                const hasilCache = cached && cached.result ? cached.result : cached;
+                const ts = cached && cached.tersimpan ? Number(cached.tersimpan) : 0;
+                if (ts && Date.now() - ts > CACHE_DURATION) {
+                    localStorage.removeItem(HASIL_CACHE_KEY);
+                    return null;
+                }
+                if (hasilCache && hasilCache.status === "success") return hasilCache;
+                return null;
+            } catch (e) {
+                try { localStorage.removeItem(HASIL_CACHE_KEY); } catch (_) { }
+                return null;
+            }
+        }
+
+        async function fetchDataLomba(paksa, versi, forceServer) {
+            let adaCache = false;
+            if (!paksa) {
+                const hasilCache = bacaCacheLomba();
+                if (hasilCache) {
+                    terapkanHasilLomba(hasilCache);
+                    adaCache = true;
+                    if (document.getElementById("searchInput").value.trim() !== "") cariNama();
+                }
+            }
+            try {
+                const url = `${API_URL}?action=ambilHasilLomba&t=${Date.now()}${forceServer ? "&forceRefresh=true" : ""}`;
+                const response = await fetch(url, { cache: "no-store" });
+                const result = await response.json();
+
+                if (result && result.status === "success") {
+                    terakhirCekLomba = Date.now();
+                    if (result.cacheVersion) {
+                        try { localStorage.setItem(HASIL_VERSION_KEY, String(result.cacheVersion)); } catch (e) { }
+                    }
+                    const versiSimpan = String(versi || result.cacheVersion || localStorage.getItem(HASIL_VERSION_KEY) || "");
+                    try {
+                        localStorage.setItem(HASIL_CACHE_KEY, JSON.stringify({ result: result, tersimpan: Date.now(), version: versiSimpan }));
+                    } catch (e) { }
+                    terapkanHasilLomba(result);
+                    if (document.getElementById("searchInput").value.trim() !== "") cariNama();
+                    return result;
+                }
+                if (!adaCache) {
+                    document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan tekan tombol refresh di kanan atas.</div>';
+                }
+                if (paksa) throw new Error("Data hasil lomba tidak valid.");
+            } catch (error) {
+                if (!adaCache && !paksa) {
+                    document.getElementById("loading").innerHTML = '<div class="loading-text" style="color: #68131A; font-weight: 600;">Gagal memuat data. Silakan tekan tombol refresh di kanan atas.</div>';
+                }
+                console.error("Error fetching data:", error);
+                if (paksa) throw error;
+            }
+        }
+
+        async function sinkronLomba(selaluAmbil) {
+            const adaCache = !!bacaCacheLomba();
+            try {
+                const res = await fetch(`${API_URL}?action=cek_versi&t=${Date.now()}`, {
+                    method: "GET", redirect: "follow", cache: "no-store"
+                });
+                const data = await res.json();
+                if (!data || data.status !== "success" || !data.cacheVersion) throw new Error('versi');
+                const versiServer = String(data.cacheVersion);
+                const versiLokal = localStorage.getItem(HASIL_VERSION_KEY) || "";
+                if (!adaCache || !versiLokal || versiServer !== versiLokal) {
+                    localStorage.setItem(HASIL_VERSION_KEY, versiServer);
+                    await fetchDataLomba(false, versiServer);
+                } else if (selaluAmbil) {
+                    // cek data terbaru diam-diam saat halaman dibuka (tanpa spinner)
+                    await fetchDataLomba(false, versiServer);
+                }
+            } catch (e) {
+                if (!adaCache || selaluAmbil) await fetchDataLomba(false);
+            }
+        }
+
+        async function refreshDataSemua() {
+            try {
+                // forceRefresh=true di server: versi global diperbarui + cache server dibersihkan
+                await fetchDataLomba(true, '', true);
+                return { message: 'Data hasil lomba berhasil diperbarui untuk semua perangkat.' };
+            } catch (err) {
+                throw new Error('Gagal memperbarui data. Periksa koneksi internet Anda.');
+            }
+        }
+        window.datakuRefreshAll = refreshDataSemua;
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState !== "visible") return;
+            sinkronLomba(false);
+            if (Date.now() - terakhirCekLomba > 300000) fetchDataLomba(false);
+        });
+        setInterval(function () {
+            if (document.visibilityState !== "visible") return;
+            sinkronLomba(false);
+            if (Date.now() - terakhirCekLomba > 300000) fetchDataLomba(false);
+        }, 60000);
+
+        // FUNGSI PENCARIAN NAMA PESERTA
+        function cariNama() {
+            const input = document.getElementById("searchInput");
+            try { localStorage.setItem(HASIL_FILTER_KEY, input.value); } catch (e) { }
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById("tabelLomba");
+            const tr = table.getElementsByClassName("data-row");
+            let visibleCount = 0;
+
+            for (let i = 0; i < tr.length; i++) {
+                const td = tr[i].getElementsByClassName("nama-kolom")[0];
+                if (td) {
+                    const txtValue = td.textContent || td.innerText;
+                    if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                        visibleCount++;
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+
+            const noDataMsg = document.getElementById("noDataMsg");
+            const badgeTotal = document.getElementById("totalPesertaBadge");
+
+            if (visibleCount === 0) {
+                noDataMsg.style.display = "block";
+                table.style.display = "none";
+                badgeTotal.innerText = "Total: 0 Peserta";
+            } else {
+                noDataMsg.style.display = "none";
+                table.style.display = "table";
+                badgeTotal.innerText = `Total: ${visibleCount} Peserta`;
+            }
+        }
+
+        document.getElementById("searchInput").addEventListener("input", cariNama);
+        window.onload = function() {
+            try {
+                const cariTersimpan = localStorage.getItem(HASIL_FILTER_KEY);
+                if (cariTersimpan) document.getElementById("searchInput").value = cariTersimpan;
+            } catch (e) { }
+            const hasilCache = bacaCacheLomba();
+            if (hasilCache) {
+                terapkanHasilLomba(hasilCache);
+                if (document.getElementById("searchInput").value.trim() !== "") cariNama();
+                sinkronLomba(true);
+            } else {
+                sinkronLomba(false);
+            }
+        };
+    </script>
+        <script src="/menu.js" defer></script>
+    <script src="/pengunjung.js" defer></script>
+</body>
+</html>

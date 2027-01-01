@@ -4,6 +4,7 @@ Allow: /
 # Portal internal: jangan diindeks mesin pencari
 Disallow: /inputnilai/
 Disallow: /scanktp/
+Disallow: /cekumur/
 Disallow: /insya/
 Disallow: /esai/
 Disallow: /ikhtibar/

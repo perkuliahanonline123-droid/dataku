@@ -155,7 +155,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 
 ## Scan KTP (`/scanktp/`)
 
-- Halaman sementara **`/cekumur/`** (`cekumur.html` dialihkan ke sana): scan/unggah KTP untuk menampilkan usia saat ini **tanpa ajakan grup WhatsApp**. Data disimpan ke spreadsheet Scan KTP yang sama (sheet `Data KTP Memenuhi` / `Data KTP Tidak Memenuhi`) lewat aksi `scan_and_save`; halaman tidak dimasukkan ke menu dan tidak diindeks mesin pencari.
+- Halaman sementara **`/cekumur/`** (`cekumur.html` dialihkan ke sana): **screenshot KTP lalu tempel (Ctrl+V / paste clipboard) di halaman** untuk menampilkan usia saat ini tanpa upload/scan dan **tanpa ajakan grup WhatsApp**. Data disimpan ke spreadsheet Scan KTP yang sama (sheet `Data KTP Memenuhi` / `Data KTP Tidak Memenuhi`) lewat aksi `scan_and_save`; halaman tidak dimasukkan ke menu dan tidak diindeks mesin pencari.
 - Sumber Apps Script: `gas/scanktp/Code.gs` (deployment `AKfycbwjw…`). Spreadsheet data `1-PbY2CYRBgNWxWppqKXv4R2kBjotc_1c6MfDymn97mI`, folder Drive `1kkwUNiFIUu9tj1QeD-iYFwOToeuzp_S0`.
 - Panel admin di halaman (tautan **Admin** di footer, sandi `hakim.92`):
   - `BatasUsiaAktif` — `AKTIF` / `NONAKTIF`: bila AKTIF, pemohon wajib **maksimal 22 tahun pada 1 Juli acuan** (scan 1 Agustus 2026 – 30 Juni 2027 → acuan 1 Juli 2027; scan 1 Juli – 31 Desember → acuan 1 Juli tahun berikutnya). Yang melebihi batas ditolak sebelum disimpan ke Drive/Spreadsheet.

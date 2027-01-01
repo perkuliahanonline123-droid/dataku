@@ -242,6 +242,8 @@
       background: #EAF6EF; border: 1px solid #BFE3CF; border-radius: 14px;
     }
     .usia-age { font-weight: 800; color: #155C3C; font-size: 1.05rem; }
+    .usia-sub { margin-top: 7px; font-weight: 700; color: #155C3C; font-size: 0.95rem; line-height: 1.5; }
+    .usia-sub:empty { display: none; }
 
     /* Panelf admin */
     .admin-overlay {
@@ -333,6 +335,7 @@
 
   <div id="usiaBox" class="usia-box hidden">
     <div class="usia-age" id="usiaTeks">Usia saat ini … tahun</div>
+    <div class="usia-sub" id="usiaAcuan"></div>
   </div>
 
     </div>
@@ -387,21 +390,53 @@
   const statusBox   = document.getElementById('statusBox');
   const usiaBox    = document.getElementById('usiaBox');
   const usiaTeks   = document.getElementById('usiaTeks');
+  const usiaAcuan  = document.getElementById('usiaAcuan');
 
-  // Kotak hijau: tampilkan usia saat ini (tanpa ajakan WhatsApp)
+  // Tahun acuan 1 Juli (sama dengan aturan backend: Jan–Jun -> tahun ini, Jul–Des -> tahun depan)
+  function hitungTahunAcuanUsia() {
+    try {
+      const parts = {};
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', year: 'numeric', month: 'numeric' })
+        .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+      const th = parseInt(parts.year, 10);
+      const bl = parseInt(parts.month, 10);
+      return bl <= 6 ? th : th + 1;
+    } catch (e) {
+      const d = new Date();
+      const bl = d.getMonth() + 1;
+      return bl <= 6 ? d.getFullYear() : d.getFullYear() + 1;
+    }
+  }
+
+  function teksUsiaAcuan(usia) {
+    if (!usia) return '';
+    const label = usia.acuanUsia || ('1 Juli ' + hitungTahunAcuanUsia());
+    if (usia.umurAcuanTeks && usia.umurAcuanTeks !== '-') {
+      return 'Usia saat ' + label + ': ' + usia.umurAcuanTeks;
+    }
+    if (usia.umurAcuan !== null && usia.umurAcuan !== undefined) {
+      return 'Usia saat ' + label + ': ' + usia.umurAcuan + ' tahun';
+    }
+    return '';
+  }
+
+  // Kotak hijau: tampilkan usia saat ini + usia saat 1 Juli (tanpa ajakan WhatsApp)
   function tampilkanUsia(usia) {
     const teks = (usia && usia.umurTeks && usia.umurTeks !== '-') ? usia.umurTeks : '';
+    const acuan = teksUsiaAcuan(usia);
     if (teks) {
       usiaTeks.textContent = 'Usia saat ini ' + teks;
-      usiaBox.classList.remove('hidden');
     } else {
       usiaTeks.textContent = '';
-      usiaBox.classList.add('hidden');
     }
+    usiaTeks.classList.toggle('hidden', !teks);
+    usiaAcuan.textContent = acuan;
+    usiaBox.classList.toggle('hidden', !teks && !acuan);
   }
   function sembunyiUsia() {
     usiaBox.classList.add('hidden');
     usiaTeks.textContent = '';
+    usiaAcuan.textContent = '';
   }
 
   let timerInterval = null;
@@ -495,7 +530,8 @@
             const m = String(result.message || '').match(/Usia saat ini\s+([^.]*tahun[^.]*)/i);
             umurTeks = m ? m[1].trim() : ((result.usia && result.usia.umurSaatIni !== null && result.usia.umurSaatIni !== undefined) ? (result.usia.umurSaatIni + ' tahun') : '');
           }
-          setStatus('usia', '❌ Usia saat ini ' + umurTeks);
+          const acuanTeks = teksUsiaAcuan(result.usia);
+          setStatus('usia', '❌ Usia saat ini ' + umurTeks + (acuanTeks ? ' — ' + acuanTeks : ''));
         } else {
           setStatus('error', '❌ ' + (result.message || 'Gagal membaca KTP. Silakan coba lagi.'));
         }

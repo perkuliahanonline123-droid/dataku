@@ -155,7 +155,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 
 ## Scan KTP (`/scanktp/`)
 
-- Halaman sementara **`/cekumur/`** (`cekumur.html` dialihkan ke sana): **screenshot KTP lalu tempel (Ctrl+V / paste clipboard) di halaman** untuk menampilkan usia saat ini tanpa upload/scan dan **tanpa ajakan grup WhatsApp**. Data disimpan ke spreadsheet Scan KTP yang sama (sheet `Data KTP Memenuhi` / `Data KTP Tidak Memenuhi`) lewat aksi `scan_and_save`; halaman tidak dimasukkan ke menu dan tidak diindeks mesin pencari.
+- Halaman sementara **`/cekumur/`** (`cekumur.html` dialihkan ke sana): **screenshot KTP lalu tempel (Ctrl+V / paste clipboard) di halaman** untuk menampilkan **usia saat ini** dan **usia saat 1 Juli** tanpa upload/scan dan **tanpa ajakan grup WhatsApp**. Data disimpan ke spreadsheet Scan KTP yang sama (sheet `Data KTP Memenuhi` / `Data KTP Tidak Memenuhi`) lewat aksi `scan_and_save`; halaman tidak dimasukkan ke menu dan tidak diindeks mesin pencari.
 - Sumber Apps Script: `gas/scanktp/Code.gs` (deployment `AKfycbwjw…`). Spreadsheet data `1-PbY2CYRBgNWxWppqKXv4R2kBjotc_1c6MfDymn97mI`, folder Drive `1kkwUNiFIUu9tj1QeD-iYFwOToeuzp_S0`.
 - Panel admin di halaman (tautan **Admin** di footer, sandi `hakim.92`):
   - `BatasUsiaAktif` — `AKTIF` / `NONAKTIF`: bila AKTIF, pemohon wajib **maksimal 22 tahun pada 1 Juli acuan** (scan 1 Agustus 2026 – 30 Juni 2027 → acuan 1 Juli 2027; scan 1 Juli – 31 Desember → acuan 1 Juli tahun berikutnya). Yang melebihi batas ditolak sebelum disimpan ke Drive/Spreadsheet.
@@ -169,7 +169,7 @@ Semua halaman yang memiliki isian atau pekerjaan pengguna menyimpan draf otomati
 - Data **selalu disimpan** (foto ke Drive + baris ke Spreadsheet), baik yang memenuhi syarat usia maupun tidak:
   - usia ≤ 22 tahun pada 1 Juli acuan → sheet **`Data KTP Memenuhi`**
   - usia > 22 tahun pada 1 Juli acuan → sheet **`Data KTP Tidak Memenuhi`** — berlaku baik saat `BatasUsiaAktif=AKTIF` maupun `NONAKTIF` (saat NONAKTIF tetap diterima di halaman, tidak ditolak; saat AKTIF respons `status: error, code: USIA` dengan `tersimpan: true`)
-  - kedua sheet dibuat otomatis dengan header 18 kolom, termasuk `Usia Saat Ini` dan `Status Usia` (`MEMENUHI` / `TIDAK MEMENUHI` / `TANPA SYARAT`).
+  - kedua sheet dibuat otomatis dengan header 19 kolom, termasuk `Usia Saat Ini`, `Status Usia` (`MEMENUHI` / `TIDAK MEMENUHI` / `TANPA SYARAT`), dan `Usia Saat 1 Juli` (usia lengkap pada 1 Juli acuan; kolom baru ditambahkan otomatis ke sheet lama dan baris lama diisi ulang dari Tanggal Lahir + Timestamp scan).
 
 ## Catatan keamanan
 

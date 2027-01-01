@@ -39,7 +39,8 @@ const HEADER_DATA = [
   'Timestamp', 'NIK', 'Nama', 'Tempat Lahir', 'Tanggal Lahir',
   'Jenis Kelamin', 'Alamat', 'RT/RW', 'Kel/Desa',
   'Kecamatan', 'Agama', 'Status Perkawinan', 'Pekerjaan',
-  'Kewarganegaraan', 'Berlaku Hingga', 'Link File KTP', 'Usia Saat Ini', 'Status Usia'
+  'Kewarganegaraan', 'Berlaku Hingga', 'Link File KTP', 'Usia Saat Ini', 'Status Usia',
+  'Usia Saat 1 Juli'
 ];
 
 /* ============================ ROUTING ============================ */
@@ -109,8 +110,55 @@ function perbaruiHeaderSheet_(sh) {
   for (let i = 0; i < header.length; i++) {
     if (String(header[i]).trim() === 'Usia pada 1 Juli Acuan') {
       sh.getRange(1, i + 1).setValue('Usia Saat Ini');
+      header[i] = 'Usia Saat Ini';
     }
   }
+  // Tambahkan kolom header baru yang belum ada di sheet lama (mis. "Usia Saat 1 Juli")
+  let kolomTerakhir = sh.getLastColumn();
+  const ada = {};
+  for (let i = 0; i < kolomTerakhir; i++) {
+    const nama = String(header[i] || '').trim();
+    if (nama) ada[nama] = true;
+  }
+  let kolomUsiaAcuanBaru = 0;
+  HEADER_DATA.forEach(function (nama) {
+    if (!ada[nama]) {
+      kolomTerakhir += 1;
+      sh.getRange(1, kolomTerakhir).setValue(nama).setFontWeight('bold');
+      ada[nama] = true;
+      if (nama === 'Usia Saat 1 Juli') kolomUsiaAcuanBaru = kolomTerakhir;
+    }
+  });
+  if (kolomUsiaAcuanBaru > 0) isiUsiaAcuanBarisLama_(sh, kolomUsiaAcuanBaru);
+}
+
+/** Isi kolom "Usia Saat 1 Juli" untuk baris lama dari Tanggal Lahir + Timestamp scan. */
+function isiUsiaAcuanBarisLama_(sh, kolomUsiaAcuan) {
+  const terakhir = sh.getLastRow();
+  if (terakhir < 2) return;
+  const jumlahKolom = sh.getLastColumn();
+  const header = sh.getRange(1, 1, 1, jumlahKolom).getDisplayValues()[0].map(function (h) { return String(h || '').trim(); });
+  const iLahir = header.indexOf('Tanggal Lahir');
+  const iWaktu = header.indexOf('Timestamp');
+  const iAcuan = kolomUsiaAcuan - 1;
+  if (iLahir < 0 || iAcuan < 0) return;
+  const data = sh.getRange(2, 1, terakhir - 1, jumlahKolom).getValues();
+  let berubah = false;
+  for (let r = 0; r < data.length; r++) {
+    if (String(data[r][iAcuan] || '').trim() !== '') continue;
+    const lahir = parseTanggalLahir_(data[r][iLahir]);
+    if (!lahir) continue;
+    let waktu = new Date();
+    if (iWaktu >= 0) {
+      const w = data[r][iWaktu];
+      if (w instanceof Date) waktu = w;
+      else if (w) { const d = new Date(w); if (!isNaN(d.getTime())) waktu = d; }
+    }
+    const acuan = hitungAcuanUsia_(waktu);
+    data[r][iAcuan] = formatUmurLengkap_(lahir, new Date(acuan.getFullYear(), 6, 1)).teks;
+    berubah = true;
+  }
+  if (berubah) sh.getRange(2, 1, data.length, jumlahKolom).setValues(data);
 }
 
 function pastikanKeduaSheetData_(ss) {
@@ -299,7 +347,8 @@ function prosesScanDanSimpan_(payload) {
     dataKTP.berlaku_hingga || 'SEUMUR HIDUP',
     fileUrl,
     infoUsia && infoUsia.umurTeks ? infoUsia.umurTeks : '-',
-    statusUsia
+    statusUsia,
+    infoUsia && infoUsia.umurAcuanTeks ? infoUsia.umurAcuanTeks : '-'
   ]);
 
   // 5. Bila syarat usia AKTIF dan tidak memenuhi: data sudah tersimpan, kembalikan status error
@@ -431,6 +480,9 @@ function periksaBatasUsia_(tanggalLahirTeks) {
       lolos: false,
       umurSaatIni: null,
       umurTeks: '-',
+      umurAcuan: null,
+      umurAcuanTeks: '-',
+      acuanUsia: '1 Juli ' + acuanTahun,
       pesan: 'Tanggal lahir tidak terbaca.'
     };
   }
@@ -444,6 +496,8 @@ function periksaBatasUsia_(tanggalLahirTeks) {
       umurSaatIni: umurSaatIni.tahun,
       umurAcuan: umurAcuan.tahun,
       umurTeks: umurSaatIni.teks,
+      umurAcuanTeks: umurAcuan.teks,
+      acuanUsia: '1 Juli ' + acuanTahun,
       pesan: 'Usia saat ini ' + umurSaatIni.teks
     };
   }
@@ -451,7 +505,9 @@ function periksaBatasUsia_(tanggalLahirTeks) {
     lolos: true,
     umurSaatIni: umurSaatIni.tahun,
     umurAcuan: umurAcuan.tahun,
-    umurTeks: umurSaatIni.teks
+    umurTeks: umurSaatIni.teks,
+    umurAcuanTeks: umurAcuan.teks,
+    acuanUsia: '1 Juli ' + acuanTahun
   };
 }
 
